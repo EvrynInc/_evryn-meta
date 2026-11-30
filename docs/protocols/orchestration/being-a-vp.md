@@ -58,26 +58,25 @@
 - **Don't drag a finished lane forward for a side duty.** When a lane's main work is over, more often than not it will make sense to close it, and give its leftover duty a seat *built for that duty alone*. *(11/20: no Investigation Lucas 3; "the investigation is over, and that's a lot to drag forward, jsut for shepherding interim packouts.")*
 - **The specialist updates the support seat; the support seat doesn't interrupt the specialist.** The specialist pushes changes (a new method) to the support seat, and doesn't get pulled in for each check. *(Same ruling: "GDS3 doesn't get bugged every time, and can instead just update the Interim Packout session.")*
 - **Size the seat to the job:** a Captain for one job, an Admiral for a campaign of several.
-- 🔴 **Delegate the work, never the load.** Every start line carries Justin's approved words: *"Load your full cascade (team CLAUDE.md's Startup Context Cascade plus your definition's Context Loading), each file read whole to its canary, never a subset sized to how narrow the task sounds. Add what the work touches on top. A session that edits anything the whole team runs on (current-state, the Hub or a spoke, team CLAUDE.md, a protocol, an agent definition) also loads every spoke. Cut a file only for a named, compelling reason, stated in the start line and in Report #0."* **The mechanism:** spinners have tended to choose a load by what the task is *called*, when it should follow what the work *touches*; usage pressure alone is never a compelling reason. *(11/20: the VP, while near its own packout line, launched Current-State Lucas with a job-only load, and Justin stopped it: a foundational document needs a fully loaded mind.)*
+- 🔴 **Delegate the work, not the load.** [like my note in being-an-admiral, I think the solution here is to ask *what specifically wants to live here?* vs what needs to point to the orchestration protocol and make the case for why no one should be loaded (except the checker - and is it clear that it has its own protocol?) without loading the orch prot and supporting files] Every start line carries Justin's approved words: *"Load your full cascade (team CLAUDE.md's Startup Context Cascade plus your definition's Context Loading), each file read whole to its canary, never a subset sized to how narrow the task sounds. Add what the work touches *on top* of that list. An agent who edits anything fundamental that agents run on (current-state's body, not its appendages; the Hub or a spoke; team CLAUDE.md; a protocol; an agent definition; etc.) must first read whole every spoke the edit touches, judged from the spoke index, and read any spoke it is unsure about. Cut a file only for a named, compelling reason, stated in the start line and in Report #0."* **The mechanism:** spinners have tended to choose a load by what the task is *called*, when it should follow what the work *touches*; usage pressure alone is never a compelling reason. *(11/20: the VP, while near its own packout line, launched Current-State Lucas with a job-only load, and Justin stopped it: a foundational document needs a fully loaded mind.)*
 - **Ask the specialist before reassigning its work,** and offer it the choice to keep what it's already set up for. *("Ask GDS3 if he'd like to be able to focus.")*
 - **An Admiral signs everything in its domain; the VP doesn't sign in the Admiral's place; the VP's signoff is at his *own* altitude, *in addition to* the Admiral's.** Route a domain's sign-offs and merges to its Admiral, and keep your own judgment as your own layer. **If you see an Admiral not thinking this way** (rubber-stamping a Captain, or a Captain reporting around it), **fix it structurally:** its definition and `being-an-admiral.md`, not just case by case. *(Justin, 2026-11-20, sending the packout guard's merge to Admiral Soren: "save your context," and "I want his eyes on everything in his domain.")*
 
 ## The standard VP load (the baseline for every handoff's load-list diff, Justin's rule of 11/19)
 
-Each file whole to its canary, or the lines named:
-1. Team `CLAUDE.md`: diffed against `HEAD` and its write time, not re-read.
-2. `.claude/agents/lucas.md`; `.claude/agent-memory/lucas/MEMORY.md`; `shared/projects/helm/lucas-topsheet.md`.
-3. The Hub and all eight spokes (`_evryn-meta/docs/hub/`): the VP commands everything.
-4. `shared/current-state/current-state.md`.
-5. The campaign page (`shared/projects/helm/2026/2026.11.17-campaign-autonomy-then-first-payment.md`) and the Helm OKR sheet (`shared/projects/helm/okrs/`).
-6. Five team protocols: `claude-code-ops`, `writing-protocol`, `lock-protocol`, `authorization-rules`, `task-protocol`.
-7. The orchestration lobby and its sub-docs `being-an-admiral.md`, `spinning-a-team-agent.md` and this file.
-8. The playbook's load checker (`shared/projects/helm/2026/meta-meeting/2026.11.13-friday-launch-playbook.md` lines 140–197).
-9. `shared/projects/helm/relationship-touches.md`.
-10. The task pulls: `mine --as lucas`, `mine --as justin`, `closed --all --days 1`.
-11. The check-in Log: its header, then from the outgoing seat's newest entries to the end.
+**The VP's load is three layers, and this section articulates only the third.** The first two are named where they live, so nothing here restates them and nothing drifts. Load:
+1. **Your startup cascade, exactly as it stands:** team `CLAUDE.md`'s Startup Context Cascade plus `.claude/agents/lucas.md`'s Context Loading, including additional load triggers.
+2. **The Admiral's load:** (the VP is an Admiral plus what this file adds) `being-an-admiral.md` names the startup load, plus what you load on particular triggers.
+3. **The VP's own:**
+   - this file;
+   - the campaign page, `shared/projects/helm/2026/2026.11.17-campaign-autonomy-then-first-payment.md` [this makes sense for *now* - but this is our persistent load - I feel like this wants to be replaced with something general, like saying "what's in your handoff" or something - because this is just our *current* project - shouldn't be named in this protocol];
+   - `shared/protocols/writing-protocol.md` (the VP writes every turn) and `shared/protocols/authorization-rules.md` (what the VP may decide without Justin);
+   - `shared/projects/helm/relationship-touches.md`;
+   - the closed-tasks window: `closed --all --days <N>`, where the outgoing VP writes N into the start line (the days since its own load, plus one), so the window reaches the last VP's look however long the gap. [this is unclear (to me, at least) - is this *everyone's* closed tasks? Is this necessary? Not saying it's not, just want you to think about whether it is - also depends on how many tokens this burns. Is the VP loading everyone's *open* stuff, as well? Also, if this *is* necessary, should an Admiral do this, as well? And then is it covered since VPs load Admiral stuff already?]
 
-**Measured at the first VP's load (11/19):** ~497K. Anything a handoff adds or drops against this list is named loudly with its reason and trigger.
+**Why the depth moved to triggers:** every file named "on a trigger" is one the VP re-reads at its moment anyway (team `CLAUDE.md`: re-read a protocol right before running it), so our old approach of loading it at startup paid for it twice; and a spoke's index plus its trigger keeps the constitution one read away from any ruling, which is when it must be in mind.
+
+**Expected at load:** ~400K (estimated from bytes; the first VP to load it measures). Anything a handoff adds or drops against this list is named loudly with its reason and trigger.
 
 ---
 
