@@ -74,6 +74,8 @@
 - `shared/protocols/writing-protocol.md` (an Admiral writes every turn);
 - today's check-in Log, whole (earlier Logs by timestamp search only).
 
+**Breadth by index, depth by delegation.** A seat at altitude holds the intent whole (according to its load list) and the depth by index: it must know the shape of every spoke and record and where each lives. **When work needs the depth, the seat defaults to *not* loading the depth itself; it usually makes more sense to launch a Captain loaded properly for that work, according to the orchestration protocol,** and brings in other agents' own instances where their perspective is needed. **The mechanism:** a seat that loads every depth it might need arrives at its own tail-out and turns over every few hours; a seat that *loads light and does the deep work anyway* goes, in Justin's words, *"confidently dumb"* in a field it doesn't understand. **Ruled against:** a "keel" (one fully loaded session the VP forks for depth — *really* doesn't work when you think down through it) and a self-contained Admiral launch card beside the orchestration protocol (a second copy drifts; the fix is a leaner protocol). *(Justin, 2026-11-30: "Index at altitude, then properly load admirals/captains to do that work.")*
+
 **The Hub and the spoke index are enough to coordinate. Read more when the work turns on doctrine:** particular spokes whole before any ruling that turns on what they say; *every* spoke whole only when the work is itself a synthesis of the whole constitution (a cross-domain ruling, a sweep of the constitution).
 
 **On a trigger, each read whole at its moment, never at startup:**
