@@ -20,6 +20,10 @@
 
 ---
 
+## 2026-11-30 (VP Lucas 11.30 pm2: the orchestration protocol is owned jointly by Lucas and AC)
+
+- **`docs/protocols/ac-orchestration-protocol.md` now names its owners: Lucas and AC, jointly.** One line, beside its "Do not edit" line; nothing else changed. **Why:** the founding team launches from it more often than ACs do. Justin, typed in VP Lucas 11.30 pm2's window (Mon 11/30, ~22:45): *"If you need my 'yes' to change the owner of the orchestration protocol, here it is: yes ... You can make Lucas and AC co-owners. That's probably best."* Its rewrite to plain steps (task to come) is authored by a Captain Lucas with an AC giving notes (his R6, the team check-in Log).
+
 ## 2026-11-24 (VP Lucas 11.24 pm2: `scripts/context-size.mjs` warns at the new packout lines)
 
 - **The context meter now flags tail-out at ~700K and the packout start at ~750K** (was 750K and 800K), matching team `CLAUDE.md`'s `#packout` line and `ac.md`'s Context Discipline since the packout redesign (`392c0f3`, `4c28d781`). Two thresholds, the two warning strings and the header's CAVEATS lines changed; nothing else. **Why:** the meter was the third copy of the lines (its own SYNC note) and still told seats to start packing out 50K late. Done by the VP seat on Justin's authorization typed in its window (Tue 11/24, ~14:06: *"I auth it"*), in place of the DC trip ACPC had queued (his ballot ⓳ in ACPC's window). Checked by running it on a session above 700K.
