@@ -194,6 +194,16 @@ export function verifyDump(body, { schemaOnly }) {
 }
 
 /**
+ * The file-name date, in the machine's LOCAL time. `toISOString()` is UTC, so an
+ * evening run in Pacific time stamped TOMORROW's date — and dump dates are compared
+ * against deploy dates to make decisions (the bug is recorded in CHANGELOG.md, 2026-09).
+ */
+export function localDateStamp(d = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+/**
  * Read one line from an interactive terminal without echoing it. Rejects at once if
  * the input is not a TTY, so the secret cannot be piped in from a file. Control
  * characters are built with String.fromCharCode on purpose (see the writing protocol's
@@ -305,9 +315,10 @@ async function main() {
   const ver = spawnSync(PG_DUMP, ["--version"], { encoding: "utf8" });
   if (ver.status !== 0) fail(`pg_dump found at ${PG_DUMP} but would not run`);
 
-  // Date comes from the system clock, never from a caller. The LEADING word names the
-  // contents — `full-` = schema + data, `schema-` = DDL + grants only.
-  const stamp = new Date().toISOString().slice(0, 10);
+  // Date comes from the system clock, never from a caller — in LOCAL time (see
+  // localDateStamp). The LEADING word names the contents — `full-` = schema + data,
+  // `schema-` = DDL + grants only.
+  const stamp = localDateStamp();
   const KIND = schemaOnly ? "schema" : "full";
   const outDir = opts.outDir ? resolve(opts.outDir) : BACKUP_DIR;
   const outPath = join(outDir, `${KIND}-public-${stamp}${target.suffix}.sql`);

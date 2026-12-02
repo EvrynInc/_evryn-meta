@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { parseArgs, guardUri, verifyDump, readHiddenLine, TARGETS, PROD_REF } from "./pg-dump.mjs";
+import { parseArgs, guardUri, verifyDump, readHiddenLine, localDateStamp, TARGETS, PROD_REF } from "./pg-dump.mjs";
 
 const FAKE_PW = "not-a-real-password-7731";
 const pooler = (ref) => `postgresql://postgres.${ref}:${FAKE_PW}@aws-0-us-west-2.pooler.supabase.com:5432/postgres`;
@@ -136,6 +136,17 @@ test("verifyDump (full): missing grants WARN but do not void the backup; missing
 test("verifyDump: no CREATE TABLE at all is fatal in both modes", () => {
   assert.match(verifyDump("-- empty\n", { schemaOnly: true }).fatal.join("\n"), /no CREATE TABLE/);
   assert.match(verifyDump(`${COPY}\n`, { schemaOnly: false }).fatal.join("\n"), /no CREATE TABLE/);
+});
+
+// ---------------------------------------------------------------------------------
+// localDateStamp — the file name carries the LOCAL date, not UTC's
+// ---------------------------------------------------------------------------------
+
+test("localDateStamp: a late-evening local time keeps its own date", () => {
+  // Built from local-time parts, so the expected answer holds in any timezone. On a
+  // machine west of UTC (Justin's: Pacific), a UTC implementation returns the 3rd here.
+  assert.equal(localDateStamp(new Date(2026, 11, 2, 23, 30)), "2026-12-02");
+  assert.equal(localDateStamp(new Date(2026, 0, 5, 0, 15)), "2026-01-05");
 });
 
 // ---------------------------------------------------------------------------------
