@@ -20,6 +20,23 @@
 
 ---
 
+## 2026-12-01 (ACOR Orch Notes 12.01 am, for VP Lucas 12.01 am2: `ac.md`'s HEARTBEAT section matches team `CLAUDE.md`, keep it armed while you wait)
+
+- **`.claude/agents/ac.md`'s HEARTBEAT section no longer tells an AC to pause its heartbeat while it waits.** It now matches team `CLAUDE.md`'s heartbeat bullet (`7b9e2e5a`), which says the two homes carry the same rule and change together:
+  - **keep it armed while you wait,** whether on a process or on Justin, and answer each fire in one line with no reads;
+  - **kill it only at your packout, or for the night with your supervisor's sign-off,** and never while a process under you is still working;
+  - **re-arm** before the first tool call of new work.
+- **What changed:** the message string (in both places it appears), the "pause me" bullet, and the PAUSE · KILL · RE-ARM acts, now KILL · RE-ARM. The PAUSE bullet is deleted; its useful half (a woken agent reaches for something to produce) moved into the one-line rule. The announcement examples and the `Done for the day` line changed to match.
+- **Where the words came from:** applied word for word from `evryn-team-workspace/shared/projects/helm/2026/2026.11.30-ac-md-heartbeat-fix.md`, its eleven edits, with three small fits named in the done-report to the VP.
+- **Approval:** Justin, Mon 11/30: *"Fix pause me in ac.md."* His approval of these words, typed in VP Lucas 12.01 am2's window (Tue 12/1, 11:19, his R1, today's check-in Log): *"b5: do it an leave in SCM for me to vet."*
+- **Follow-up, decided by VP Lucas 12.01 am2 under the same "do it, leave in SCM", so the two homes match:**
+  - the section's leftover pause wording is gone: the message is now "four sentences", "the kill and re-arm rules", "a silent stop and a silent stall", "ANNOUNCE BOTH", and the `Done - PAUSED` label is dropped;
+  - the repeated re-arm sentence is deleted;
+  - the scope now says a Captain, an Admiral or the VP keeps it armed for as long as it holds the seat;
+  - the cadence is every 5 minutes while Justin is working, every 10 otherwise (the `sleep` note follows);
+  - the KILL bullet carries the team bullet's compelling-reason exception, said loudly to your direct supervisor in the same turn.
+- **Status:** left uncommitted for his vet.
+
 ## 2026-11-30 (VP Lucas 11.30 pm2: the orchestration protocol is owned jointly by Lucas and AC)
 
 - **`docs/protocols/ac-orchestration-protocol.md` now names its owners: Lucas and AC, jointly.** One line, beside its "Do not edit" line; nothing else changed. **Why:** the founding team launches from it more often than ACs do. Justin, typed in VP Lucas 11.30 pm2's window (Mon 11/30, ~22:45): *"If you need my 'yes' to change the owner of the orchestration protocol, here it is: yes ... You can make Lucas and AC co-owners. That's probably best."* Its rewrite to plain steps (task to come) is authored by a Captain Lucas with an AC giving notes (his R6, the team check-in Log).
