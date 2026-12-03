@@ -17,7 +17,10 @@
  *   node scripts/pg-dump.mjs --prod                   # PRODUCTION: address asked for at a hidden prompt
  *
  *   --schema-only   DDL + grants, ZERO data rows (the staging seed)
- *   --out <dir>     write into <dir> instead of evryn-backend/backups/
+ *   --out <dir>     write into <dir> instead of evryn-backend/backups/ — --schema-only ONLY.
+ *                   A full dump holds PII and is written only to evryn-backend/backups/,
+ *                   the one place whose .gitignore covers it, so `--out` with a full dump
+ *                   is refused.
  *   --check         verify prerequisites, dump NOTHING (never prompts)
  *
  *   The flags compose: `--dev --schema-only`, `--prod --schema-only`, `--staging --check`.
@@ -33,21 +36,26 @@
  *   - Dev and staging addresses come from `.env`, and the script REFUSES one that names
  *     production's project — so production stays unreachable by reading any file even if
  *     its address is pasted into `.env` under a dev or staging name.
- *   - `--prod` likewise refuses a pasted address that does NOT name production's project,
- *     so a dev dump can never land under a production file name.
- *   - "Forgotten when done": the address lives only in this process's memory — never
- *     printed, never written to disk, never in argv — and the process exits when the
- *     dump is verified. (JavaScript cannot zero a string in place; process exit is what
- *     releases it.)
+ *   - Every target refuses an address that does not name its own project, and one that
+ *     names any OTHER known project anywhere (user or host) — so a dev dump can never land
+ *     under a production file name, nor the reverse.
+ *   - "Forgotten when done": the address is never printed, never written to disk and never
+ *     in argv. It lives in this process's memory, and — as PG* environment variables — in
+ *     the environment of the one pg_dump process this script starts, until both exit.
+ *     (Another process running as the same OS user can read a process's environment while
+ *     it runs. JavaScript cannot zero a string in place; process exit is what releases it.)
  *   - Production is meant to be run by Justin in his own terminal, never in a Claude session.
  *
- * TWO SECRET-SAFETY PROPERTIES, on every target:
+ * THREE SECRET-SAFETY PROPERTIES, on every target:
  *   1. The connection string is NEVER printed, on any path, including every failure
  *      branch. Only the variable NAME and the host are ever echoed.
  *   2. The credentials reach pg_dump as PG* ENVIRONMENT VARIABLES, never as command-line
  *      arguments. Node's spawnSync puts the whole argv on its error object, so a URI
  *      passed as an argument leaks into the agent's transcript the moment the call
  *      throws. See `ac.md`, Security Mindset — this exact class burned an ACf on 2026-07-13.
+ *   3. Every PG* variable inherited from the calling shell is REMOVED before the five are
+ *      set. libpq honours PGHOSTADDR over PGHOST, and PGSERVICE can supply a whole
+ *      connection — either would send pg_dump somewhere other than the address checked.
  *
  * GRANTS ARE KEPT (2026-12-02). Since 2026-10-30 a `public` table without explicit grants
  * stops serving through supabase-js, so a schema seed without its `GRANT … TO service_role`
@@ -56,7 +64,7 @@
  * grant: fatal for `--schema-only` (its whole job is a working staging seed), a loud
  * warning for a full dump (a backup is still worth keeping).
  *
- * OUTPUT  (date from the system clock)
+ * OUTPUT  (date from the system clock, in LOCAL time)
  *   full-public-YYYY-MM-DD<suffix>.sql     schema + grants + data
  *   schema-public-YYYY-MM-DD<suffix>.sql   schema + grants, zero rows  (--schema-only)
  *   suffix: `-dev`, `-staging`, or none for prod — so environments can never be confused.
@@ -66,7 +74,15 @@
  * is ignored depends on the evryn-backend branch — read the note in its `.gitignore`,
  * which carries its own exit condition. Either way the NAME is never the only evidence:
  * this script does not trust pg_dump's exit code, it VERIFIES the artifact's contents
- * against the name it gave it, and DELETES a schema-only file that fails verification.
+ * against the name it gave it.
+ *
+ * 🔴 NOTHING UNVERIFIED EVER SITS UNDER THE FINAL NAME. pg_dump writes to
+ * `<name>.partial.sql`; the script renames it to `<name>.sql` only after verification
+ * passes. On any failure the partial file is deleted — except a FULL dump that pg_dump
+ * completed but that failed verification, which is kept as `.partial.sql` for inspection.
+ * (The `.partial` goes BEFORE `.sql` on purpose: `.gitignore`'s `full-public-*.sql` rule
+ * then still covers it, where `<name>.sql.partial` would leave PII un-ignored.) A failed
+ * re-run the same day therefore never clobbers the good file an earlier run left.
  *
  * ⚠️ THESE DUMPS ARE AN ARCHIVAL AID AND A SEED SOURCE, NOT THE RESTORE MECHANISM.
  * Supabase Pro daily automated backups are the real restore path. See the backups README.
@@ -77,7 +93,7 @@
  *   winget install PostgreSQL.PostgreSQL.17 --source winget
  */
 
-import { readFileSync, existsSync, mkdirSync, statSync, unlinkSync } from "node:fs";
+import { readFileSync, existsSync, mkdirSync, statSync, unlinkSync, renameSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -135,6 +151,12 @@ export function parseArgs(argv) {
   if (distinct.length > 1) {
     throw new Error(`${distinct.join(" and ")} are mutually exclusive — pass exactly one target`);
   }
+  if (opts.outDir !== null && !opts.schemaOnly) {
+    throw new Error(
+      "--out is for --schema-only. A full dump holds PII (every row), so it is written only to " +
+        "evryn-backend/backups/, where .gitignore covers it — never to a folder git may not ignore.",
+    );
+  }
   opts.target = Object.values(TARGETS).find((t) => t.flag === distinct[0]);
   return opts;
 }
@@ -166,7 +188,40 @@ export function guardUri(rawUrl, target) {
   if (!names.includes(target.ref)) {
     throw new Error(`${what} does not name the ${target.label} project (${target.ref}) — refusing to dump it as ${target.label}`);
   }
+  // A mixed address (one project in the user, another in the host) is refused outright:
+  // whichever one the connection actually reaches, it is not unambiguously this target.
+  for (const other of Object.values(TARGETS)) {
+    if (other.ref !== target.ref && names.includes(other.ref)) {
+      throw new Error(
+        `${what} also names the ${other.label} project (${other.ref}) — refusing an address ` +
+          `that names two projects`,
+      );
+    }
+  }
   return conn;
+}
+
+/**
+ * Build pg_dump's argv and environment from a guarded connection. Pure. The secret goes
+ * into `env` only — never into `args` — and every inherited PG* variable is removed first,
+ * so nothing from the calling shell can redirect the connection the guard checked.
+ */
+export function buildDumpInvocation(conn, { schemaOnly, outPath, baseEnv = {} }) {
+  const env = {};
+  for (const [k, v] of Object.entries(baseEnv)) {
+    if (!/^PG/i.test(k)) env[k] = v;
+  }
+  env.PGHOST = conn.hostname;
+  env.PGPORT = conn.port || "5432";
+  env.PGUSER = decodeURIComponent(conn.username);
+  env.PGPASSWORD = decodeURIComponent(conn.password);
+  env.PGDATABASE = decodeURIComponent(conn.pathname.replace(/^\//, "")) || "postgres";
+  // Flags and an output path only. NOT --no-privileges: the grants are part of the
+  // schema a working seed needs.
+  const args = ["--schema=public", "--no-owner"];
+  if (schemaOnly) args.push("--schema-only");
+  args.push("-f", outPath);
+  return { args, env };
 }
 
 /**
@@ -251,8 +306,10 @@ export function readHiddenLine({ input = process.stdin, output = process.stdout,
 }
 
 // ---------------------------------------------------------------------------------
-// Everything below runs only when this file is executed, never when it is imported
-// (the tests import the functions above and must not touch a database or a .env).
+// The run itself. `runDump` takes its outside world (pg_dump, .env, the prompt, the
+// clock, the output folder) as injectable dependencies, so the tests drive the REAL
+// orchestration with a fake pg_dump. Importing this file never runs it; only executing
+// the file does (bottom of the file).
 // ---------------------------------------------------------------------------------
 
 // Derive the shared parent holding every Evryn repo as a sibling, from THIS file's
@@ -262,11 +319,6 @@ const CODE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const BACKEND = join(CODE_ROOT, "evryn-backend");
 const ENV_PATH = join(BACKEND, ".env");
 const BACKUP_DIR = join(BACKEND, "backups");
-
-const fail = (msg) => {
-  console.error(`DUMP FAILED: ${msg}`);
-  process.exit(1);
-};
 
 function locatePgDump() {
   // Not on the git-bash PATH on Justin's machines, so probe the known install
@@ -289,159 +341,181 @@ function locatePgDump() {
 }
 
 function readFromEnvFile(key) {
-  if (!existsSync(ENV_PATH)) fail(`no .env at ${ENV_PATH}`);
+  if (!existsSync(ENV_PATH)) throw new Error(`no .env at ${ENV_PATH}`);
   const envText = readFileSync(ENV_PATH, "utf8");
   const match = envText.match(new RegExp(`^${key}\\s*=\\s*(.+)$`, "m"));
-  if (!match) fail(`${key} not found in ${ENV_PATH}`);
+  if (!match) throw new Error(`${key} not found in ${ENV_PATH}`);
   return match[1];
 }
 
-async function main() {
-  let opts;
-  try {
-    opts = parseArgs(process.argv.slice(2));
-  } catch (e) {
-    fail(e.message);
-  }
-  const { target, schemaOnly, checkOnly } = opts;
+function realDeps() {
+  return {
+    spawn: spawnSync,
+    locatePgDump,
+    readEnvValue: readFromEnvFile,
+    readHiddenLine,
+    // A function, so merely building the defaults never touches process.stdin.
+    stdinIsTTY: () => Boolean(process.stdin.isTTY),
+    log: (s) => console.log(s),
+    error: (s) => console.error(s),
+    now: () => new Date(),
+    backupDir: BACKUP_DIR,
+    env: process.env,
+  };
+}
 
-  const PG_DUMP = locatePgDump();
+/** Remove a file if it is there. Returns true when the path no longer exists. */
+function discard(path) {
+  try {
+    if (existsSync(path)) unlinkSync(path);
+  } catch {
+    // fall through to the existence check
+  }
+  return !existsSync(path);
+}
+
+function discardedNote(path) {
+  return discard(path)
+    ? `Nothing was left behind: no partial file remains.`
+    : `⚠️ COULD NOT DELETE ${path}. DELETE IT BY HAND before any git add.`;
+}
+
+async function dumpOrThrow(argv, d) {
+  const { target, schemaOnly, checkOnly, outDir: outArg } = parseArgs(argv);
+
+  const PG_DUMP = d.locatePgDump();
   if (!PG_DUMP) {
-    fail(
+    throw new Error(
       "pg_dump not found. The PostgreSQL 17 client tools are per-machine and do NOT " +
         "travel with git. Install: winget install PostgreSQL.PostgreSQL.17 --source winget",
     );
   }
-  const ver = spawnSync(PG_DUMP, ["--version"], { encoding: "utf8" });
-  if (ver.status !== 0) fail(`pg_dump found at ${PG_DUMP} but would not run`);
+  // SEALED-EXEC: followed 2026-12-03 — PG_DUMP comes from locatePgDump() above (absolute
+  // install path, or the OS PATH); nothing here can resolve an executable from a registry.
+  const ver = d.spawn(PG_DUMP, ["--version"], { encoding: "utf8" });
+  if (ver.status !== 0) throw new Error(`pg_dump found at ${PG_DUMP} but would not run`);
 
   // Date comes from the system clock, never from a caller — in LOCAL time (see
   // localDateStamp). The LEADING word names the contents — `full-` = schema + data,
   // `schema-` = DDL + grants only.
-  const stamp = localDateStamp();
+  const stamp = localDateStamp(d.now());
   const KIND = schemaOnly ? "schema" : "full";
-  const outDir = opts.outDir ? resolve(opts.outDir) : BACKUP_DIR;
-  const outPath = join(outDir, `${KIND}-public-${stamp}${target.suffix}.sql`);
+  const outDir = outArg ? resolve(outArg) : d.backupDir;
+  const base = `${KIND}-public-${stamp}${target.suffix}`;
+  const outPath = join(outDir, `${base}.sql`);
+  const partialPath = join(outDir, `${base}.partial.sql`);
 
-  console.log(`  tool:   ${PG_DUMP} (${(ver.stdout || "").trim()})`);
-  console.log(
+  d.log(`  tool:   ${PG_DUMP} (${(ver.stdout || "").trim()})`);
+  d.log(
     `  target: ${target.label}  ` +
       (target.source === "file"
         ? `[${target.key} from evryn-backend/.env, value not printed]`
         : "[address asked for at a hidden prompt, never read from a file]"),
   );
-  console.log(`  mode:   ${schemaOnly ? "SCHEMA ONLY — DDL + grants, zero data rows" : "full — schema + grants + data"}`);
-  console.log(`  out:    ${outPath}`);
+  d.log(`  mode:   ${schemaOnly ? "SCHEMA ONLY — DDL + grants, zero data rows" : "full — schema + grants + data"}`);
+  d.log(`  out:    ${outPath}`);
 
-  if (target.source === "prompt" && !process.stdin.isTTY) {
-    fail("--prod needs an interactive terminal: the address is pasted at a hidden prompt, never piped in or read from a file.");
+  if (target.source === "prompt" && !d.stdinIsTTY()) {
+    throw new Error("--prod needs an interactive terminal: the address is pasted at a hidden prompt, never piped in or read from a file.");
   }
 
   let conn;
   if (target.source === "file") {
-    try {
-      conn = guardUri(readFromEnvFile(target.key), target);
-    } catch (e) {
-      fail(e.message);
-    }
-    console.log(`  host:   ${conn.hostname}  (names the ${target.label} project, ${target.ref})`);
+    conn = guardUri(d.readEnvValue(target.key), target);
+    d.log(`  host:   ${conn.hostname}  (names the ${target.label} project, ${target.ref})`);
   }
 
   if (checkOnly) {
-    console.log(
+    d.log(
       target.source === "prompt"
         ? "  --check: prerequisites OK. The address would be asked for at run time. Nothing dumped."
         : "  --check: prerequisites OK. Nothing dumped.",
     );
-    process.exit(0);
+    return 0;
   }
 
   if (target.source === "prompt") {
-    try {
-      const pasted = await readHiddenLine({
-        prompt: "  Paste production's database address (input is hidden), then press Enter: ",
-      });
-      conn = guardUri(pasted, target);
-    } catch (e) {
-      fail(e.message);
-    }
-    console.log(`  host:   ${conn.hostname}  (names the ${target.label} project, ${target.ref})`);
+    const pasted = await d.readHiddenLine({
+      prompt: "  Paste production's database address (input is hidden), then press Enter: ",
+    });
+    conn = guardUri(pasted, target);
+    d.log(`  host:   ${conn.hostname}  (names the ${target.label} project, ${target.ref})`);
   }
 
-  // The secret lives ONLY here. It never reaches argv, so it cannot appear in a
-  // spawnSync error object, a stack trace, or the agent's transcript.
-  const childEnv = {
-    ...process.env,
-    PGHOST: conn.hostname,
-    PGPORT: conn.port || "5432",
-    PGUSER: decodeURIComponent(conn.username),
-    PGPASSWORD: decodeURIComponent(conn.password),
-    PGDATABASE: decodeURIComponent(conn.pathname.replace(/^\//, "")) || "postgres",
-  };
+  // The secret goes ONLY into the child's environment. It never reaches argv, so it
+  // cannot appear in a spawnSync error object, a stack trace, or the agent's transcript.
+  const { args, env } = buildDumpInvocation(conn, { schemaOnly, outPath: partialPath, baseEnv: d.env });
   conn = null;
 
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
 
-  // No secret in argv, by construction — flags and an output path only. NOT
-  // --no-privileges: the grants are part of the schema a working seed needs.
-  const dumpArgs = ["--schema=public", "--no-owner"];
-  if (schemaOnly) dumpArgs.push("--schema-only");
-  dumpArgs.push("-f", outPath);
+  // SEALED-EXEC: followed 2026-12-03 — the same locally installed pg_dump as above, by
+  // the path locatePgDump() returned; no package manager is involved.
+  const run = d.spawn(PG_DUMP, args, { env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  delete env.PGPASSWORD;
 
-  const run = spawnSync(PG_DUMP, dumpArgs, { env: childEnv, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-  delete childEnv.PGPASSWORD;
-
-  if (run.error) fail(run.error.message); // argv holds no secret; print the message only
+  if (run.error) {
+    // argv holds no secret; print the message only
+    throw new Error(`${run.error.message}\n${discardedNote(partialPath)}`);
+  }
   if (run.status !== 0) {
     // libpq diagnostics name the host and user but never the password; scrub anything
     // URI-shaped anyway before it reaches the log.
     const stderr = (run.stderr || "").replace(/postgres(ql)?:[/][/]\S+/gi, "<REDACTED-URI>");
-    fail(`pg_dump exited ${run.status}\n${stderr.trim()}`);
+    throw new Error(`pg_dump exited ${run.status}\n${stderr.trim()}\n${discardedNote(partialPath)}`);
   }
-  if (!existsSync(outPath)) fail("pg_dump reported success but wrote no file");
+  if (!existsSync(partialPath)) throw new Error("pg_dump reported success but wrote no file");
 
-  const bytes = statSync(outPath).size;
-  if (bytes < 1024) fail(`output is only ${bytes} bytes — treat as a failed dump`);
+  const bytes = statSync(partialPath).size;
+  if (bytes < 1024) {
+    throw new Error(`output is only ${bytes} bytes — treat as a failed dump\n${discardedNote(partialPath)}`);
+  }
 
   // pg_dump exits 0 whether or not a flag did what we expected, so the exit code cannot
   // tell us the dump is the KIND we named it. Assert against the contents.
-  const v = verifyDump(readFileSync(outPath, "utf8"), { schemaOnly });
-  for (const w of v.warnings) console.error(`  ⚠️ WARNING: ${w}`);
+  const v = verifyDump(readFileSync(partialPath, "utf8"), { schemaOnly });
+  for (const w of v.warnings) d.error(`  ⚠️ WARNING: ${w}`);
   if (v.fatal.length) {
-    let removed = false;
-    if (schemaOnly) {
-      // A schema-only file that failed verification either holds data rows under a name
-      // that promises none, or is a seed that would boot a broken staging. Remove it.
-      try {
-        unlinkSync(outPath);
-        removed = true;
-      } catch {
-        removed = false;
-      }
-    }
-    fail(
-      v.fatal.join("\n") +
-        "\n" +
-        (!schemaOnly
-          ? `The file was kept for inspection: ${outPath}`
-          : removed
-            ? `The artifact was DELETED (${outPath}).`
-            : `⚠️ COULD NOT DELETE ${outPath}. DELETE IT BY HAND before any git add.`),
-    );
+    // A schema-only file that failed verification either holds data rows under a name
+    // that promises none, or is a seed that would boot a broken staging: remove it. A
+    // full dump that failed is kept for inspection, under its .partial.sql name only.
+    const tail = schemaOnly
+      ? discard(partialPath)
+        ? `The artifact was DELETED (${partialPath}). Nothing was written under ${outPath}.`
+        : `⚠️ COULD NOT DELETE ${partialPath}. DELETE IT BY HAND before any git add.`
+      : `The file was kept for inspection as ${partialPath} — NOT under ${outPath}.`;
+    throw new Error(`${v.fatal.join("\n")}\n${tail}`);
   }
 
-  console.log(
+  renameSync(partialPath, outPath);
+
+  d.log(
     `  OK: ${bytes.toLocaleString()} bytes · ${v.tables.length} CREATE TABLE · ` +
       `${v.grantedCount}/${v.tables.length} granted to service_role · ${v.copies} COPY blocks`,
   );
-  console.log(
+  d.log(
     schemaOnly
       ? "  Verified: DDL + grants, zero data rows."
-      : "  Reminder: full-public-* holds data (PII) and is gitignored. An archival aid, not a restore.",
+      : "  Reminder: full-public-* holds data (PII); evryn-backend/.gitignore ignores it in backups/. An archival aid, not a restore.",
   );
+  return 0;
+}
+
+/**
+ * Run one dump. Returns the process exit code (0 or 1) and never calls process.exit,
+ * so the tests can drive it. Every failure prints one `DUMP FAILED:` message.
+ */
+export async function runDump(argv, deps = {}) {
+  const d = { ...realDeps(), ...deps };
+  try {
+    return await dumpOrThrow(argv, d);
+  } catch (e) {
+    d.error(`DUMP FAILED: ${e && e.message ? e.message : String(e)}`);
+    return 1;
+  }
 }
 
 const invokedPath = process.argv[1] ? pathToFileURL(resolve(process.argv[1])).href : "";
 if (invokedPath.toLowerCase() === import.meta.url.toLowerCase()) {
-  main().catch((e) => fail(e && e.message ? e.message : String(e)));
+  runDump(process.argv.slice(2)).then((code) => process.exit(code));
 }
