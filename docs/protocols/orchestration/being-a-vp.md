@@ -10,7 +10,7 @@
 
 ## The name
 
-**"The VP" is the top Lucas seat** (Justin, 11/19). His reason: *"we're getting a lot of admirals ... if we say 'The VP', no one is confused."* **"Admiral" alone never means the VP.** Beneath it: Admirals (a domain head running a campaign, such as Admiral Soren or the Meeting Admiral) and Captains (one lane each). Session names follow his rule: the date, am or pm, numbered by spin (`VP Lucas 11.19 pm`).
+**"The VP" is the top Lucas seat** (Justin, 11/19). His reason: *"we're getting a lot of admirals ... if we say 'The VP', no one is confused."* **"Admiral" alone never means the VP.** Beneath it: Admirals (a domain head running a campaign, such as Admiral Soren or the Meeting Admiral) and Captains (one lane each). Session names follow team `CLAUDE.md`'s naming rule (and `ac.md`'s, for ACs).
 
 ## The VP's job, and only these
 
