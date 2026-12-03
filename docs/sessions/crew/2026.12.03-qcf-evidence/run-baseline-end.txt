@@ -1,0 +1,18 @@
+=== evryn-backend test suite ===
+  discovered : 81 suite(s) under tests/
+  filter     : "footer" -> 3 selected
+  mode       : SAFE (sanitised env; no DB, no spend)
+  concurrency: 4   timeout: 120000ms
+
+--- running 3 suite(s) ---
+  PASS           test-ai-footer.ts                            0.5s  44 assertion(s)
+  PASS           test-footer-structural.ts                    2.8s  19 assertion(s)
+  PASS           test-footer-send.ts                          3.1s  19 assertion(s)
+
+=== SUMMARY ===
+  PASS           3
+  ------------------------
+  suites run     3
+  assertions     82 (82 passed, 0 failed)
+
+=== ALL GREEN ===

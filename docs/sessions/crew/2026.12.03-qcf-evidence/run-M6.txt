@@ -1,0 +1,56 @@
+=== evryn-backend test suite ===
+  discovered : 81 suite(s) under tests/
+  filter     : "footer" -> 3 selected
+  mode       : SAFE (sanitised env; no DB, no spend)
+  concurrency: 4   timeout: 120000ms
+
+--- running 3 suite(s) ---
+  PASS           test-ai-footer.ts                            0.3s  44 assertion(s)
+  PASS           test-footer-structural.ts                    2.8s  19 assertion(s)
+  FAIL           test-footer-send.ts                          3.0s  4 assertion(s) failed
+
+----- FAIL: test-footer-send.ts -----
+--- external sends: footer exactly once, last ---
+Email sent to eva@example.com — Subject: Hello
+  PASS  approved_outbound: text/plain carries the footer exactly once
+  PASS  approved_outbound: text/plain ends with the footer, after the body
+  PASS  approved_outbound: text/html carries the footer block exactly once
+  PASS  approved_outbound: text/html carries buildAiFooter().html verbatim, last before </body>
+Email sent to eva@example.com — Subject: Hello
+  PASS  empty_body_bounce: text/plain carries the footer exactly once
+  PASS  empty_body_bounce: text/plain ends with the footer, after the body
+  PASS  empty_body_bounce: text/html carries the footer block exactly once
+  PASS  empty_body_bounce: text/html carries buildAiFooter().html verbatim, last before </body>
+
+--- revised-before-approval draft ---
+Email sent to eva@example.com — Subject: Hello
+  PASS  revised draft: footer exactly once
+  PASS  revised draft: body is the revised text, not the first draft
+Email sent to eva@example.com — Subject: Hello
+  PASS  draft + quoted original: footer exactly once
+  PASS  draft + quoted original: footer comes after the quoted original
+
+--- operator_review: no appended footer ---
+Email sent to review@evryn.ai — Subject: Hello
+  PASS  operator_review: text/plain has no footer
+  PASS  operator_review: text/html has no footer block
+
+--- approval preview ---
+  FAIL  preview contains the footer exactly once
+        {"reviewBody":"CLASSIFICATION: GOLD\n\nTO: Mark <mark@example.com>\nSUBJECT: Someone worth meeting\n\n--- DRAFT MESSAGE (what the recipient would see) ---\n\nHi Mark — Eva runs a documentary house in Anchorage; you two overlap on salmon.\n\n--- END DRAFT ---\n\nTo approve, copy this exact text string into Slack: approve ab12\nTo request changes, reply in Slack with: notes ab12: <your notes>\n\n--- CONTEXT (what Evryn is responding to) ---\n\nIncoming message being responded to:\n\n> ----- Original message -----\n> Mark's note: take a look.\n> \n> ---------- Forwarded message ----------\n> From: Eva <eva@example.com>\n> Hi Mark...\n\n--- END CONTEXT ---\n"}
+  FAIL  preview's footer sits after the draft and before the approval handle
+  FAIL  preview's footer text is byte-identical to the footer the approved send carries
+Email sent to review@evryn.ai — Subject: Hello
+  FAIL  review copy as sent: footer exactly once (the preview), never double-footered
+  PASS  review copy as sent: no appended footer HTML block
+
+=== 4 FAILED ===
+
+=== SUMMARY ===
+  PASS           2
+  FAIL           1
+  ------------------------
+  suites run     3
+  assertions     82 (78 passed, 4 failed)
+
+=== 1 SUITE(S) NOT GREEN ===

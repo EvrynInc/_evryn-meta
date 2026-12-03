@@ -1,0 +1,5 @@
+
+> evryn-backend@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.tests.json
+
+src/email/footer.ts(180,14): error TS2741: Property 'after_hours_reply' is missing in type '{ approved_outbound: "footer"; empty_body_bounce: "footer"; operator_review: "no_footer"; }' but required in type 'Readonly<Record<SendProvenance, "footer" | "no_footer">>'.

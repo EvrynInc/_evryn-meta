@@ -1,0 +1,55 @@
+=== evryn-backend test suite ===
+  discovered : 81 suite(s) under tests/
+  filter     : "footer" -> 3 selected
+  mode       : SAFE (sanitised env; no DB, no spend)
+  concurrency: 4   timeout: 120000ms
+
+--- running 3 suite(s) ---
+  PASS           test-ai-footer.ts                            0.3s  44 assertion(s)
+  PASS           test-footer-structural.ts                    2.3s  19 assertion(s)
+  FAIL           test-footer-send.ts                          2.4s  4 assertion(s) failed
+
+----- FAIL: test-footer-send.ts -----
+--- external sends: footer exactly once, last ---
+Email sent to eva@example.com — Subject: Hello
+  PASS  approved_outbound: text/plain carries the footer exactly once
+  PASS  approved_outbound: text/plain ends with the footer, after the body
+  FAIL  approved_outbound: text/html carries the footer block exactly once
+  FAIL  approved_outbound: text/html carries buildAiFooter().html verbatim, last before </body>
+Email sent to eva@example.com — Subject: Hello
+  PASS  empty_body_bounce: text/plain carries the footer exactly once
+  PASS  empty_body_bounce: text/plain ends with the footer, after the body
+  FAIL  empty_body_bounce: text/html carries the footer block exactly once
+  FAIL  empty_body_bounce: text/html carries buildAiFooter().html verbatim, last before </body>
+
+--- revised-before-approval draft ---
+Email sent to eva@example.com — Subject: Hello
+  PASS  revised draft: footer exactly once
+  PASS  revised draft: body is the revised text, not the first draft
+Email sent to eva@example.com — Subject: Hello
+  PASS  draft + quoted original: footer exactly once
+  PASS  draft + quoted original: footer comes after the quoted original
+
+--- operator_review: no appended footer ---
+Email sent to review@evryn.ai — Subject: Hello
+  PASS  operator_review: text/plain has no footer
+  PASS  operator_review: text/html has no footer block
+
+--- approval preview ---
+  PASS  preview contains the footer exactly once
+  PASS  preview's footer sits after the draft and before the approval handle
+  PASS  preview's footer text is byte-identical to the footer the approved send carries
+Email sent to review@evryn.ai — Subject: Hello
+  PASS  review copy as sent: footer exactly once (the preview), never double-footered
+  PASS  review copy as sent: no appended footer HTML block
+
+=== 4 FAILED ===
+
+=== SUMMARY ===
+  PASS           2
+  FAIL           1
+  ------------------------
+  suites run     3
+  assertions     82 (78 passed, 4 failed)
+
+=== 1 SUITE(S) NOT GREEN ===

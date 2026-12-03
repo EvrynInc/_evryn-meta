@@ -1,0 +1,86 @@
+=== evryn-backend test suite ===
+  discovered : 81 suite(s) under tests/
+  filter     : "footer" -> 3 selected
+  mode       : SAFE (sanitised env; no DB, no spend)
+  concurrency: 4   timeout: 120000ms
+
+--- running 3 suite(s) ---
+  PASS           test-ai-footer.ts                            0.3s  44 assertion(s)
+  FAIL           test-footer-structural.ts                    2.3s  1 assertion(s) failed
+  FAIL           test-footer-send.ts                          2.3s  4 assertion(s) failed
+
+----- FAIL: test-footer-send.ts -----
+--- external sends: footer exactly once, last ---
+Email sent to eva@example.com — Subject: Hello
+  PASS  approved_outbound: text/plain carries the footer exactly once
+  PASS  approved_outbound: text/plain ends with the footer, after the body
+  FAIL  approved_outbound: text/html carries the footer block exactly once
+  FAIL  approved_outbound: text/html carries buildAiFooter().html verbatim, last before </body>
+Email sent to eva@example.com — Subject: Hello
+  PASS  empty_body_bounce: text/plain carries the footer exactly once
+  PASS  empty_body_bounce: text/plain ends with the footer, after the body
+  FAIL  empty_body_bounce: text/html carries the footer block exactly once
+  FAIL  empty_body_bounce: text/html carries buildAiFooter().html verbatim, last before </body>
+
+--- revised-before-approval draft ---
+Email sent to eva@example.com — Subject: Hello
+  PASS  revised draft: footer exactly once
+  PASS  revised draft: body is the revised text, not the first draft
+Email sent to eva@example.com — Subject: Hello
+  PASS  draft + quoted original: footer exactly once
+  PASS  draft + quoted original: footer comes after the quoted original
+
+--- operator_review: no appended footer ---
+Email sent to review@evryn.ai — Subject: Hello
+  PASS  operator_review: text/plain has no footer
+  PASS  operator_review: text/html has no footer block
+
+--- approval preview ---
+  PASS  preview contains the footer exactly once
+  PASS  preview's footer sits after the draft and before the approval handle
+  PASS  preview's footer text is byte-identical to the footer the approved send carries
+Email sent to review@evryn.ai — Subject: Hello
+  PASS  review copy as sent: footer exactly once (the preview), never double-footered
+  PASS  review copy as sent: no appended footer HTML block
+
+=== 4 FAILED ===
+
+----- FAIL: test-footer-structural.ts -----
+  PASS  found the src/ tree (sanity: more than 30 .ts files, client.ts among them)
+--- 1. one wire-send, one Gmail client ---
+  PASS  the ONLY Gmail wire-send in src/ is client.ts defaultSendTransport
+  PASS  ONLY client.ts imports googleapis
+
+--- 2. sendEmail composes the footer before the transport ---
+  PASS  sendEmail exists in client.ts
+  PASS  the injected transport is called ONLY inside sendEmail, exactly once
+  PASS  sendEmail composes the footer (composeOutboundBody) BEFORE the wire-send
+  PASS  the text/plain part is built from the footered body (outbound.plain), not options.body
+  FAIL  the text/html part is rendered with the footer HTML (outbound.footerHtml)
+  PASS  composeOutboundBody is called exactly once in sendEmail (footer exactly once)
+
+--- 3/4. every sendEmail call site ---
+  INFO  sendEmail call sites: src/approval/flow.ts:462 [operator_review → review@evryn.ai]; src/approval/flow.ts:646 [approved_outbound]; src/email/poll.ts:1262 [empty_body_bounce]
+  PASS  the scan finds the three known sendEmail call sites or more (sanity — not vacuous)
+  PASS  src/approval/flow.ts:462: provenance is a string literal
+  PASS  src/approval/flow.ts:462: provenance "operator_review" has a footer decision
+  PASS  src/approval/flow.ts:462: a no-footer send goes ONLY to Evryn's review inbox (review@evryn.ai), never externally
+  PASS  src/approval/flow.ts:646: provenance is a string literal
+  PASS  src/approval/flow.ts:646: provenance "approved_outbound" has a footer decision
+  PASS  src/email/poll.ts:1262: provenance is a string literal
+  PASS  src/email/poll.ts:1262: provenance "empty_body_bounce" has a footer decision
+
+--- 5. every provenance has a footer decision ---
+  PASS  FOOTER_POLICY keys == the provenance gate's sanctioned set
+  PASS  every FOOTER_POLICY value is an explicit decision
+
+=== 1 FAILED ===
+
+=== SUMMARY ===
+  PASS           1
+  FAIL           2
+  ------------------------
+  suites run     3
+  assertions     82 (77 passed, 5 failed)
+
+=== 2 SUITE(S) NOT GREEN ===

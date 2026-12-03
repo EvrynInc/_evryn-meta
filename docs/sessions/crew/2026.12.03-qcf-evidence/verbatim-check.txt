@@ -1,0 +1,35 @@
+manifest lines 137-142:
+  137: "> Evryn"
+  138: "> Evryn is an AI who finds you your people"
+  139: "> evryn.ai"
+  140: "> In crisis? Call or text 988, any hour."
+  141: "> Terms · Privacy Notice"
+  142: "> *Evryn works only with adults. Evryn is not designed to be a companion chatbot, but because [say why], regulations require that we inform you that companion chatbots may not be suitable for some minors.*"
+  line 1: IDENTICAL
+  line 2: IDENTICAL
+  line 3: IDENTICAL
+  line 4: IDENTICAL
+  line 5: IDENTICAL
+  line 6: IDENTICAL
+non-ASCII/control code points in stored footer: [[],[],[],[],["U+00B7"],[]]
+non-ASCII/control code points in manifest 137-142: [[],[],[],[],["U+00B7"],[]]
+VERBATIM PASS
+--- plain ---
+Evryn
+Evryn is an AI who finds you your people
+evryn.ai
+In crisis? Call or text 988, any hour.
+Terms · Privacy Notice
+Evryn works only with adults. Evryn is not designed to be a companion chatbot, but because [say why], regulations require that we inform you that companion chatbots may not be suitable for some minors.
+--- html ---
+<div class="evryn-ai-footer" style="margin-top: 24px;"><p style="margin: 0;">Evryn<br/>Evryn is an AI who finds you your people<br/><a href="https://evryn.ai">evryn.ai</a><br/>In crisis? Call or text 988, any hour.<br/><a href="https://evryn.ai/terms">Terms</a> · <a href="https://evryn.ai/privacy">Privacy Notice</a></p><p style="margin: 12px 0 0 0; font-size: 11px; font-style: italic;"><em>Evryn works only with adults. Evryn is not designed to be a companion chatbot, but because [say why], regulations require that we inform you that companion chatbots may not be suitable for some minors.</em></p></div>
+control-bytes src/email/footer.ts: 0
+control-bytes src/email/client.ts: 0
+control-bytes src/approval/flow.ts: 0
+control-bytes tests/test-ai-footer.ts: 0
+control-bytes tests/test-footer-send.ts: 0
+control-bytes tests/test-footer-structural.ts: 0
+control-bytes tests/fixtures/manifest-5c-ai-footer.txt: 0
+control-bytes docs/atlas/02-email-ingest.md: 0
+control-bytes docs/atlas/05-approval-and-notify.md: 0
+control-bytes docs/dependency-map.md: 0

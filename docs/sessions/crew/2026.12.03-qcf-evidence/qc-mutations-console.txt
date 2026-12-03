@@ -1,0 +1,190 @@
+### BASELINE (start) — unmutated tree
+- suites (filter "footer"): runner exit 0; assertions     82 (82 passed, 0 failed) | === ALL GREEN ===
+    PASS           test-ai-footer.ts                            0.4s  44 assertion(s)
+    PASS           test-footer-structural.ts                    2.7s  19 assertion(s)
+    PASS           test-footer-send.ts                          3.3s  19 assertion(s)
+- npm run typecheck: exit 0
+BASELINE GREEN (toolchain good)
+
+### M1 — footer removed at the chokepoint
+- applied + verified on disk: src/email/client.ts (git diff --stat:  1 file changed, 1 insertion(+), 1 deletion(-))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     82 (68 passed, 14 failed) | === 2 SUITE(S) NOT GREEN ===
+    FAIL           test-footer-structural.ts                    2.5s  2 assertion(s) failed
+    FAIL           test-footer-send.ts                          2.6s  12 assertion(s) failed
+      FAIL  approved_outbound: text/plain carries the footer exactly once
+      FAIL  approved_outbound: text/plain ends with the footer, after the body
+      FAIL  approved_outbound: text/html carries the footer block exactly once
+      FAIL  approved_outbound: text/html carries buildAiFooter().html verbatim, last before </body>
+      FAIL  empty_body_bounce: text/plain carries the footer exactly once
+      FAIL  empty_body_bounce: text/plain ends with the footer, after the body
+      FAIL  empty_body_bounce: text/html carries the footer block exactly once
+      FAIL  empty_body_bounce: text/html carries buildAiFooter().html verbatim, last before </body>
+      FAIL  revised draft: footer exactly once
+      FAIL  draft + quoted original: footer exactly once
+- npm run typecheck: exit 0 -> green
+VERDICT: suites RED / typecheck GREEN -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### M2 — footer doubled
+- applied + verified on disk: src/email/footer.ts (git diff --stat:  1 file changed, 1 insertion(+), 1 deletion(-))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     82 (70 passed, 12 failed) | === 2 SUITE(S) NOT GREEN ===
+    FAIL           test-ai-footer.ts                            0.3s  2 assertion(s) failed
+    FAIL           test-footer-send.ts                          2.9s  10 assertion(s) failed
+      FAIL  composed plain = body + blank line + footer plain
+      FAIL  composed footerHtml = buildAiFooter().html
+      FAIL  approved_outbound: text/plain carries the footer exactly once
+      FAIL  approved_outbound: text/plain ends with the footer, after the body
+      FAIL  approved_outbound: text/html carries the footer block exactly once
+      FAIL  empty_body_bounce: text/plain carries the footer exactly once
+      FAIL  empty_body_bounce: text/plain ends with the footer, after the body
+      FAIL  empty_body_bounce: text/html carries the footer block exactly once
+      FAIL  revised draft: footer exactly once
+      FAIL  draft + quoted original: footer exactly once
+- npm run typecheck: exit 0 -> green
+VERDICT: suites RED / typecheck GREEN -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### M3 — approved_outbound -> no_footer
+- applied + verified on disk: src/email/footer.ts (git diff --stat:  1 file changed, 1 insertion(+), 1 deletion(-))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     83 (67 passed, 16 failed) | === 3 SUITE(S) NOT GREEN ===
+    FAIL           test-ai-footer.ts                            0.7s  4 assertion(s) failed
+    FAIL           test-footer-structural.ts                    3.0s  1 assertion(s) failed
+    FAIL           test-footer-send.ts                          3.6s  11 assertion(s) failed
+      FAIL  approved_outbound carries the footer
+      FAIL  footerForProvenance(approved_outbound) is buildAiFooter()'s output
+      FAIL  composed plain = body + blank line + footer plain
+      FAIL  composed footerHtml = buildAiFooter().html
+      FAIL  approved_outbound: text/plain carries the footer exactly once
+      FAIL  approved_outbound: text/plain ends with the footer, after the body
+      FAIL  approved_outbound: text/html carries the footer block exactly once
+      FAIL  approved_outbound: text/html carries buildAiFooter().html verbatim, last before </body>
+      FAIL  revised draft: footer exactly once
+      FAIL  draft + quoted original: footer exactly once
+- npm run typecheck: exit 0 -> green
+VERDICT: suites RED / typecheck GREEN -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### M4 — empty_body_bounce -> no_footer
+- applied + verified on disk: src/email/footer.ts (git diff --stat:  1 file changed, 1 insertion(+), 1 deletion(-))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     83 (77 passed, 6 failed) | === 3 SUITE(S) NOT GREEN ===
+    FAIL           test-ai-footer.ts                            0.3s  1 assertion(s) failed
+    FAIL           test-footer-structural.ts                    2.9s  1 assertion(s) failed
+    FAIL           test-footer-send.ts                          3.5s  4 assertion(s) failed
+      FAIL  empty_body_bounce carries the footer
+      FAIL  empty_body_bounce: text/plain carries the footer exactly once
+      FAIL  empty_body_bounce: text/plain ends with the footer, after the body
+      FAIL  empty_body_bounce: text/html carries the footer block exactly once
+      FAIL  empty_body_bounce: text/html carries buildAiFooter().html verbatim, last before </body>
+      FAIL  src/email/poll.ts:1262: a no-footer send goes ONLY to Evryn's review inbox (review@evryn.ai), never externally
+- npm run typecheck: exit 0 -> green
+VERDICT: suites RED / typecheck GREEN -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### M5 — operator_review -> footer (double-footered review)
+- applied + verified on disk: src/email/footer.ts (git diff --stat:  1 file changed, 1 insertion(+), 1 deletion(-))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     81 (74 passed, 7 failed) | === 2 SUITE(S) NOT GREEN ===
+    FAIL           test-ai-footer.ts                            0.3s  3 assertion(s) failed
+    FAIL           test-footer-send.ts                          3.2s  4 assertion(s) failed
+      FAIL  operator_review carries no appended footer (it shows the preview instead)
+      FAIL  footerForProvenance(operator_review) is null
+      FAIL  operator_review: plain is the body unchanged, no footer HTML
+      FAIL  operator_review: text/plain has no footer
+      FAIL  operator_review: text/html has no footer block
+      FAIL  review copy as sent: footer exactly once (the preview), never double-footered
+      FAIL  review copy as sent: no appended footer HTML block
+- npm run typecheck: exit 0 -> green
+VERDICT: suites RED / typecheck GREEN -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### M6 — preview removed from formatReviewEmail
+- applied + verified on disk: src/approval/flow.ts (git diff --stat:  1 file changed, 1 insertion(+), 1 deletion(-))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     82 (78 passed, 4 failed) | === 1 SUITE(S) NOT GREEN ===
+    FAIL           test-footer-send.ts                          3.0s  4 assertion(s) failed
+      FAIL  preview contains the footer exactly once
+      FAIL  preview's footer sits after the draft and before the approval handle
+      FAIL  preview's footer text is byte-identical to the footer the approved send carries
+      FAIL  review copy as sent: footer exactly once (the preview), never double-footered
+- npm run typecheck: exit 0 -> green
+VERDICT: suites RED / typecheck GREEN -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### M7 — one comma removed from the verbatim text
+- applied + verified on disk: src/email/footer.ts (git diff --stat:  1 file changed, 1 insertion(+), 1 deletion(-))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     82 (81 passed, 1 failed) | === 1 SUITE(S) NOT GREEN ===
+    FAIL           test-ai-footer.ts                            0.3s  1 assertion(s) failed
+      FAIL  line 4 is byte-identical to the fixture
+- npm run typecheck: exit 0 -> green
+VERDICT: suites RED / typecheck GREEN -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### M8 — placeholder registry token broken
+- applied + verified on disk: src/email/footer.ts (git diff --stat:  1 file changed, 1 insertion(+), 1 deletion(-))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     82 (80 passed, 2 failed) | === 1 SUITE(S) NOT GREEN ===
+    FAIL           test-ai-footer.ts                            0.3s  2 assertion(s) failed
+      FAIL  Nathan's [say why] is listed as still present
+      FAIL  no bracketed token in the footer is unregistered
+- npm run typecheck: exit 0 -> green
+VERDICT: suites RED / typecheck GREEN -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### M9 — a Gmail messages.send added in poll.ts
+- applied + verified on disk: src/email/poll.ts (git diff --stat:  1 file changed, 1 insertion(+))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     82 (81 passed, 1 failed) | === 1 SUITE(S) NOT GREEN ===
+    FAIL           test-footer-structural.ts                    2.7s  1 assertion(s) failed
+      FAIL  the ONLY Gmail wire-send in src/ is client.ts defaultSendTransport
+- npm run typecheck: exit 0 -> green
+VERDICT: suites RED / typecheck GREEN -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### M10 — new provenance with no footer decision
+- applied + verified on disk: src/email/client.ts (git diff --stat:  1 file changed, 3 insertions(+), 1 deletion(-))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     82 (81 passed, 1 failed) | === 1 SUITE(S) NOT GREEN ===
+    FAIL           test-footer-structural.ts                    2.9s  1 assertion(s) failed
+      FAIL  FOOTER_POLICY keys == the provenance gate's sanctioned set
+- npm run typecheck: exit 2 -> RED; src/email/footer.ts(180,14): error TS2741: Property 'after_hours_reply' is missing in type '{ approved_outbound: "footer"; empty_body_bounce: "footer"; operator_review: "no_footer"; }' but required in type 'Readonly<Record<SendProvenance, "footer" | "no_footer">>'.
+VERDICT: suites RED / typecheck RED -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### M11 — small-font/italic style removed
+- applied + verified on disk: src/email/footer.ts (git diff --stat:  1 file changed, 1 insertion(+), 1 deletion(-))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     82 (81 passed, 1 failed) | === 1 SUITE(S) NOT GREEN ===
+    FAIL           test-ai-footer.ts                            0.3s  1 assertion(s) failed
+      FAIL  HTML puts the legal block in the smallest-font paragraph (11px, italic)
+- npm run typecheck: exit 0 -> green
+VERDICT: suites RED / typecheck GREEN -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### M12 — plain part built from the un-footered body
+- applied + verified on disk: src/email/client.ts (git diff --stat:  1 file changed, 1 insertion(+), 1 deletion(-))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     82 (73 passed, 9 failed) | === 2 SUITE(S) NOT GREEN ===
+    FAIL           test-footer-structural.ts                    2.9s  1 assertion(s) failed
+    FAIL           test-footer-send.ts                          3.0s  8 assertion(s) failed
+      FAIL  approved_outbound: text/plain carries the footer exactly once
+      FAIL  approved_outbound: text/plain ends with the footer, after the body
+      FAIL  empty_body_bounce: text/plain carries the footer exactly once
+      FAIL  empty_body_bounce: text/plain ends with the footer, after the body
+      FAIL  revised draft: footer exactly once
+      FAIL  draft + quoted original: footer exactly once
+      FAIL  draft + quoted original: footer comes after the quoted original
+      FAIL  preview's footer text is byte-identical to the footer the approved send carries
+      FAIL  the text/plain part is built from the footered body (outbound.plain), not options.body
+- npm run typecheck: exit 0 -> green
+VERDICT: suites RED / typecheck GREEN -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### M13 — external send switched to a no-footer provenance
+- applied + verified on disk: src/email/poll.ts (git diff --stat:  1 file changed, 1 insertion(+), 1 deletion(-))
+- suites (filter "footer"): runner exit 1 -> RED; assertions     83 (82 passed, 1 failed) | === 1 SUITE(S) NOT GREEN ===
+    FAIL           test-footer-structural.ts                    2.3s  1 assertion(s) failed
+      FAIL  src/email/poll.ts:1262: a no-footer send goes ONLY to Evryn's review inbox (review@evryn.ai), never externally
+- npm run typecheck: exit 0 -> green
+VERDICT: suites RED / typecheck GREEN -> CAUGHT
+restored: git status --porcelain -- src tests is empty
+
+### Q1 — bypass: a new client.ts function calls defaultSendTransport directly (no footer)
+- applied + verified on disk: src/email/client.ts (git diff --stat:  1 file changed, 4 insertions(+))
+- suites (FULL npm test run): runner exit 0 -> green; assertions     2007 (2007 passed, 0 failed) | === ALL GREEN ===
+- npm run typecheck: exit 0 -> green
+VERDICT: suites GREEN / typecheck GREEN -> NOT CAUGHT (behavior removed, everything green)
+restored: git status --porcelain -- src tests is empty
+

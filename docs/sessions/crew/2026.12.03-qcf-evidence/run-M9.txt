@@ -1,0 +1,51 @@
+=== evryn-backend test suite ===
+  discovered : 81 suite(s) under tests/
+  filter     : "footer" -> 3 selected
+  mode       : SAFE (sanitised env; no DB, no spend)
+  concurrency: 4   timeout: 120000ms
+
+--- running 3 suite(s) ---
+  PASS           test-ai-footer.ts                            0.3s  44 assertion(s)
+  FAIL           test-footer-structural.ts                    2.7s  1 assertion(s) failed
+  PASS           test-footer-send.ts                          2.9s  19 assertion(s)
+
+----- FAIL: test-footer-structural.ts -----
+  PASS  found the src/ tree (sanity: more than 30 .ts files, client.ts among them)
+--- 1. one wire-send, one Gmail client ---
+  FAIL  the ONLY Gmail wire-send in src/ is client.ts defaultSendTransport
+        {"wireSends":["src/email/client.ts:1151 in defaultSendTransport","src/email/poll.ts:2035 in sneakySend"]}
+  PASS  ONLY client.ts imports googleapis
+
+--- 2. sendEmail composes the footer before the transport ---
+  PASS  sendEmail exists in client.ts
+  PASS  the injected transport is called ONLY inside sendEmail, exactly once
+  PASS  sendEmail composes the footer (composeOutboundBody) BEFORE the wire-send
+  PASS  the text/plain part is built from the footered body (outbound.plain), not options.body
+  PASS  the text/html part is rendered with the footer HTML (outbound.footerHtml)
+  PASS  composeOutboundBody is called exactly once in sendEmail (footer exactly once)
+
+--- 3/4. every sendEmail call site ---
+  INFO  sendEmail call sites: src/approval/flow.ts:462 [operator_review → review@evryn.ai]; src/approval/flow.ts:646 [approved_outbound]; src/email/poll.ts:1262 [empty_body_bounce]
+  PASS  the scan finds the three known sendEmail call sites or more (sanity — not vacuous)
+  PASS  src/approval/flow.ts:462: provenance is a string literal
+  PASS  src/approval/flow.ts:462: provenance "operator_review" has a footer decision
+  PASS  src/approval/flow.ts:462: a no-footer send goes ONLY to Evryn's review inbox (review@evryn.ai), never externally
+  PASS  src/approval/flow.ts:646: provenance is a string literal
+  PASS  src/approval/flow.ts:646: provenance "approved_outbound" has a footer decision
+  PASS  src/email/poll.ts:1262: provenance is a string literal
+  PASS  src/email/poll.ts:1262: provenance "empty_body_bounce" has a footer decision
+
+--- 5. every provenance has a footer decision ---
+  PASS  FOOTER_POLICY keys == the provenance gate's sanctioned set
+  PASS  every FOOTER_POLICY value is an explicit decision
+
+=== 1 FAILED ===
+
+=== SUMMARY ===
+  PASS           2
+  FAIL           1
+  ------------------------
+  suites run     3
+  assertions     82 (81 passed, 1 failed)
+
+=== 1 SUITE(S) NOT GREEN ===

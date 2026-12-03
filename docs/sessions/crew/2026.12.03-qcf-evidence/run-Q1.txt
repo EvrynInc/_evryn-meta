@@ -1,0 +1,112 @@
+=== evryn-backend test suite ===
+  discovered : 81 suite(s) under tests/
+  mode       : SAFE (sanitised env; no DB, no spend)
+  concurrency: 4   timeout: 120000ms
+
+  13 suite(s) NOT RUN — they declare a live dependency. Use --live to include them:
+    NEEDS-LIVE     run-fixtures.ts                            value-imports src/db/client.ts (getDb - the Supabase door)
+    NEEDS-LIVE     test-approval-flow.ts                      value-imports src/db/client.ts (getDb - the Supabase door)
+    NEEDS-LIVE     test-care-eligible-users.ts                value-imports src/db/client.ts (getDb - the Supabase door)
+    NEEDS-LIVE     test-clustering-dev.ts                     gates on process.env.RUN_LIVE_DB_TESTS (live-DB opt-in)
+    NEEDS-LIVE     test-conversation.ts                       value-imports src/db/client.ts (getDb - the Supabase door)
+    NEEDS-LIVE     test-emailmgr-updated-at.ts                value-imports src/db/client.ts (getDb - the Supabase door)
+    NEEDS-LIVE     test-evryn-initiated-placeholder.ts        value-imports tests/env-bootstrap.ts (live-DB bootstrap)
+    NEEDS-LIVE     test-execute-approval-transport.ts         gates on process.env.RUN_LIVE_DB_TESTS (live-DB opt-in)
+    NEEDS-LIVE     test-haiku-screen-dev.ts                   gates on process.env.RUN_LIVE_DB_TESTS (live-DB opt-in)
+    NEEDS-LIVE     test-messages-ordering.ts                  value-imports src/db/client.ts (getDb - the Supabase door)
+    NEEDS-LIVE     test-pipeline-approval.ts                  value-imports src/db/client.ts (getDb - the Supabase door)
+    NEEDS-LIVE     test-processing-stuck.ts                   value-imports src/db/client.ts (getDb - the Supabase door)
+    NEEDS-LIVE     test-step57-dev.ts                         gates on process.env.RUN_LIVE_DB_TESTS (live-DB opt-in)
+
+--- running 68 suite(s) ---
+  NO-ASSERTIONS  env-bootstrap.ts                             0.2s  ran and exited 0 but emitted no assertion lines
+  NO-ASSERTIONS  env-seed.ts                                  0.4s  ran and exited 0 but emitted no assertion lines
+  NO-ASSERTIONS  import-fresh.ts                              0.4s  ran and exited 0 but emitted no assertion lines
+  PASS           test-ai-footer.ts                            0.5s  44 assertion(s)
+  PASS           test-breaker-detectors.ts                    0.5s  55 assertion(s)
+  PASS           test-adr036-loopback.ts                      2.9s  13 assertion(s)
+  NEEDS-LIVE     smoke-test.ts                                3.0s  detected at runtime (tried to reach the network)
+  PASS           test-breaker-resume.ts                       3.1s  18 assertion(s)
+  PASS           test-cache-byte-identity.ts                  3.5s  49 assertion(s)
+  PASS           test-catchup-cursor.ts                       2.3s  14 assertion(s)
+  PASS           test-catchup-pagination.ts                   2.0s  16 assertion(s)
+  PASS           test-catchup-missed.ts                       3.0s  10 assertion(s)
+  PASS           test-detect-forward.ts                       0.2s  27 assertion(s)
+  PASS           test-clustering.ts                           2.8s  86 assertion(s)
+  PASS           test-emergency.ts                            0.3s  24 assertion(s)
+  PASS           test-env-knob-bounds.ts                      0.3s  64 assertion(s)
+  PASS           test-env-selection.ts                        0.3s  31 assertion(s)
+  PASS           test-context-labeling.ts                     2.7s  25 assertion(s)
+  PASS           test-fence.ts                                0.3s  13 assertion(s)
+  PASS           test-correct-user-field.ts                   2.8s  20 assertion(s)
+  PASS           test-draft-idempotency.ts                    2.8s  7 assertion(s)
+  PASS           test-find-user-by-name.ts                    0.4s  27 assertion(s)
+  PASS           test-fetch-resilience.ts                     2.5s  74 assertion(s)
+  PASS           test-fetch-budget-reset.ts                   3.0s  19 assertion(s)
+  PASS           test-fetch-retry.ts                          3.0s  108 assertion(s)
+  PASS           test-gatekeeper-resolution.ts                0.5s  12 assertion(s)
+  PASS           test-footer-send.ts                          2.9s  19 assertion(s)
+  PASS           test-gold-destination.ts                     0.4s  6 assertion(s)
+  PASS           test-footer-structural.ts                    2.8s  19 assertion(s)
+  PASS           test-liveness-health.ts                      0.3s  58 assertion(s)
+  PASS           test-gatekeeper-first-name.ts                2.8s  9 assertion(s)
+  PASS           test-llm-usage.ts                            0.4s  28 assertion(s)
+  PASS           test-merge-item-metadata.ts                  0.4s  16 assertion(s)
+  PASS           test-history-pagination.ts                   2.1s  41 assertion(s)
+  PASS           test-outcome.ts                              0.4s  22 assertion(s)
+  PASS           test-haiku-screen.ts                         3.0s  80 assertion(s)
+  PASS           test-morning-sweep.ts                        2.9s  13 assertion(s)
+  PASS           test-operator-gate.ts                        2.9s  7 assertion(s)
+  PASS           test-pending-draft-context.ts                2.7s  6 assertion(s)
+  PASS           test-poll-helpers-r2.ts                      2.7s  18 assertion(s)
+  PASS           test-poll-retry.ts                           2.8s  15 assertion(s)
+  PASS           test-poll-wiring.ts                          2.8s  24 assertion(s)
+  PASS           test-query-timeout.ts                        0.3s  112 assertion(s)
+  PASS           test-preload.ts                              2.7s  13 assertion(s)
+  PASS           test-proactive-gating.ts                     2.8s  10 assertion(s)
+  PASS           test-prompt-composition.ts                   2.7s  15 assertion(s)
+  NEEDS-LIVE     test-query.ts                                2.7s  detected at runtime (tried to reach the network)
+  PASS           test-redact.ts                               0.4s  10 assertion(s)
+  PASS           test-quiet-hours.ts                          2.7s  16 assertion(s)
+  PASS           test-record-legibility.ts                    2.7s  122 assertion(s)
+  PASS           test-record-pass.ts                          2.8s  14 assertion(s)
+  PASS           test-reflection-consolidate.ts               2.7s  39 assertion(s)
+  PASS           test-register-gatekeeper-address.ts          2.7s  74 assertion(s)
+  PASS           test-resolve-inbound-sender.ts               2.8s  16 assertion(s)
+  PASS           test-review-send-format.ts                   2.8s  39 assertion(s)
+  PASS           test-send-allowlist.ts                       2.0s  16 assertion(s)
+  PASS           test-revision-prompt.ts                      2.8s  11 assertion(s)
+  PASS           test-role-target-guard.ts                    3.0s  16 assertion(s)
+  PASS           test-slack-disconnect-grace.ts               0.5s  20 assertion(s)
+  PASS           test-send-transport.ts                       2.1s  8 assertion(s)
+  PASS           test-supabase-read-guard.ts                  0.3s  118 assertion(s)
+  PASS           test-sendemail-provenance.ts                 2.1s  12 assertion(s)
+  PASS           test-slack-parsing.ts                        2.8s  15 assertion(s)
+  PASS           test-step61-process.ts                       2.7s  24 assertion(s)
+  PASS           test-web-guard.ts                            0.3s  58 assertion(s)
+  PASS           test-threading-derivation.ts                 2.6s  7 assertion(s)
+  PASS           test-uuid-guard.ts                           2.6s  5 assertion(s)
+  PASS           test-verdict.ts                              2.5s  80 assertion(s)
+
+--- 2 suite(s) relabelled NEEDS-LIVE at runtime (not counted as failures) ---
+  smoke-test.ts (exit 1): Fatal error: Error: findUserByEmail failed: TypeError: fetch failed
+  test-query.ts (exit 1): Error: findUserByEmail failed: TypeError: fetch failed
+
+!!! 3 suite(s) produced NO ASSERTIONS AT ALL:
+      env-bootstrap.ts
+      env-seed.ts
+      import-fresh.ts
+    Some of these are import-only helpers with nothing to assert.
+    Any OTHER file here has silently stopped testing anything - check it.
+
+=== SUMMARY ===
+  PASS           63
+  NO-ASSERTIONS  3
+  NEEDS-LIVE     2
+  NEEDS-LIVE     13 (not run - use --live)
+  ------------------------
+  suites run     68
+  assertions     2007 (2007 passed, 0 failed)
+
+=== ALL GREEN ===
+(NOTE: 13 live suite(s) were not run. This is not full coverage.)

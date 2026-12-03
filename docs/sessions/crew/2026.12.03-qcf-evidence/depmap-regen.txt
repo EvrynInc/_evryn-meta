@@ -1,0 +1,12 @@
+
+> evryn-backend@0.1.0 depmap
+> tsx scripts/dependency-map.ts
+
+Dependency map written:
+  docs/dependency-map.json
+  docs/dependency-map.md
+
+127 files (46 src, 81 tests) · 373 internal edges (251 value, 36 type-only, 86 dynamic)
+1 static cycle(s) · 0 dynamic-only near-cycle(s) · 16 leaves · 1 orphan(s)
+
+Note: 3 non-literal dynamic specifier(s) are unanalyzable by design (see §9a).

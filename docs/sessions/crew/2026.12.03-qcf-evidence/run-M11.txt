@@ -1,0 +1,78 @@
+=== evryn-backend test suite ===
+  discovered : 81 suite(s) under tests/
+  filter     : "footer" -> 3 selected
+  mode       : SAFE (sanitised env; no DB, no spend)
+  concurrency: 4   timeout: 120000ms
+
+--- running 3 suite(s) ---
+  FAIL           test-ai-footer.ts                            0.3s  1 assertion(s) failed
+  PASS           test-footer-structural.ts                    2.3s  19 assertion(s)
+  PASS           test-footer-send.ts                          2.4s  19 assertion(s)
+
+----- FAIL: test-ai-footer.ts -----
+--- verbatim: stored text vs manifest §5 (c) fixture ---
+  PASS  fixture has the same number of lines as the stored footer
+  PASS  line 1 is byte-identical to the fixture
+  PASS  line 2 is byte-identical to the fixture
+  PASS  line 3 is byte-identical to the fixture
+  PASS  line 4 is byte-identical to the fixture
+  PASS  line 5 is byte-identical to the fixture
+  PASS  line 6 is byte-identical to the fixture
+  PASS  the middle dot is U+00B7, as in the source
+  PASS  fixture still equals manifest §5 (c) on disk (re-copy the fixture if Mira's text changed)
+
+--- buildAiFooter renderings ---
+  PASS  markdown is the stored text exactly (emphasis kept)
+  PASS  markdown keeps the legal block's *…* emphasis
+  PASS  plain has the same words as the stored text
+  PASS  plain carries no emphasis markers
+  PASS  plain keeps Justin's line breaks (6 lines)
+  PASS  plain's last line is the legal block with markup stripped
+  PASS  HTML carries the line beginning "Evryn"
+  PASS  HTML carries the line beginning "Evryn"
+  PASS  HTML carries the line beginning "evryn.ai"
+  PASS  HTML carries the line beginning "In"
+  PASS  HTML carries the line beginning "Terms"
+  PASS  HTML puts the legal block in italic (<em> from the markdown emphasis)
+  FAIL  HTML puts the legal block in the smallest-font paragraph (11px, italic)
+  PASS  HTML carries no raw markdown emphasis
+  PASS  HTML (tags removed) has exactly the same words as the plain part
+
+--- link targets ---
+  PASS  link text "evryn.ai" occurs exactly once in the footer text
+  PASS  HTML links "evryn.ai" to https://evryn.ai exactly once
+  PASS  link text "Terms" occurs exactly once in the footer text
+  PASS  HTML links "Terms" to https://evryn.ai/terms exactly once
+  PASS  link text "Privacy Notice" occurs exactly once in the footer text
+  PASS  HTML links "Privacy Notice" to https://evryn.ai/privacy exactly once
+  PASS  the plain part carries the link TEXT only (same words, no URLs added)
+
+--- placeholder check ---
+  INFO  placeholders still present: NATHAN_SAY_WHY [say why] (owner Nathan)
+  INFO  pending rulings: LEGAL_BLOCK_FONT_SIZE=11px (owner Nathan)
+  PASS  Nathan's [say why] is listed as still present
+  PASS  no bracketed token in the footer is unregistered
+  PASS  every registered placeholder id is unique
+  PASS  the check reports a filled placeholder as gone (text without the token → none listed)
+  PASS  the check catches an unregistered bracketed token
+
+--- footer policy + composeOutboundBody ---
+  PASS  approved_outbound carries the footer
+  PASS  empty_body_bounce carries the footer
+  PASS  operator_review carries no appended footer (it shows the preview instead)
+  PASS  footerForProvenance(operator_review) is null
+  PASS  footerForProvenance(approved_outbound) is buildAiFooter()'s output
+  PASS  composed plain = body + blank line + footer plain
+  PASS  composed footerHtml = buildAiFooter().html
+  PASS  operator_review: plain is the body unchanged, no footer HTML
+
+=== 1 FAILED ===
+
+=== SUMMARY ===
+  PASS           2
+  FAIL           1
+  ------------------------
+  suites run     3
+  assertions     82 (81 passed, 1 failed)
+
+=== 1 SUITE(S) NOT GREEN ===
