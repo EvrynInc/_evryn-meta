@@ -288,13 +288,16 @@ const BODY = {
  * A fake pg_dump. Records every call (copying env at call time, before the script
  * deletes PGPASSWORD), writes `body` to the -f path, and exits with `status`.
  */
-function fakePgDump({ body, status = 0, stderr = "" } = {}) {
+function fakePgDump({ body, status = 0, stderr = "", error } = {}) {
   const calls = [];
   const spawn = (cmd, args, opts = {}) => {
     calls.push({ cmd, args: [...args], env: opts.env ? { ...opts.env } : undefined });
     if (args[0] === "--version") return { status: 0, stdout: "pg_dump (PostgreSQL) 17.6\n" };
     const out = args[args.indexOf("-f") + 1];
     if (body !== undefined) writeFileSync(out, body);
+    // `error` is how spawnSync reports a child it could not run to completion
+    // (killed, timed out, output over maxBuffer) — possibly after it wrote a file.
+    if (error) return { error: new Error(error), status: null };
     return { status, stderr };
   };
   const dumpCalls = () => calls.filter((c) => c.args[0] !== "--version");
@@ -408,10 +411,11 @@ test("runDump (full): missing grants WARN and the backup still lands; missing ro
   }
 });
 
-// The two ways pg_dump itself can fail, in both modes, asserted together.
-test("runDump: pg_dump failing, or writing under 1 KB, leaves nothing under any name (both modes)", async () => {
+// The three ways pg_dump itself can fail, in both modes, asserted together.
+test("runDump: pg_dump failing, killed, or writing under 1 KB leaves nothing under any name (both modes)", async () => {
   const failures = [
     { pg: () => fakePgDump({ body: "partial output", status: 1, stderr: "pg_dump: error: connection failed" }), why: /pg_dump exited 1/ },
+    { pg: () => fakePgDump({ body: "partial output", error: "spawnSync fake-pg_dump ETIMEDOUT" }), why: /ETIMEDOUT/ },
     { pg: () => fakePgDump({ body: BODY.tiny }), why: /bytes — treat as a failed dump/ },
   ];
   for (const f of failures) {
