@@ -180,6 +180,8 @@ Fix what differs in your handoff or start line, and record the check in your gat
 
 **And check that the handoff's body is all yours.** Nobody but you changes it. A Packout Checker or any other session that finds something hands it back to you as a fix list. If you can't take it (compacted, ended, out of room), your manager decides, and anything someone else adds goes in a section headed "Outside notes" at the bottom, each note with where it came from. *(Justin, 2026-11-21.)*
 
+**Post your gate, and any fix rounds, in your own lane's Log. If you have no lane Log (the VP, a Launch Captain, an on-call Thea), post them in the day's evidence annex, `evryn-team-workspace/shared/projects/helm/2026/check-in-logs/evidence/<date>-check-in-log-evidence.md`, with one pointer line in the day's check-in Log.** **Why:** every VP reads the day's check-in Log whole at load, and on 12/3 half of it was packout evidence no VP judges from. *(Justin, 2026-12-03; interim, until the check-in Log redesign, task T-168, settles where evidence lives.)*
+
 **Then tell the seat that launched you, in one line: "ready for review", with your handoff's path.** It starts your Packout Checker. **If no seat started you** (the VP, a Fleet Admiral), start your own Packout Checker, by `docs/protocols/orchestration/spinning-a-packout-checker.md` alone. **That file is self-contained, so don't load the orchestration protocol for it.** **Launch no successor and send no start line until the Checker's verdict is SOUND or SOUND AFTER FIXES.** If it sends you a fix list, redo each step yourself, walk this gate for it again with fresh evidence, and message it "fixed". It stays idle until you do.
 
 #### 🔑 Why steps get skipped even with plenty of room, and what this gate is built against
