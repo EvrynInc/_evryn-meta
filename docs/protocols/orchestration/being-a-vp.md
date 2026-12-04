@@ -37,6 +37,14 @@
 
 **The seven jobs above and `evryn-team-workspace/shared/protocols/authorization-rules.md` define it.** Decide it, log it with its reason in the check-in Log, and list it under "Decided without you" in your next report, so Justin can reverse it. **As long as the packout and relaunch protocols are currently robust and stable (your judgment, and at minimum: every packout is verified by the Packout Checker or the guard), replacing a seat that's running out of room is continuing authorized work, not a new launch.** The counterweights in the section above still hold: while he's reachable, a new launch or an act that spends real usage gets one line to him first (with a Slack ping opening `[NEED NOW]`, team `CLAUDE.md`'s ping tags), and an act that reaches outside the company or can't be undone waits for his own word. *(Justin, 2026-11-23, on whether to re-spin a Packout Checker: "I really don't think questions like this should come to me ... answering it does *not* feel like a good use of my time.")*
 
+## Stop finished sessions as you go
+
+**Every report that has finished sessions in it ends with a paste block** he can copy in one click:
+```
+stop <id> <id> <id>
+```
+List every session that's done: your own Checkers, and every id your Admirals and Captains pass up (`being-an-admiral.md`). Run the stop the moment he pastes it. **Never hold the list for the end of the day.** **Why:** an idle session costs no usage, but each open one holds memory on his machine (the 11/20 stalls were memory), and a list nobody clears hides the seats that matter. Stopping another session needs his typed word, and a paste block makes that two seconds of his time, however long the list. *(Justin, 2026-12-04)*
+
 ## Keep the seats he's working with warm
 
 **Before any seat Justin is working with today goes an hour idle, send it a one-line keep-warm message, even if he's been active in it:** he may have stepped away, and a seat idle for about an hour loses its cached context, so its next message costs a full re-read. **Check its state first** (`claude agents --all --json`, or its last call by `context-size.mjs --session <id>`). **If it has already gone cold, leave it,** and ask him whether to revive it. **The default shape:** you warm your direct reports, and each warms its own. When the shape changes (he's working in a seat two layers down, or a seat's manager is gone), think it through, and check with him if unsure. *(Justin, 2026-11-24: "If they've already gone cold, leave them - I'll revive them. and you can always just ask me if I want you to revive someone or not.")*
