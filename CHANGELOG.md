@@ -20,6 +20,12 @@
 
 ---
 
+## 2026-12-07 (AC Pipeline Check 12.07-1, for Captain Lucas Pipeline Callbacks 12.07-1: `ac.md` gains the pipeline check)
+
+- **`.claude/agents/ac.md` now carries team `CLAUDE.md`'s "everything Justin tells you gets pipelined" check, whole and written for ACs** (Communication Rules, lines 270–277, right after "Don't claim you've persisted something until it's actually written"). **Why:** ACs don't load team `CLAUDE.md`, so a pointer would send them to a file they never read (Justin's Ballot 7 (a), Mon 12/7).
+- **What it says:** the rule, Justin's 2026-12-07 quote, the mechanism and the five steps, verbatim from team `CLAUDE.md` (`21c80352`). Only the team-only homes are translated to an AC's: the team task list, the build's own docs by the doc-update routing protocol, `docs/current-state.md` (its 📮 BULLETIN for cross-lane notices, its body on his yes), session docs and load cascades. It ends with a change-both-together note to team `CLAUDE.md`'s bullet.
+- **Vetted** by Captain Lucas Pipeline Callbacks 12.07-1 (one fix, line 273); **committed and pushed on Justin's word** (`df1a1e4`).
+
 ## 2026-12-01 (ACOR Orch Notes 12.01 am, for VP Lucas 12.01 am2: `ac.md`'s HEARTBEAT section matches team `CLAUDE.md`, keep it armed while you wait)
 
 - **`.claude/agents/ac.md`'s HEARTBEAT section no longer tells an AC to pause its heartbeat while it waits.** It now matches team `CLAUDE.md`'s heartbeat bullet (`7b9e2e5a`), which says the two homes carry the same rule and change together:
