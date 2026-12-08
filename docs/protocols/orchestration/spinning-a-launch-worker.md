@@ -14,6 +14,19 @@
 
 **One launch-worker at a time per manager,** unless the manager decides otherwise and says so in the launch-worker's Log.
 
+**Before you start one, create its Log:** a new file, `evryn-team-workspace/shared/projects/helm/2026/2026.12.03-launch-worker/logs/<YYYY.MM.DD>-launch-worker-<MM.DD-N>-log.md`, holding a title line, the line `> **Truncation check:** the last line of this file should read `FULL FILE LOADED`.`, and the canary line, committed. **Why you, not it:** the launch-worker has no Write tool and appends only through `append-entry.mjs`, which refuses a file with no canary.
+
+## Asking for a launch (for requesters)
+
+**You don't need the orchestration protocol to ask; you need this list.** Send the launch-worker your manager names (or ask the VP which) one message per seat, **opening with** `Strict mode.` (Justin, Mon 12/7: it keeps the standard in view on both sides), and carrying:
+1. the seat's name, by the naming rule, its agent, and **background or foreground** (for foreground, the window Justin opened for it);
+2. its start line, committed, and its expected list beside it (`<start line>.expected.txt`), committed (the VP commits them when your own commits are refused);
+3. **every deviation from the protocol in the start line, each with its case:** what deviates, why, and the ruling of Justin's that allows it, by its date and where his words live, with why it covers this seat and this job (the launch-worker's definition, §4, "The deviation rule");
+4. the work trip, as the exact text to send once the load passes;
+5. who the seat reports to.
+
+**Your own check, before you send** (Justin, Mon 12/7: the requester has its own check): is this the right seat for the work, and does the start line load what the work touches, each addition with its reason? **And does it name every other rule by its home, never restating it** (the orchestration protocol, part 2, "A start line names a rule's home")? **The launch-worker makes sure the launch follows the protocol; whether it's the right launch is yours.** If you don't know what a start line must carry, send your best one: the launch-worker sends back every gap against the protocol, and you fix it and resend.
+
 ## The launch command
 
 **Run it from the main `evryn-team-workspace` folder, in Git Bash** (the Bash tool, or Git Bash on Justin's machine). A session starts in the folder its command runs from, and only that folder holds the launch-worker's definition:
@@ -26,7 +39,7 @@ cd <shared parent>/evryn-team-workspace && claude --bg --agent launch-worker --m
 
 ## The start line, verbatim (fill the angle brackets; change nothing else)
 
-> You are Launch-Worker <MM.DD-N>. Your manager is <the manager's session name> (session <its full session id>). Your agent definition is your whole manual: confirm your injected copy by its section 2, item 1, then load what its section 2 names, and nothing else. Your Log is <the launch-worker's brief path>, its Log section. Deviations from your definition's load: <none, or each deviation with its reason>. Take requests only from your manager and from the requesters it names in your Log. When your load is done, append one Log line naming each file you read with its line range, your two definition checks, and your context from context-size.mjs; then message your manager one line with your full session id, and wait for its verification before you take any request.
+> You are Launch-Worker <MM.DD-N>. Your manager is <the manager's session name> (session <its full session id>). Your agent definition is your whole manual: confirm your injected copy by its section 2, item 1, then load what its section 2 names, and nothing else. Your Log is <its Log's path>. Your predecessor's open requests: <the CLOSING entry of the predecessor's Log, by path and timestamp, or none>. Deviations from your definition's load: <none, or each deviation with its reason>. Take requests only from your manager and from the requesters it names in your Log. When your load is done, append one Log line naming each file you read with its line range, your two definition checks, and your context from context-size.mjs; then message your manager one line with your full session id, and wait for its verification before you take any request.
 
 ## Verifying its load
 
@@ -38,10 +51,10 @@ cd <shared parent>/evryn-team-workspace && claude --bg --agent launch-worker --m
 
 ## Stopping one
 
-**When its manager is done with it for the day, or it reports its ~500K line, the manager stops it** (`claude stop <id>`, or Justin's paste block when the permission check needs his word). It keeps no memory and runs no lock or packout: its Log is its whole record. [does this need to be *here*? What does the whoever's launching this *do* with this info?]
+**When its manager is done with it for the day, or it reports its ~500K line, the manager stops it** (`claude stop <id>`, or Justin's paste block when the permission check needs his word). It keeps no memory and runs no lock or packout: its Log is its whole record. **So before you stop it, make sure its Log ends in a CLOSING entry listing its open requests** (the next launch-worker's start line points at that entry), **and carry each of its ITERATION lines to the VP,** which routes it.
 
 ---
 
-**Iterate this:** what snagged in starting or verifying a launch-worker goes, in exact words naming the level of objective it serves, on the inbound shelf of `evryn-team-workspace/shared/projects/helm/lucas-topsheet.md`. [switch this to a proposed task? also: if the launch-worker himself is doing this, can he even write that? Or do a task? Maybe instead he should just pass it to the VP? Or if he doesn't know how to do that, tell his manager to pass it to the VP?]
+**Iterate this:** what snagged in asking for, starting or verifying a launch-worker goes, in exact words naming the level of objective it serves, to the VP in one line, which routes it (the inbound shelf of `evryn-team-workspace/shared/projects/helm/lucas-topsheet.md` until the inbox moves to the task list, task T-69). The launch-worker itself writes its snags as ITERATION lines in its Log, and its manager carries them ("Stopping one").
 
 Truncation canary — DO NOT REMOVE: FULL FILE LOADED
