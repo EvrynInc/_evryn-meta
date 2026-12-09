@@ -590,3 +590,65 @@ test('005 help text: the eight statuses, the note rule, the sign rule, the backl
   ]) assert.ok(HELP.includes(s), `help lacks: ${s}`);
   assert.ok(!/backlog never appears in pull/.test(HELP), 'the superseded help line is back (Soren-005 Ruling 2)');
 });
+
+// ---------------------------------------------------------------------------
+// T-198: pull never hides an overdue task (Justin's 8.1, 2026-12-08). Fixed clock: NOW is 2026-11-05 PT,
+// so "overdue" is open work with a needed-by of 11/04 or earlier.
+// ---------------------------------------------------------------------------
+
+const overdue = (n, extra = {}) => task(n, { needed_by: '2026-11-01', ...extra });
+const openSection = (out) => out.split('Backlog due for review')[0];
+
+test('T-198: twenty-five overdue tasks all show in pull, above the cap, and the not-overdue rest still shows', async () => {
+  const rows = [
+    ...Array.from({ length: 24 }, (_, i) => overdue(i + 1)),
+    overdue(25, { status: 'blocked', owner: 'soren', addressed_to: 'lucas' }),
+    ...Array.from({ length: 3 }, (_, i) => task(100 + i)),
+  ];
+  const r = await cli(['pull', '--as', 'lucas'], { rows });
+  assert.equal(r.code, 0, r.err);
+  const open = openSection(r.out);
+  for (let n = 1; n <= 25; n += 1) {
+    assert.match(open, new RegExp(`^ {2}T-${n} \\[(open|blocked)\\] task ${n} \\(needed 11/01\\)`, 'm'), `overdue T-${n} was hidden`);
+  }
+  for (const n of [100, 101, 102]) assert.match(open, new RegExp(`^ {2}T-${n} \\[open\\] task ${n}$`, 'm'), `T-${n} was hidden`);
+  assert.doesNotMatch(open, /NOT SHOWN/);
+});
+
+test('T-198: the cap still bounds the rest — 5 overdue + 25 not overdue give 5 + 20 lines and a loud +5', async () => {
+  const rows = [
+    ...Array.from({ length: 5 }, (_, i) => overdue(i + 1)),
+    ...Array.from({ length: PULL_OPEN_CAP + 5 }, (_, i) => task(100 + i, { needed_by: '2026-11-20' })),
+  ];
+  const r = await cli(['pull', '--as', 'lucas'], { rows });
+  assert.equal(r.code, 0, r.err);
+  const open = openSection(r.out);
+  assert.match(open, new RegExp(`Open — yours or addressed to you \\(${PULL_OPEN_CAP + 10}\\)`));
+  assert.equal((open.match(/^ {2}T-\d+ \[open\] task \d+ \(needed 11\/01\)$/gm) ?? []).length, 5);
+  assert.equal((open.match(/^ {2}T-\d+ \[open\] task \d+ \(needed 11\/20\)$/gm) ?? []).length, PULL_OPEN_CAP);
+  assert.match(open, /\+5 more open — NOT SHOWN \(none of them overdue\)\. Full list: tasks mine --as lucas/);
+});
+
+test('T-198: overdue means strictly before Pacific today — a task due today is capped like any other', async () => {
+  const rows = [
+    overdue(1, { needed_by: '2026-11-04' }),
+    ...Array.from({ length: PULL_OPEN_CAP + 1 }, (_, i) => task(100 + i, { needed_by: '2026-11-05' })),
+  ];
+  const r = await cli(['pull', '--as', 'lucas'], { rows });
+  assert.equal(r.code, 0, r.err);
+  const open = openSection(r.out);
+  assert.match(open, /^ {2}T-1 \[open\] task 1 \(needed 11\/04\)$/m);
+  assert.equal((open.match(/^ {2}T-1\d\d \[open\]/gm) ?? []).length, PULL_OPEN_CAP);
+  assert.match(open, /\+1 more open — NOT SHOWN/);
+});
+
+test('T-198: mine shows every overdue task too (it was already uncapped: a pin, not the proof)', async () => {
+  const r = await cli(['mine', '--as', 'lucas'], { rows: Array.from({ length: 25 }, (_, i) => overdue(i + 1)) });
+  assert.equal(r.code, 0, r.err);
+  assert.equal((r.out.match(/^ {2}T-\d+ \[open\] task \d+ \(needed 11\/01\)$/gm) ?? []).length, 25);
+  assert.doesNotMatch(r.out, /NOT SHOWN/);
+});
+
+test('T-198 help: pull says an overdue task always shows, above the cap', () => {
+  assert.ok(HELP.includes('An overdue task (open work past its needed-by date) always shows,'), 'help lacks the overdue line');
+});
