@@ -101,6 +101,7 @@ These are where seats have repeatedly failed, so each gets an explicit look:
    - The second sweep is a *different* extract, made after the handoff's **last** edit (not its first write), and read whole.
    - Judge each sweep by the last timestamp inside its extract, not by when the command ran: the transcript can lag, so a sweep run after an edit can still end before it.
    - Text printed in Bash output is not a sweep, and one extract can't be both sweeps.
+   - **Two other forms count, and only when the gate names them** (team `lock-protocol.md` step 9, *"What 'right' is, by your room"*): **a context sweep** (*"context sweep, at ~NNNK"*) is DONE if the gate names it and gives the room that forced it; **a "got this far" note** at ~950K is OPEN, carried to the successor as its first job. Either form, unnamed, is a GAP. **Never run the missing sweep yourself.**
 2. **The writing protocol re-read before the lock's writes.**
 3. **Shared files the seat wrote** (its `MEMORY.md`, current-state, a topsheet, a Log): `git log --numstat` shows no line of another session deleted. A whole-file rewrite by script is how one gets dropped.
 4. **The incoming handoff Read whole at packout, and walked line by line.**
