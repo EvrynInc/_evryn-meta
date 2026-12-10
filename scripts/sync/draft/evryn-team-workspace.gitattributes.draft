@@ -1,0 +1,11 @@
+# DRAFT (Sync Watcher piece 2), for evryn-team-workspace's root .gitattributes. NOT APPLIED.
+# The ledger list the Admiral confirmed (2026-12-10, ANSWERS to ACCS1's Q1-Q7): files that only
+# grow. A ledger merges line by line through the append-only driver (scripts/sync/setup.mjs sets it
+# up per clone), may only grow (the commit-msg hook), and is locked by the Sync Watcher while it
+# merges. This file is the ONE list; nothing else names the ledgers.
+# Memories, topsheets and briefs are deliberately NOT here: each is rewritten above its appended
+# part at consolidations or packouts.
+shared/current-state/current-state.md merge=appendonly
+shared/projects/helm/2026/check-in-logs/2026.*-check-in-log.md merge=appendonly
+shared/projects/helm/2026/check-in-logs/evidence/*-check-in-log-evidence.md merge=appendonly
+shared/projects/helm/2026/justin-time/*.md merge=appendonly

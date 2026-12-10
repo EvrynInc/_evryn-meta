@@ -1,0 +1,25 @@
+#!/bin/sh
+# Commit-msg (DRAFT, Sync Watcher piece 3): a ledger (a file marked
+# merge=appendonly in .gitattributes) may only grow, with at most 3 lines
+# corrected in place, unless the message carries a Ledger-Rewrite trailer naming
+# an allowed protocol. The rule lives in
+# _evryn-meta/scripts/sync/hooks/ledger-check.mjs.
+#
+# `git merge` runs this hook too (the Sync Watcher's merges included); the check
+# handles merge commits explicitly.
+#
+# BYPASS is `git commit --no-verify`, after you have looked.
+set -e
+COMMON_DIR=$(git rev-parse --path-format=absolute --git-common-dir)
+MAIN_ROOT=$(dirname "$COMMON_DIR")
+SCRIPT="$MAIN_ROOT/../_evryn-meta/scripts/sync/hooks/ledger-check.mjs"
+if [ ! -f "$SCRIPT" ]; then
+  echo "commit-msg: CANNOT FIND THE SYNC LEDGER CHECK" >&2
+  echo "  looked for: $SCRIPT" >&2
+  echo "  This guard did NOT run. Fix the path or commit with --no-verify" >&2
+  echo "  knowing the check was skipped." >&2
+  exit 1
+fi
+# SEALED-EXEC: followed 2026-08-11 -- `node` is the installed Node on PATH, the
+# same one pre-commit already runs the scanner with; nothing is fetched.
+exec node "$SCRIPT" "$@"

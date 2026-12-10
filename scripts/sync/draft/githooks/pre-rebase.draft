@@ -1,0 +1,23 @@
+#!/bin/sh
+# Pre-rebase (DRAFT, Sync Watcher piece 3): refuse a rebase of main, or of any
+# commit already pushed; allow a rebase of an unpushed branch.
+# The rule and its reasons live in _evryn-meta/scripts/sync/hooks/pre-rebase.sh.
+#
+# This file is found through core.hooksPath, so it runs in every repo that points
+# at _evryn-meta/.githooks. It finds its script from the MAIN checkout (through the
+# shared .git folder), the way pre-commit finds the scanner, so a worktree works.
+#
+# BYPASS is `git rebase --no-verify`, after you have looked.
+set -e
+COMMON_DIR=$(git rev-parse --path-format=absolute --git-common-dir)
+MAIN_ROOT=$(dirname "$COMMON_DIR")
+SCRIPT="$MAIN_ROOT/../_evryn-meta/scripts/sync/hooks/pre-rebase.sh"
+if [ ! -f "$SCRIPT" ]; then
+  echo "pre-rebase: CANNOT FIND THE SYNC PRE-REBASE CHECK" >&2
+  echo "  looked for: $SCRIPT" >&2
+  echo "  This guard did NOT run, so the rebase is refused. Fix the path, or" >&2
+  echo "  run git rebase --no-verify knowing the check was skipped." >&2
+  exit 1
+fi
+# SEALED-EXEC: followed 2026-08-11 -- `sh` is Git for Windows' own shell, the one running this hook.
+exec sh "$SCRIPT" "$@"

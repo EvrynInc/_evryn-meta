@@ -1,0 +1,23 @@
+#!/bin/sh
+# Prepare-commit-msg (DRAFT, Sync Watcher piece 3): refuse `git commit --amend`
+# ("make a new commit"). The rule, what it can and cannot see, and its one false
+# positive live in _evryn-meta/scripts/sync/hooks/refuse-amend.sh.
+#
+# NOTE: `--no-verify` does NOT skip this hook (git runs prepare-commit-msg
+# regardless), so a broken path here would block every commit in every repo with
+# no bypass. That is why this wrapper needs no git command to find its script
+# beyond the one every other hook here already uses, and why the script itself is
+# pure sh.
+set -e
+COMMON_DIR=$(git rev-parse --path-format=absolute --git-common-dir)
+MAIN_ROOT=$(dirname "$COMMON_DIR")
+SCRIPT="$MAIN_ROOT/../_evryn-meta/scripts/sync/hooks/refuse-amend.sh"
+if [ ! -f "$SCRIPT" ]; then
+  echo "prepare-commit-msg: CANNOT FIND THE SYNC AMEND CHECK" >&2
+  echo "  looked for: $SCRIPT" >&2
+  echo "  This guard did NOT run, so the commit is refused. --no-verify does not" >&2
+  echo "  skip this hook: fix the path (restore the file on _evryn-meta main)." >&2
+  exit 1
+fi
+# SEALED-EXEC: followed 2026-08-11 -- `sh` is Git for Windows' own shell, the one running this hook.
+exec sh "$SCRIPT" "$@"
