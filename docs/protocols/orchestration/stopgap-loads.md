@@ -26,8 +26,8 @@
 **Justin vets the writer, not the brief's text, so every brief's header says who wrote it and on what load (§3).** **The best writer is the loading seat's one-to-one predecessor,** because it has the whole job in its head; a seat on another job isn't qualified, however well it's loaded.
 
 - **A first brief:** a seat that has read whole, in the session writing it, every part the brief cuts, with its own load verified by script, and that genuinely understands the loading seat's job (it's easy to go invisibly wrong with this. To know their job, the writer of the job must be fully loaded *as* that seat would be. Anything less will make it *confidently wrong*). Each seat kind must get its own brief.
-- **A refresh:** the outgoing seat, during its packout (after its lock, before its fresh-eyes passes, so those passes and its Packout Checker cover the refresh), if it has room; otherwise its successor would need to do the full load and write the stopgap brief. The writer must have held the brief it refreshes and be the seat kind it serves, loaded as it would be **to do the job**.
-- **Unless the outgoing seat is *itself* fully loaded, a from-scratch brief is never the outgoing seat's job.** When the next brief must be written from scratch (§3: the sixth, or a writer who had to go back to the source), the outgoing seat says so in its handoff, and the VP has a fresh seat of that kind, on its full cascade, write it as its first job, by the first-brief rules above. No seat near its packout can hold every cut part whole.
+- **A refresh:** the outgoing seat, during its packout (after its lock, before its fresh-eyes passes, and read whole in each of those passes beside the handoff and start line, since its successor loads it), if it has room; otherwise its successor would need to do the full load and write the stopgap brief. The writer must have held the brief it refreshes and be the seat kind it serves, loaded as it would be **to do the job**.
+- **Unless the outgoing seat is *itself* fully loaded, a from-scratch brief is never the outgoing seat's job.** When the next brief must be written from scratch (§3: the sixth, or a writer who had to go back to the source), the outgoing seat says so in its handoff, and the VP has a fresh seat of that kind, on its full cascade, write it as its first job, by the first-brief rules above. A seat on a stopgap near its packout can't hold every cut part whole.
 - **Open every ruling the brief relies on at its source.** Name any you took as relayed in the header's "Not read."
 
 ## 3 · Writing a brief
@@ -65,7 +65,8 @@
 
 **Whoever launches the seat builds or checks its start line:** today the Launch Captain (the one the day's Log header names); once a launch-checker runs, the requester (the seat that needs the launch) builds it and the launch-checker checks it. Any FAIL holds the launch and goes back to the builder; one the builder can't fix goes to the VP.
 
-1. **Run `node _evryn-meta/scripts/stopgap-check.mjs launch <start line> <brief>` from the team workspace's root; it must PASS.** It checks that:
+0. [is there some actually-good reason to start at 0, or are you just being lazy?] **Build the expected list from the seat's own sources** (team `CLAUDE.md`'s cascade, the seat's definition, its seat manual's load section), read at the source, never just copied from an earlier start line, handoff or list; then apply the cuts. A silent drop then shows up as a difference. [it does? how? Be more clear here.]
+1. **Run `node ../_evryn-meta/scripts/stopgap-check.mjs launch <start line> <brief>` from the team workspace's root; it must PASS.** It checks that:
    - the coverage line names a commit;
    - no line of a tail-cut file has been removed or changed since the coverage commit (any edit, the kept range included, ends that file's stopgap);
    - no coverage range ends on its file's canary line;
@@ -81,11 +82,12 @@
 
 ## 5 · The loading seat
 
-**The loading seat (the seat being loaded) follows its start line; it never judges whether its load is right.** When loaded under this stopgap load, its start line carries this block, filled in:
+**The loading seat (the seat being loaded) follows its start line; it never judges whether its load is right.** When loaded under this stopgap load, its start line must carry this block, filled in:
 
 ```
 Cut N, under stopgap-loads.md. <cut file>: read ONLY lines 1–M (through its marker line "<marker>"); do NOT read lines M+1–B. Then read <stopgap brief> whole, then every line of <cut file> from B+1 to its canary, whole (find the canary with grep -n '^Truncation canary'). [Middle cut: also read git diff <coverage commit> -- <file> whole, and every added line inside a cut section.]
 You don't hold <the summarized ranges>; the brief carries what your job needs from them. Everything outside your lane you don't know. When something you write or act on turns on the cut parts (the brief's "Left out" line names every topic it dropped), search them by subject or timestamp and read each hit whole first; never answer from the brief alone. Repeat this in your Report #0.
+At your packout, write the next refresh by stopgap-loads.md §2–3 (after your lock, before your fresh-eyes passes), if you have room; if you can't, or the next one must be from scratch, say so in your handoff.
 ```
 
 **Why search for `^Truncation canary` and not just "FULL FILE LOADED":** current-state and the memories mention "FULL FILE LOADED" inside the lines you mustn't read, so a plain search prints those lines to you.
