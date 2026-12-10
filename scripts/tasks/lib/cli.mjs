@@ -86,6 +86,8 @@ AT THE START OF A SESSION
         3. your own tasks closed as done or decided against in the last 30 days.
       Each section has its own cap (${PULL_OPEN_CAP} open, ${PULL_REVIEW_CAP} due for review, ${PULL_CLOSED_CAP} closed);
       past it, a loud "+N more ... NOT SHOWN" line names the command for the full list.
+      An overdue task (open work past its needed-by date) always shows, above the cap:
+      the open cap bounds only the rest.
       One line a task:   T-12 [blocked] headline (needed 11/20)
                          T-41 [backlog] headline (review 11/12)
 
@@ -245,6 +247,15 @@ export function headline(row, me) {
   return line;
 }
 
+/**
+ * Overdue: open work (PULL_STATUSES, so never backlog, whose needed_by is a REVIEW date) whose needed_by is
+ * strictly before Pacific "today". A task due today is not overdue. pull never caps these (T-198; Justin's 8.1,
+ * 2026-12-08: "pull never hides an overdue task").
+ */
+export function isOverdue(row, today) {
+  return Boolean(row.needed_by) && PULL_STATUSES.includes(row.status) && row.needed_by < today;
+}
+
 function sortOpen(rows) {
   return [...rows].sort((a, b) => {
     const da = a.needed_by ?? '9999-12-31';
@@ -398,8 +409,9 @@ function courtesyLengths(values) {
 const COMMANDS = {
   async pull({ rest, actor, say, now, pageSize }) {
     const me = actor;
+    const today = ptToday(now);
     const open = await openRows(rest, me, pageSize);
-    const due = await backlogRows(rest, me, pageSize, { dueBy: ptToday(now) });
+    const due = await backlogRows(rest, me, pageSize, { dueBy: today });
     const since = new Date(now().getTime() - PULL_CLOSED_DAYS * 86400000).toISOString();
     const closed = sortClosed(
       await rest.paginateAll(
@@ -410,9 +422,14 @@ const COMMANDS = {
     );
     say(`Open — yours or addressed to you (${open.length}):`);
     if (open.length === 0) say('  (none)');
-    for (const r of open.slice(0, PULL_OPEN_CAP)) say(`  ${headline(r, me)}`);
-    if (open.length > PULL_OPEN_CAP) {
-      say(`  +${open.length - PULL_OPEN_CAP} more open — NOT SHOWN. Full list: tasks mine --as ${me}`);
+    // Every overdue row shows, above the cap; the cap bounds only the rest (T-198). sortOpen puts the
+    // earliest needed-by first, so the overdue rows already lead and the order is unchanged.
+    const overdue = open.filter((r) => isOverdue(r, today));
+    const notOverdue = open.filter((r) => !isOverdue(r, today));
+    for (const r of overdue) say(`  ${headline(r, me)}`);
+    for (const r of notOverdue.slice(0, PULL_OPEN_CAP)) say(`  ${headline(r, me)}`);
+    if (notOverdue.length > PULL_OPEN_CAP) {
+      say(`  +${notOverdue.length - PULL_OPEN_CAP} more open — NOT SHOWN (none of them overdue). Full list: tasks mine --as ${me}`);
     }
     // Its own section and its own cap: a pile of due reviews never pushes committed work off the
     // screen, and committed work never hides the reviews (Soren-005, Ruling 2).
