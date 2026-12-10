@@ -65,7 +65,7 @@
 
 **Whoever launches the seat builds or checks its start line:** today the Launch Captain (the one the day's Log header names); once a launch-checker runs, the requester (the seat that needs the launch) builds it and the launch-checker checks it. Any FAIL holds the launch and goes back to the builder; one the builder can't fix goes to the VP.
 
-**Before check 1, build the expected list fresh from the seat's own sources** (team `CLAUDE.md`'s cascade, the seat's definition, its seat manual's load section), each read at the source, never copied from an earlier start line, handoff or list; then apply the cuts. **Why:** a file someone dropped by accident from an earlier list is still on yours, so if the start line you're checking lacks it and no `Cut N` names it, the comparison shows the drop.
+**Before check 1, build the expected list fresh from the seat's own sources** (team `CLAUDE.md`'s cascade, the seat's definition, its seat manual's load section), each read at the source; then apply the cuts. **Vet it against the previous instance's load list and question every discrepancy;** never just blindly copy the earlier list. **Why:** a copied list carries forward any file someone dropped or added by accident; a list built fresh holds the standard files, so the comparison exposes every discrepancy, accidental or intentional. Resolve each: an accident gets fixed; an intentional one stands only with a genuinely compelling reason, named in the start line.
 
 1. **Run `node ../_evryn-meta/scripts/stopgap-check.mjs launch <start line> <brief>` from the team workspace's root; it must PASS.** It checks that:
    - the coverage line names a commit;
