@@ -1,0 +1,4 @@
+PASS T12 attribute without driver config gives a plain conflict (fail-closed)
+PASS T13 an append passes the grows-only check
+PASS T13-control a rewrite (lines lost) is refused
+PASS T13-control2 a half-written file is refused

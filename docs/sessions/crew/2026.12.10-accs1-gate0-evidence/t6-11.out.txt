@@ -1,0 +1,28 @@
+warning: in the working copy of '.gitignore', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'draft.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'new.md', LF will be replaced by CRLF the next time Git touches it
+PASS T6 snapshot left HEAD, index and status untouched
+PASS T6 snapshot holds the untracked draft and the uncommitted append
+PASS T6-control gitignored .env NOT in snapshot
+PASS T6 snapshot ref pushed off-machine
+PASS T6 one file restored from snapshot
+PASS T7 pre-rebase hook refused rebase
+PASS T7 pull --rebase also refused, nothing left in progress
+    t7c: error: cannot rebase: You have unstaged changes.
+    t7c: error: Please commit or stash them.
+FAIL T7-control rc=1
+PASS T8 driver unions two appends, one canary
+PASS T8 driver refuses rewrite-vs-append: precheck predicts a conflict
+PASS T8-control plain union MERGES CLEAN but keeps both the rebuilt text and the old entries (silent garbage)
+PASS T9 both machines synced (rc desktop 0, laptop 0)
+PASS T9 every pre-sync commit id survives in main
+PASS T9 both machines at the same main
+warning: in the working copy of 'other.md', LF will be replaced by CRLF the next time Git touches it
+  refused protected path: .claude/agents/x.md
+warning: in the working copy of 'brief.md', LF will be replaced by CRLF the next time Git touches it
+PASS T10 release committed only brief.md, with a Seat trailer
+PASS T10 other seat's staging untouched; protected file left uncommitted
+PASS T11-control a stale index.lock blocks commits
+PASS T11 lock older than 2 min with no git.exe running was cleared; commit proceeds
+DONE

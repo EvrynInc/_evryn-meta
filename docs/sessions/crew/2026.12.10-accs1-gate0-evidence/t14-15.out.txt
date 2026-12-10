@@ -1,0 +1,14 @@
+warning: in the working copy of 'shared/projects/doc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shared/projects/drafts/new.md', LF will be replaced by CRLF the next time Git touches it
+PASS T14 snapshot holds the tracked change and the allow-listed draft
+PASS T14 untracked file outside the allow-list NOT captured
+PASS T14 clean snapshot scanned and pushed
+warning: in the working copy of 'shared/projects/doc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shared/projects/drafts/new.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'shared/projects/drafts/oops.md', LF will be replaced by CRLF the next time Git touches it
+  secret pattern: shared/projects/drafts/oops.md
+PASS T14-control secret found: ref kept local, NOT pushed (fail closed)
+PASS T15 a one-line in-place correction is allowed
+PASS T15 a correction plus an append is allowed
+PASS T15-control a rewrite is refused
+PASS T15-control a deleted entry is refused

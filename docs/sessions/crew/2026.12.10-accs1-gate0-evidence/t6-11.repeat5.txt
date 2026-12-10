@@ -1,0 +1,5 @@
+run 1: 18 pass, 0 fail: 
+run 2: 17 pass, 1 fail:     t7c: error: cannot rebase: You have unstaged changes.     t7c: error: Please commit or stash them. FAIL T7-control rc=1 
+run 3: 17 pass, 1 fail:     t7c: error: cannot rebase: You have unstaged changes.     t7c: error: Please commit or stash them. FAIL T7-control rc=1 
+run 4: 17 pass, 1 fail: FAIL T11 after cleanup (running=1 age=600) 
+run 5: 16 pass, 2 fail:     t7c: error: cannot rebase: You have unstaged changes.     t7c: error: Please commit or stash them. FAIL T7-control rc=1 FAIL T11 after cleanup (running=4 age=600) 

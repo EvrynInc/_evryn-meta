@@ -1,0 +1,5 @@
+PASS T16-control no on-file: does not run
+PASS T16 on-file, weekday, before expiry: runs
+PASS T16-control same file after expiry (forgotten switch): goes dark
+PASS T16-control weekend, even with a valid on-file: does not run
+PASS T16-control on-file with no expiry: does not run (fails closed)

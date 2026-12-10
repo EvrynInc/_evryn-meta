@@ -1,0 +1,33 @@
+warning: in the working copy of 'a.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'b.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'b.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a.txt', LF will be replaced by CRLF the next time Git touches it
+PASS T1 pathspec commit carries only a.txt; b.txt still staged
+PASS T1-control bare commit swept another seat's staged b.txt
+warning: in the working copy of 'b.txt', LF will be replaced by CRLF the next time Git touches it
+PASS T2 hook allows pathspec commit
+PASS T2-control hook refused bare commit
+warning: in the working copy of 'a.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a.txt', LF will be replaced by CRLF the next time Git touches it
+  hook env seen:
+    GIT_INDEX_FILE=C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/sync-scratch/run.P2O8/laptop/.git/next-index-7532.lock
+    GIT_INDEX_FILE=.git/index
+warning: in the working copy of 'log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'log.md', LF will be replaced by CRLF the next time Git touches it
+PASS T3-control without union the two appends conflict (merge-tree exit 1)
+PASS T4 merge-tree dry run changed nothing (no MERGE_HEAD, same HEAD, same status)
+PASS T3 with merge=union the precheck predicts a clean merge
+Auto-merging log.md
+PASS T3 union merge clean
+PASS T3 both entries kept, one canary, canary last
+PASS T3 merge kept both histories (ids unchanged)
+PASS T3 push after merge accepted
+warning: in the working copy of 'log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'log.md', LF will be replaced by CRLF the next time Git touches it
+PASS T5 merge refused (rc 1), no MERGE_HEAD, uncommitted append untouched
+PASS T5 message: local changes would be overwritten
+DONE
