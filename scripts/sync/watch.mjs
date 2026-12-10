@@ -1,0 +1,414 @@
+#!/usr/bin/env node
+// Truncation check: the last line of this file should read FULL FILE LOADED.
+//
+// watch.mjs: the Sync Watcher (piece 1). Keeps this machine's shared folders in step with GitHub
+// while someone awake has switched it on, and stops to tell that seat about anything unusual.
+//
+//   node _evryn-meta/scripts/sync/watch.mjs [--repo <folder>]... [--on-file <path>]
+//        [--dry-run] [--once] [--interval <seconds>] [--state <file>] [--pidfile <file>]
+//
+// HOW IT RUNS (Phase 3 §(i) 7): as a background command inside the switching seat's own session,
+// so it dies with that seat and its exit wakes that seat. It runs only while the on-file is valid
+// (T16): a JSON file {"by": "<seat>", "until": "<ISO time>"}, on a weekday, before `until`.
+// Anything else is off: it exits 0 printing "switched off at <time>".
+//
+// DEFAULTS, resolved from this script's own location (never one machine's paths): the repos are
+// the _evryn-meta MAIN folder (found through the shared .git folder, so running it from a worktree
+// still watches main) and its sibling evryn-team-workspace. The on-file defaults to
+// <_evryn-meta>/.git/sync-watch-on.json and the pidfile to <_evryn-meta>/.git/sync-watch.pid:
+// inside .git, so neither is tracked or shows in `git status`, and each machine has its own.
+//
+// EACH CYCLE (~2 minutes), PER REPO, in this order:
+//   1. escalation checks: a merge/rebase in progress; off `main`; a stale index.lock; unknown state
+//   2. fetch, holding no locks
+//   3. if behind: if an uncommitted file overlaps the incoming change, wait (escalate after 5
+//      cycles). Otherwise take the ledger locks, dry-run with `git merge-tree`, and merge only
+//      when the dry run is clean: a fast-forward when strictly behind, otherwise
+//      `git merge --no-edit origin/main` (a merge commit with no content of its own)
+//   4. release the locks (in a finally)
+//   5. push `main` if ahead: plain `git push origin main`, never forced
+// plus a status line per repo, and once a day a notice for lane worktrees with unpushed commits
+// or idle 3+ days (a notice, never an exit).
+//
+// ESCALATION: prints the Phase 3 §(ii) message as the LAST line of output and exits 3, leaving the
+// folder exactly as it found it. In --dry-run an escalation is printed as "WOULD ESCALATE" and the
+// watcher carries on, so a shadow day keeps collecting predictions.
+//
+// IT NEVER: rebases, resets, checks out, stashes, commits content, force-pushes, deletes a lock
+// (index.lock or a ledger lock), or resolves a conflict. The one undo it does is `git merge --abort`
+// of a merge IT started that stopped part-way (a hook refused it, or git hit a surprise the dry
+// run did not predict), which is what puts the folder back as it found it.
+//
+// LEDGER LOCKS: a ledger is a tracked file whose `merge` attribute is `appendonly`
+// (scripts/sync/lib/ledger.mjs; .gitattributes is the only list). Before a merge the watcher takes
+// <file>.lock for each ledger the incoming change touches, exactly as append-entry.mjs does
+// (exclusive create, `wx`), so an append waits for the merge instead of racing it. A lock already
+// held is never broken: everything held is released and the merge waits for the next cycle. The
+// hold, first lock to last release, never exceeds 20 seconds before the merge starts (Phase 2 §7
+// F3), far under append-entry.mjs's 30-second wait and 2-minute stale rule.
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { ledgersAmong, runGit } from './lib/ledger.mjs';
+
+export const STALE_INDEX_LOCK_MS = 2 * 60 * 1000;
+export const HOLD_LIMIT_MS = 20 * 1000;
+export const OVERLAP_CYCLES = 5;
+export const PUSH_REFUSED_CYCLES = 3;
+export const FETCH_FAIL_CYCLES = 3;
+export const AHEAD_STALE_MS = 30 * 60 * 1000;
+export const WORKTREE_IDLE_DAYS = 3;
+
+// ---------- the on-switch (T16, kept as proven) ----------
+export function switchState(onfile, now = new Date()) {
+  let on;
+  try { on = JSON.parse(fs.readFileSync(onfile, 'utf8')); } catch { return { run: false, why: 'off: no on-file' }; }
+  const until = new Date(on.until);
+  if (isNaN(until)) return { run: false, why: 'off: on-file has no valid "until"' };
+  const day = now.getDay();
+  if (day === 0 || day === 6) return { run: false, why: 'off: weekend' };
+  if (now >= until) return { run: false, why: `off: expired at ${on.until}` };
+  return { run: true, why: `on until ${on.until}, switched by ${on.by}` };
+}
+
+class Escalation extends Error {
+  constructor(message) { super(message); this.escalation = true; }
+}
+
+const stamp = (d = new Date()) => d.toLocaleString('sv-SE');
+const fwd = (p) => p.replace(/\\/g, '/');
+
+function g(cwd, args) { return runGit(cwd, args); }
+function gOk(cwd, args, what) {
+  const r = runGit(cwd, args);
+  if (r.status !== 0) throw new Error(`${what || `git ${args.join(' ')}`} failed: ${(r.stderr || r.stdout).trim().split('\n')[0]}`);
+  return r.stdout;
+}
+const firstLine = (s) => (s || '').trim().split(/\r?\n/).filter(Boolean)[0] || '(no message)';
+
+function statusSummary(cwd) {
+  const r = g(cwd, ['status', '--short', '--branch']);
+  return (r.stdout || r.stderr).trim().split(/\r?\n/).slice(0, 6).join(' | ') || '(empty status)';
+}
+
+// Machine-wide count of git.exe processes, reported as CONTEXT in the stale-lock message only.
+// Gate 0 found it is almost never zero on this machine, so it decides nothing.
+function gitProcessCount() {
+  if (process.platform !== 'win32') return 'unknown';
+  // SEALED-EXEC: followed 2026-08-11 — tasklist.exe is a Windows system binary (System32); no registry.
+  const r = spawnSync('tasklist', ['/FI', 'IMAGENAME eq git.exe', '/FO', 'CSV', '/NH'], { encoding: 'utf8' });
+  if (r.status !== 0) return 'unknown';
+  return String((r.stdout || '').split(/\r?\n/).filter((l) => l.startsWith('"git.exe"')).length);
+}
+
+function fmtAge(ms) {
+  const m = Math.floor(ms / 60000);
+  return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m old` : `${m}m ${Math.floor((ms % 60000) / 1000)}s old`;
+}
+
+// Parse `git status --porcelain=v1 -z` into the paths it names (both sides of a rename).
+function dirtyPaths(cwd) {
+  const out = gOk(cwd, ['status', '--porcelain=v1', '-z', '--untracked-files=all'], 'git status');
+  const f = out.split('\0');
+  const paths = [];
+  for (let k = 0; k < f.length; k++) {
+    const e = f[k];
+    if (!e) continue;
+    const xy = e.slice(0, 2), p = e.slice(3);
+    paths.push(p);
+    if (xy[0] === 'R' || xy[0] === 'C') { paths.push(f[k + 1]); k++; }
+  }
+  return paths.filter((p) => !p.endsWith('.lock')); // a held ledger lock is an untracked file; ignore it
+}
+
+function sleepMs(ms) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); }
+
+// ---------- one repo, one cycle ----------
+// Returns { status, notices } or throws an Escalation. `st` is this repo's state across cycles.
+export function cycleRepo(repo, st, opts) {
+  const now = opts.now || new Date();
+  const name = path.basename(repo);
+  const notices = [];
+
+  const top = g(repo, ['rev-parse', '--show-toplevel']);
+  if (top.status !== 0) throw new Escalation(`Unknown state: not a git repository (${repo}). I touched nothing.`);
+  const gitDir = gOk(repo, ['rev-parse', '--path-format=absolute', '--git-dir']).trim();
+
+  // 1a. a merge or rebase in progress (checked before the branch: a rebase detaches HEAD)
+  if (fs.existsSync(path.join(gitDir, 'MERGE_HEAD')) || fs.existsSync(path.join(gitDir, 'rebase-merge')) || fs.existsSync(path.join(gitDir, 'rebase-apply'))) {
+    throw new Escalation('A merge/rebase is in progress in the shared folder. I touched nothing.');
+  }
+  for (const other of ['CHERRY_PICK_HEAD', 'REVERT_HEAD', 'BISECT_LOG']) {
+    if (fs.existsSync(path.join(gitDir, other))) throw new Escalation(`Unknown state: ${other} is present (${statusSummary(repo)}). I touched nothing.`);
+  }
+  // 1b. off main
+  const br = g(repo, ['symbolic-ref', '--short', '-q', 'HEAD']);
+  const branch = br.status === 0 ? br.stdout.trim() : `(detached HEAD at ${g(repo, ['rev-parse', '--short', 'HEAD']).stdout.trim()})`;
+  if (branch !== 'main') throw new Escalation(`The shared folder is on \`${branch}\`, not \`main\`. Someone checked out; I touched nothing.`);
+  // 1c. index.lock: stale (> 2 min, in THIS repo) escalates; fresh means a seat is committing now
+  const indexLock = path.join(gitDir, 'index.lock');
+  if (fs.existsSync(indexLock)) {
+    let age = 0;
+    try { age = now - fs.statSync(indexLock).mtimeMs; } catch { /* released meanwhile */ }
+    if (age > STALE_INDEX_LOCK_MS) {
+      throw new Escalation(`Stale \`index.lock\` (\`${fmtAge(age)}\`; ${gitProcessCount()} git.exe process(es) running machine-wide, which may be unrelated): every commit here is blocked. Clear it with \`rm "${fwd(indexLock)}"\` once you have checked that no git command is running in this folder.`);
+    }
+    if (age > 0) return { status: 'busy: a git command holds index.lock; skipped this cycle', notices };
+  }
+  // 1d. unknown state: unmerged entries with no merge in progress, or an unborn HEAD
+  if (g(repo, ['rev-parse', '-q', '--verify', 'HEAD']).status !== 0) throw new Escalation(`Unknown state: ${statusSummary(repo)}. I touched nothing.`);
+  if (g(repo, ['ls-files', '-u']).stdout.trim()) throw new Escalation(`Unknown state: unmerged files with no merge in progress (${statusSummary(repo)}). I touched nothing.`);
+
+  // 2. fetch, holding no locks
+  const fe = g(repo, ['fetch', '--quiet', 'origin']);
+  if (fe.status !== 0) {
+    st.fetchFails = (st.fetchFails || 0) + 1;
+    st.lastFetchError = firstLine(fe.stderr || fe.stdout);
+    if (st.fetchFails >= FETCH_FAIL_CYCLES) {
+      throw new Escalation(`Can't reach GitHub (\`${st.lastFetchError}\`); nothing synced since \`${st.lastSyncAt || `this watcher started at ${opts.startedAt}`}\`.`);
+    }
+    return { status: `fetch failed (${st.fetchFails}/${FETCH_FAIL_CYCLES}): ${st.lastFetchError}`, notices };
+  }
+  st.fetchFails = 0;
+  if (g(repo, ['rev-parse', '-q', '--verify', 'refs/remotes/origin/main']).status !== 0) {
+    throw new Escalation(`Unknown state: there is no origin/main after a fetch (${statusSummary(repo)}). I touched nothing.`);
+  }
+
+  const count = (range) => Number(gOk(repo, ['rev-list', '--count', range]).trim());
+  let behind = count('HEAD..origin/main');
+  let ahead = count('origin/main..HEAD');
+  const parts = [];
+
+  // 3. behind: overlap check, locks, dry run, merge
+  if (behind > 0) {
+    const incoming = gOk(repo, ['diff', '--name-only', '-z', 'HEAD...origin/main']).split('\0').filter(Boolean);
+    const dirty = new Set(dirtyPaths(repo));
+    const overlap = incoming.filter((p) => dirty.has(p));
+    if (overlap.length) {
+      st.overlapCycles = (st.overlapCycles || 0) + 1;
+      const files = overlap.map((p) => `\`${p}\``).join(', ');
+      if (st.overlapCycles >= OVERLAP_CYCLES) {
+        throw new Escalation(`${files} ${overlap.length > 1 ? 'have' : 'has'} been uncommitted for 10 minutes and ${overlap.length > 1 ? 'block' : 'blocks'} a merge from the other machine. Commit or release ${overlap.length > 1 ? 'them' : 'it'}.`);
+      }
+      return { status: `behind ${behind}: waiting, ${overlap.join(', ')} uncommitted and incoming (${st.overlapCycles}/${OVERLAP_CYCLES})`, notices };
+    }
+    st.overlapCycles = 0;
+    const kind = ahead === 0 ? 'fast-forward' : 'merge commit';
+
+    if (opts.dryRun) {
+      const mt = g(repo, ['merge-tree', '--write-tree', '--name-only', '--no-messages', 'HEAD', 'origin/main']);
+      if (mt.status === 1) {
+        const files = mt.stdout.trim().split(/\r?\n/).slice(1).filter(Boolean);
+        throw new Escalation(`Conflict predicted in \`${files.join('`, `')}\` against GitHub's \`main\`. I merged nothing. The owner resolves it in a separate worktree (the git-sync protocol, docs/protocols/git-sync.md).`);
+      }
+      if (mt.status !== 0) throw new Error(`git merge-tree failed: ${firstLine(mt.stderr)}`);
+      const ledgers = ledgersAmong(repo, incoming);
+      parts.push(`WOULD MERGE ${behind} commit(s) from origin/main as a ${kind}${ledgers.length ? `, holding ${ledgers.length} ledger lock(s)` : ''}`);
+    } else {
+      const ledgers = ledgersAmong(repo, incoming);
+      const held = [];
+      let t0 = 0, holdMs = 0;
+      try {
+        for (const l of ledgers) {
+          const lockPath = path.join(top.stdout.trim(), l) + '.lock';
+          try {
+            fs.closeSync(fs.openSync(lockPath, 'wx'));
+          } catch (err) {
+            if (err.code === 'EEXIST' || err.code === 'EPERM') {
+              return { status: `behind ${behind}: ledger ${l} is locked by an appender; released my locks, retry next cycle`, notices };
+            }
+            throw err;
+          }
+          held.push(lockPath);
+          if (!t0) t0 = Date.now();
+        }
+        if (opts.testHoldMs) sleepMs(Math.min(opts.testHoldMs, HOLD_LIMIT_MS)); // test-only: widen the window
+
+        const mt = g(repo, ['merge-tree', '--write-tree', '--name-only', '--no-messages', 'HEAD', 'origin/main']);
+        if (mt.status === 1) {
+          const files = mt.stdout.trim().split(/\r?\n/).slice(1).filter(Boolean);
+          throw new Escalation(`Conflict predicted in \`${files.join('`, `')}\` against GitHub's \`main\`. I merged nothing. The owner resolves it in a separate worktree (the git-sync protocol, docs/protocols/git-sync.md).`);
+        }
+        if (mt.status !== 0) throw new Error(`git merge-tree failed: ${firstLine(mt.stderr)}`);
+        if (t0 && Date.now() - t0 > HOLD_LIMIT_MS) {
+          return { status: `behind ${behind}: the 20-second lock limit was reached before the merge; released, retry next cycle`, notices };
+        }
+        const m = ahead === 0
+          ? g(repo, ['merge', '--ff-only', '--quiet', 'origin/main'])
+          : g(repo, ['merge', '--no-edit', '--quiet', 'origin/main']);
+        if (m.status !== 0) {
+          if (fs.existsSync(path.join(gitDir, 'MERGE_HEAD'))) {
+            const why = firstLine((m.stderr + '\n' + m.stdout).split(/\r?\n/).filter((l) => /REFUSED|CONFLICT|error|fatal/i.test(l)).join('\n') || m.stderr || m.stdout);
+            const ab = g(repo, ['merge', '--abort']);
+            throw new Escalation(`Unknown state: my merge stopped part-way (${why}); ${ab.status === 0 ? 'I aborted my own merge, so the folder is as I found it' : `and \`git merge --abort\` failed (${firstLine(ab.stderr)}): the folder is MID-MERGE`}. ${statusSummary(repo)}.`);
+          }
+          st.overlapCycles = (st.overlapCycles || 0) + 1;
+          return { status: `behind ${behind}: git refused the merge before starting (${firstLine(m.stderr || m.stdout)}); retry next cycle (${st.overlapCycles}/${OVERLAP_CYCLES})`, notices };
+        }
+        parts.push(`merged ${behind} commit(s) (${kind}${ledgers.length ? `, ${ledgers.length} ledger lock(s)` : ''})`);
+      } finally {
+        for (const p of held) { try { fs.unlinkSync(p); } catch { /* already gone */ } }
+        if (t0) { holdMs = Date.now() - t0; st.lastHoldMs = holdMs; }
+      }
+      if (held.length) parts.push(`locks held ${holdMs} ms`);
+      behind = count('HEAD..origin/main');
+      ahead = count('origin/main..HEAD');
+    }
+  }
+
+  // 5. push main if ahead (and no longer behind: a push while behind is refused by GitHub anyway)
+  if (ahead > 0 && behind === 0) {
+    if (opts.dryRun) {
+      parts.push(`WOULD PUSH ${ahead} commit(s)`);
+    } else {
+      const p = g(repo, ['push', '--quiet', 'origin', 'main']);
+      if (p.status !== 0) {
+        st.pushRefused = (st.pushRefused || 0) + 1;
+        const reason = firstLine(p.stderr || p.stdout);
+        if (st.pushRefused >= PUSH_REFUSED_CYCLES) throw new Escalation(`\`main\` won't push (\`${reason}\`); this machine is \`${ahead}\` commits ahead.`);
+        parts.push(`push refused (${st.pushRefused}/${PUSH_REFUSED_CYCLES}): ${reason}`);
+      } else {
+        st.pushRefused = 0;
+        parts.push(`pushed ${ahead} commit(s)`);
+        ahead = 0;
+      }
+    }
+  }
+  if (!opts.dryRun) {
+    if (ahead === 0 && behind === 0) { st.lastSyncAt = stamp(now); st.aheadSince = null; }
+    else if (ahead > 0 && !st.aheadSince) st.aheadSince = now.getTime();
+    if (ahead > 0 && st.aheadSince && now.getTime() - st.aheadSince > AHEAD_STALE_MS) {
+      throw new Escalation(`Can't reach GitHub (ahead of GitHub for ${Math.round((now.getTime() - st.aheadSince) / 60000)} minutes without a successful push); nothing synced since \`${st.lastSyncAt || `this watcher started at ${opts.startedAt}`}\`.`);
+    }
+  }
+  if (!parts.length) parts.push(behind === 0 && ahead === 0 ? 'up to date' : `ahead ${ahead}, behind ${behind}`);
+
+  // lane worktrees: status-line count every cycle, full notice once a day (never an exit)
+  const flagged = laneWorktrees(repo, now);
+  if (flagged.length) parts.push(`worktrees: ${flagged.length} flagged`);
+  const today = now.toLocaleDateString('sv-SE');
+  if (flagged.length && st.lastNoticeDay !== today) {
+    for (const w of flagged) notices.push(`notice: \`${w.path}\`: ${w.what}.`);
+    st.lastNoticeDay = today;
+  }
+  return { status: parts.join('; '), notices };
+}
+
+function laneWorktrees(repo, now) {
+  const r = g(repo, ['worktree', 'list', '--porcelain']);
+  if (r.status !== 0) return [];
+  const out = [];
+  const blocks = r.stdout.split(/\r?\n\r?\n/);
+  for (const b of blocks.slice(1)) { // the first block is the main folder
+    const wt = (b.match(/^worktree (.+)$/m) || [])[1];
+    const ref = (b.match(/^branch (.+)$/m) || [])[1];
+    if (!wt || !ref || /^prunable/m.test(b)) continue;
+    const unpushed = Number(g(repo, ['rev-list', '--count', ref, '--not', '--remotes']).stdout.trim() || 0);
+    const t = Number(g(repo, ['log', '-1', '--format=%ct', ref]).stdout.trim() || 0);
+    const idle = t ? Math.floor((now.getTime() / 1000 - t) / 86400) : 0;
+    const what = [unpushed ? `${unpushed} unpushed commits` : null, idle >= WORKTREE_IDLE_DAYS ? `idle ${idle} days` : null].filter(Boolean).join(' / ');
+    if (what) out.push({ path: fwd(wt), what });
+  }
+  return out;
+}
+
+// ---------- command line ----------
+function parseArgs(argv) {
+  const o = { repos: [], dryRun: false, once: false, interval: 120 };
+  for (let k = 0; k < argv.length; k++) {
+    const a = argv[k];
+    const val = () => { if (k + 1 >= argv.length) throw new Error(`${a} needs a value`); return argv[++k]; };
+    if (a === '--repo') o.repos.push(path.resolve(val()));
+    else if (a === '--on-file') o.onFile = path.resolve(val());
+    else if (a === '--dry-run') o.dryRun = true;
+    else if (a === '--once') o.once = true;
+    else if (a === '--interval') o.interval = Number(val());
+    else if (a === '--state') o.stateFile = path.resolve(val());
+    else if (a === '--pidfile') o.pidfile = path.resolve(val());
+    else if (a === '--test-hold-ms') o.testHoldMs = Number(val()); // test-only
+    else if (a === '--test-now') o.testNow = new Date(val());      // test-only: the clock for this run
+    else throw new Error(`unknown argument ${a}`);
+  }
+  return o;
+}
+
+function defaults(o) {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const common = gOk(here, ['rev-parse', '--path-format=absolute', '--git-common-dir'], 'locating _evryn-meta').trim();
+  const metaMain = path.dirname(common);
+  if (!o.repos.length) o.repos = [metaMain, path.join(path.dirname(metaMain), 'evryn-team-workspace')];
+  if (!o.onFile) o.onFile = path.join(common, 'sync-watch-on.json');
+  if (!o.pidfile) o.pidfile = path.join(common, 'sync-watch.pid');
+  return o;
+}
+
+function takePidfile(file) {
+  for (let tries = 0; tries < 2; tries++) {
+    try {
+      fs.writeFileSync(file, String(process.pid), { flag: 'wx' });
+      return true;
+    } catch (err) {
+      if (err.code !== 'EEXIST') throw err;
+      const pid = Number(fs.readFileSync(file, 'utf8').trim());
+      let alive = false;
+      try { process.kill(pid, 0); alive = true; } catch { alive = false; }
+      if (alive && pid !== process.pid) return false;
+      fs.unlinkSync(file); // left behind by a watcher that is no longer running
+    }
+  }
+  return false;
+}
+
+async function main() {
+  const o = defaults(parseArgs(process.argv.slice(2)));
+  if (!takePidfile(o.pidfile)) {
+    console.log(`another Sync Watcher is already running on this machine (pidfile ${fwd(o.pidfile)}); not starting a second.`);
+    process.exitCode = 2;
+    return;
+  }
+  const startedAt = stamp();
+  let state = {};
+  if (o.stateFile) { try { state = JSON.parse(fs.readFileSync(o.stateFile, 'utf8')); } catch { state = {}; } }
+  const save = () => { if (o.stateFile) fs.writeFileSync(o.stateFile, JSON.stringify(state, null, 2)); };
+  try {
+    console.log(`Sync Watcher started ${startedAt}${o.dryRun ? ' (DRY RUN: fetches, then only logs what it would merge and push)' : ''}; repos: ${o.repos.map((r) => path.basename(r)).join(', ')}; on-file ${fwd(o.onFile)}`);
+    for (;;) {
+      const now = new Date();
+      const sw = switchState(o.onFile, o.testNow || now); // --test-now moves only the switch's clock
+      if (!sw.run) { console.log(`switched off at ${stamp(now)} (${sw.why})`); return; }
+      for (const repo of o.repos) {
+        const name = path.basename(repo);
+        state[repo] = state[repo] || {};
+        let res;
+        try {
+          res = cycleRepo(repo, state[repo], { dryRun: o.dryRun, startedAt, testHoldMs: o.testHoldMs, now });
+        } catch (err) {
+          const msg = err.escalation ? err.message : `Unknown state: internal error in the watcher (${err && err.message}). I touched nothing.`;
+          save();
+          if (o.dryRun) { console.log(`${stamp()} ${name}: WOULD ESCALATE (dry run; carrying on): ${msg}`); continue; }
+          console.log(`${name}: ${msg}`);
+          process.exitCode = 3;
+          return;
+        }
+        for (const n of res.notices) console.log(`${stamp()} ${name}: ${n}`);
+        console.log(`${stamp()} ${name}: ${res.status}`);
+      }
+      save();
+      if (o.once) return;
+      await new Promise((r) => setTimeout(r, o.interval * 1000));
+    }
+  } finally {
+    try { if (fs.readFileSync(o.pidfile, 'utf8').trim() === String(process.pid)) fs.unlinkSync(o.pidfile); } catch { /* gone */ }
+  }
+}
+
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (isMain) {
+  main().catch((err) => {
+    console.log(`Sync Watcher: Unknown state: the watcher could not start or run (${err && err.message}). I touched nothing.`);
+    process.exitCode = 3;
+  });
+}
+
+// Truncation canary — DO NOT REMOVE: FULL FILE LOADED

@@ -25,7 +25,11 @@ const counter = { n: 0 };
 function edit(d, file, text) { write(path.join(d, file), text ?? `edit ${++counter.n}\n`); }
 const refusedBy = (r, re) => r.status !== 0 && re.test(r.out);
 
-for (const name of REPOS) {
+// --only <repo> runs the per-repo flows in that one repo (used by the mutation runner for speed);
+// the merge and worktree sections always run.
+const onlyAt = process.argv.indexOf('--only');
+const only = onlyAt > 0 ? process.argv[onlyAt + 1] : null;
+for (const name of REPOS.filter((n) => !only || n === only)) {
   const d = dirs[name];
   const L = ledgerOf(name);
   const hp = gitOk(d, ['config', '--get', 'core.hooksPath']);

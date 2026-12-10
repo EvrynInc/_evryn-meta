@@ -1,0 +1,345 @@
+#!/usr/bin/env node
+// Tests for piece 1, the Sync Watcher (scripts/sync/watch.mjs).
+//   SYNC_SCRATCH=<scratch> node scripts/sync/test/watch.test.mjs
+// Two scratch "machines" (laptop, desktop) share a bare remote. Every Phase 3 §(ii) row is driven
+// with its message text asserted, plus --dry-run's no-change proof, the ledger locks held during a
+// real merge against a concurrent append-entry.mjs, the singleton pidfile, and a watcher merge
+// passing through the drafted hooks.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { mkScratch, git, gitOk, node, write, recorder, remoteWithClones, appendAboveCanary, SYNC_DIR, SCRIPTS_DIR, CANARY } from './helpers.mjs';
+import { buildCode, TEAM_LEDGER } from './fixture-code.mjs';
+
+const R = recorder('watch.test.mjs: the Sync Watcher');
+const WATCH = path.join(SYNC_DIR, 'watch.mjs');
+const DRIVER = path.join(SYNC_DIR, 'appendonly-driver.mjs');
+const base = mkScratch('watch');
+const fwd = (p) => p.replace(/\\/g, '/');
+const WED = '2026-12-09T14:00:00-08:00';
+let seq = 0;
+
+function machines(label) {
+  const dir = fs.mkdtempSync(path.join(base, `${label}-`));
+  const m = remoteWithClones(dir, ['laptop', 'desktop'], (d) => {
+    write(path.join(d, 'log.md'), `# Log\n\n${CANARY}\n`);
+    write(path.join(d, 'f.txt'), 'f\n'); write(path.join(d, 'c.txt'), 'c\n');
+    write(path.join(d, '.gitattributes'), 'log.md merge=appendonly\n');
+    gitOk(d, ['add', '-A']); gitOk(d, ['commit', '-q', '-m', 'init']);
+  });
+  for (const d of [m.laptop, m.desktop]) gitOk(d, ['config', 'merge.appendonly.driver', `node ${fwd(DRIVER)} %O %A %B`]);
+  const onFile = path.join(dir, 'on.json');
+  write(onFile, JSON.stringify({ by: 'test seat', until: '2026-12-09T18:00:00-08:00' }));
+  return { dir, ...m, remote: path.join(dir, 'remote.git'), onFile, state: path.join(dir, 'state.json'), pid: path.join(dir, 'w.pid') };
+}
+function watch(m, repo, extra = [], opts = {}) {
+  const args = [WATCH, '--once', '--repo', repo, '--on-file', m.onFile, '--test-now', opts.now || WED, '--pidfile', m.pid, '--state', m.state, ...extra];
+  const r = node(args);
+  const lines = r.stdout.trim().split(/\r?\n/);
+  return { ...r, last: lines[lines.length - 1] || '' };
+}
+function commitFile(d, f, text, msg = `c${++seq}`) { write(path.join(d, f), text); gitOk(d, ['add', f]); gitOk(d, ['commit', '-q', '-m', msg, '--', f]); }
+function snapshot(d) {
+  const refs = gitOk(d, ['for-each-ref', '--format=%(refname) %(objectname)']);
+  const status = gitOk(d, ['status', '--porcelain=v1', '--untracked-files=all']);
+  const h = crypto.createHash('sha256');
+  const walk = (p) => {
+    for (const e of fs.readdirSync(p, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (e.name === '.git') continue;
+      const q = path.join(p, e.name);
+      if (e.isDirectory()) walk(q); else { h.update(path.relative(d, q)); h.update(fs.readFileSync(q)); }
+    }
+  };
+  walk(d);
+  const gd = gitOk(d, ['rev-parse', '--path-format=absolute', '--git-dir']);
+  const states = ['MERGE_HEAD', 'index.lock', 'rebase-merge'].filter((s) => fs.existsSync(path.join(gd, s))).join(',');
+  return `${refs}\n--status--\n${status}\n--tree--\n${h.digest('hex')}\n--states--\n${states}`;
+}
+const exit3 = (r, text) => r.status === 3 && r.last.includes(text);
+
+// ---- R1: behind, clean: fast-forward; diverged: a merge commit, union of the ledger, push ----
+{
+  const m = machines('r1');
+  appendAboveCanary(path.join(m.laptop, 'log.md'), '- laptop 1'); gitOk(m.laptop, ['commit', '-q', '-m', 'l1', '--', 'log.md']); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  let r = watch(m, m.desktop);
+  R.t('R1 strictly behind: a fast-forward (no new commit), exit 0', r.status === 0 && /merged 1 commit\(s\) \(fast-forward, 1 ledger lock/.test(r.stdout) && gitOk(m.desktop, ['rev-parse', 'HEAD']) === gitOk(m.laptop, ['rev-parse', 'HEAD']), r.out);
+  appendAboveCanary(path.join(m.laptop, 'log.md'), '- laptop 2'); gitOk(m.laptop, ['commit', '-q', '-m', 'l2', '--', 'log.md']); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  appendAboveCanary(path.join(m.desktop, 'log.md'), '- desktop 1'); gitOk(m.desktop, ['commit', '-q', '-m', 'd1', '--', 'log.md']);
+  const dHead = gitOk(m.desktop, ['rev-parse', 'HEAD']);
+  gitOk(m.desktop, ['fetch', '-q']);
+  const predicted = gitOk(m.desktop, ['merge-tree', '--write-tree', 'HEAD', 'origin/main']).split('\n')[0];
+  r = watch(m, m.desktop);
+  const parents = gitOk(m.desktop, ['rev-list', '--parents', '-n1', 'HEAD']).split(' ');
+  const log = fs.readFileSync(path.join(m.desktop, 'log.md'), 'utf8');
+  R.t('R1 diverged: a merge commit with two parents, both ids kept, then pushed', r.status === 0 && parents.length === 3 && parents.includes(dHead) && /pushed 2 commit\(s\)/.test(r.stdout) && gitOk(m.remote, ['rev-parse', 'main']) === gitOk(m.desktop, ['rev-parse', 'HEAD']), r.out);
+  R.t('R1 the merge commit carries no content of its own (its tree is exactly the dry run\'s predicted tree)', gitOk(m.desktop, ['rev-parse', 'HEAD^{tree}']) === predicted);
+  R.t('R1 the ledger unioned: all three entries, one canary, canary last', /- laptop 1/.test(log) && /- laptop 2/.test(log) && /- desktop 1/.test(log) && log.trimEnd().endsWith(CANARY) && log.split(CANARY).length === 2, log);
+  R.t('R1 no ledger lock left behind', !fs.existsSync(path.join(m.desktop, 'log.md.lock')));
+  r = watch(m, m.desktop);
+  R.t('R1 a cycle with nothing to do says "up to date"', r.status === 0 && /desktop: up to date/.test(r.stdout), r.out);
+}
+
+// ---- R2: an uncommitted file overlaps the incoming change: wait 4 cycles, escalate on the 5th ----
+{
+  const m = machines('r2');
+  commitFile(m.laptop, 'f.txt', 'f from laptop\n'); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  write(path.join(m.desktop, 'f.txt'), 'f being edited on desktop\n');
+  gitOk(m.desktop, ['fetch', '-q']); // fetching is the watcher's one allowed change; done first so the snapshot isolates the rest
+  const before = snapshot(m.desktop);
+  const outs = [];
+  for (let k = 0; k < 5; k++) outs.push(watch(m, m.desktop));
+  R.t('R2 cycles 1-4 wait (exit 0, "waiting ... (n/5)")', outs.slice(0, 4).every((o, k) => o.status === 0 && o.stdout.includes(`(${k + 1}/5)`)), outs.map((o) => o.last).join('\n'));
+  R.t('R2 cycle 5 escalates with the table\'s words, exit 3', exit3(outs[4], '`f.txt` has been uncommitted for 10 minutes and blocks a merge from the other machine. Commit or release it.'), outs[4].out);
+  const after = snapshot(m.desktop);
+  const diff = before.split('\n').filter((l) => !after.split('\n').includes(l)).concat(['--after--'], after.split('\n').filter((l) => !before.split('\n').includes(l)));
+  R.t('R2 the folder is exactly as found (refs, status, tree, no MERGE_HEAD)', before === after, diff.join('\n'));
+}
+
+// ---- R3: dry run predicts a conflict ----
+{
+  const m = machines('r3');
+  commitFile(m.laptop, 'c.txt', 'laptop\n'); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  commitFile(m.desktop, 'c.txt', 'desktop\n');
+  gitOk(m.desktop, ['fetch', '-q']);
+  const before = snapshot(m.desktop);
+  const r = watch(m, m.desktop);
+  R.t('R3 a predicted conflict escalates with the table\'s words, exit 3', exit3(r, "Conflict predicted in `c.txt` against GitHub's `main`. I merged nothing. The owner resolves it in a separate worktree"), r.out);
+  R.t('R3 the folder is exactly as found, and no ledger lock is left', snapshot(m.desktop) === before && !fs.existsSync(path.join(m.desktop, 'log.md.lock')));
+  // a ledger rewrite on one machine against an append on the other is a predicted conflict too
+  const m2 = machines('r3b');
+  commitFile(m2.laptop, 'log.md', `# Log (rebuilt)\n- summary\n${CANARY}\n`); gitOk(m2.laptop, ['push', '-q', 'origin', 'main']);
+  appendAboveCanary(path.join(m2.desktop, 'log.md'), '- desktop'); gitOk(m2.desktop, ['commit', '-q', '-m', 'd', '--', 'log.md']);
+  const r2 = watch(m2, m2.desktop);
+  R.t('R3 a ledger rewrite vs an append is a predicted conflict (the driver refuses), exit 3', exit3(r2, 'Conflict predicted in `log.md`'), r2.out);
+}
+
+// ---- R4: a merge or rebase in progress ----
+{
+  const m = machines('r4');
+  commitFile(m.desktop, 'c.txt', 'desktop\n');
+  gitOk(m.desktop, ['checkout', '-q', '-b', 'side', 'HEAD~1']); commitFile(m.desktop, 'c.txt', 'side\n'); gitOk(m.desktop, ['checkout', '-q', 'main']);
+  git(m.desktop, ['merge', 'side']);
+  let before = snapshot(m.desktop);
+  let r = watch(m, m.desktop);
+  R.t('R4 a merge in progress escalates with the table\'s words, exit 3', exit3(r, 'A merge/rebase is in progress in the shared folder. I touched nothing.'), r.out);
+  R.t('R4 ...and the folder is exactly as found', snapshot(m.desktop) === before);
+  git(m.desktop, ['merge', '--abort']);
+  gitOk(m.desktop, ['checkout', '-q', 'side']);
+  git(m.desktop, ['rebase', 'main']); // conflicts, leaving rebase-merge/
+  before = snapshot(m.desktop);
+  r = watch(m, m.desktop);
+  R.t('R4 a rebase in progress escalates with the same words (checked before the detached-HEAD branch check)', exit3(r, 'A merge/rebase is in progress in the shared folder. I touched nothing.'), r.out);
+  R.t('R4 ...and the folder is exactly as found', snapshot(m.desktop) === before);
+}
+
+// ---- R5: index.lock: stale escalates (whatever git.exe runs elsewhere), fresh is skipped; never deleted ----
+{
+  const m = machines('r5');
+  const lock = path.join(m.desktop, '.git', 'index.lock');
+  fs.writeFileSync(lock, '');
+  let r = watch(m, m.desktop);
+  R.t('R5 a fresh index.lock (a seat committing now) is skipped this cycle, exit 0', r.status === 0 && /busy: a git command holds index.lock/.test(r.stdout), r.out);
+  const old = new Date(Date.now() - 10 * 60 * 1000); fs.utimesSync(lock, old, old);
+  r = watch(m, m.desktop);
+  R.t('R5 an index.lock older than 2 minutes escalates, exit 3, naming its age, the git.exe count as context, and the clear command',
+    r.status === 3 && /^desktop: Stale `index.lock` \(`10m \d+s old`; (\d+|unknown) git\.exe process\(es\) running machine-wide, which may be unrelated\): every commit here is blocked\. Clear it with `rm ".*index\.lock"`/.test(r.last), r.out);
+  R.t('R5 the watcher did NOT delete the lock', fs.existsSync(lock));
+  fs.unlinkSync(lock);
+}
+
+// ---- R6: off main ----
+{
+  const m = machines('r6');
+  gitOk(m.desktop, ['checkout', '-q', '-b', 'someone-elses']);
+  const r = watch(m, m.desktop);
+  R.t('R6 off main escalates with the table\'s words, exit 3', exit3(r, 'The shared folder is on `someone-elses`, not `main`. Someone checked out; I touched nothing.'), r.out);
+}
+
+// ---- R7: push refused 3 cycles in a row ----
+{
+  const m = machines('r7');
+  write(path.join(m.remote, 'hooks', 'pre-receive'), '#!/bin/sh\necho "push protection: refused for the test" >&2\nexit 1\n');
+  commitFile(m.desktop, 'f.txt', 'desktop work\n');
+  const outs = [watch(m, m.desktop), watch(m, m.desktop), watch(m, m.desktop)];
+  R.t('R7 cycles 1-2: "push refused (n/3)", exit 0', outs[0].status === 0 && /push refused \(1\/3\)/.test(outs[0].stdout) && outs[1].status === 0 && /push refused \(2\/3\)/.test(outs[1].stdout), outs.map((o) => o.last).join('\n'));
+  R.t('R7 cycle 3 escalates with the table\'s words, exit 3', outs[2].status === 3 && /^desktop: `main` won't push \(`.+`\); this machine is `1` commits ahead\.$/.test(outs[2].last), outs[2].out);
+}
+
+// ---- R8: fetch failing 3 times; and ahead > 30 minutes ----
+{
+  const m = machines('r8');
+  gitOk(m.desktop, ['remote', 'set-url', 'origin', path.join(m.dir, 'no-such-remote.git')]);
+  const outs = [watch(m, m.desktop), watch(m, m.desktop), watch(m, m.desktop)];
+  R.t('R8 fetch failures 1-2: "fetch failed (n/3)", exit 0', outs[0].status === 0 && /fetch failed \(1\/3\)/.test(outs[0].stdout) && /fetch failed \(2\/3\)/.test(outs[1].stdout), outs.map((o) => o.last).join('\n'));
+  R.t('R8 the 3rd failed fetch escalates with the table\'s words, exit 3', outs[2].status === 3 && /^desktop: Can't reach GitHub \(`.+`\); nothing synced since `this watcher started at .+`\.$/.test(outs[2].last), outs[2].out);
+  const m2 = machines('r8b');
+  write(path.join(m2.remote, 'hooks', 'pre-receive'), '#!/bin/sh\nexit 1\n');
+  commitFile(m2.desktop, 'f.txt', 'unpushed\n');
+  write(m2.state, JSON.stringify({ [m2.desktop]: { aheadSince: Date.now() - 31 * 60 * 1000, lastSyncAt: '2026-12-09 13:20:00' } }));
+  const r = watch(m2, m2.desktop);
+  R.t('R8 ahead of GitHub for more than 30 minutes escalates with the fetch row\'s words, exit 3', r.status === 3 && /Can't reach GitHub \(ahead of GitHub for 3\d minutes without a successful push\); nothing synced since `2026-12-09 13:20:00`\./.test(r.last), r.out);
+}
+
+// ---- R9: lane worktree notice: in the status line each cycle, the notice once a day, never an exit ----
+{
+  const m = machines('r9');
+  const wt = path.join(m.dir, 'lane-wt');
+  gitOk(m.desktop, ['worktree', 'add', '-q', '-b', 'lane', wt]);
+  commitFile(wt, 'lane.txt', 'lane work\n');
+  let r = watch(m, m.desktop);
+  R.t('R9 a lane worktree with an unpushed commit: notice printed, counted in the status line, exit 0',
+    r.status === 0 && /notice: `.*lane-wt`: 1 unpushed commits\./.test(r.stdout) && /worktrees: 1 flagged/.test(r.last), r.out);
+  r = watch(m, m.desktop);
+  R.t('R9 the next cycle the same day: still in the status line, the notice not repeated', r.status === 0 && /worktrees: 1 flagged/.test(r.last) && !/notice:/.test(r.stdout), r.out);
+}
+
+// ---- R10: the on-switch (T16's cases), through the watcher itself ----
+{
+  const m = machines('r10');
+  let r = watch(m, m.desktop, [], { now: '2026-12-09T18:30:00-08:00' });
+  R.t('R10 past "until" (a forgotten switch): exits 0 with "switched off at"', r.status === 0 && /switched off at .* \(off: expired at/.test(r.last), r.out);
+  r = watch(m, m.desktop, [], { now: '2026-12-12T10:00:00-08:00' });
+  R.t('R10 a weekend: exits 0, switched off', r.status === 0 && /switched off at .* \(off: weekend\)/.test(r.last), r.out);
+  write(m.onFile, '{"by":"x"}');
+  r = watch(m, m.desktop);
+  R.t('R10 an on-file with no "until": switched off (fails closed)', r.status === 0 && /off: on-file has no valid "until"/.test(r.last), r.out);
+  fs.unlinkSync(m.onFile);
+  r = watch(m, m.desktop);
+  R.t('R10 no on-file: switched off', r.status === 0 && /off: no on-file/.test(r.last), r.out);
+}
+
+// ---- R11: unknown state ----
+{
+  const m = machines('r11');
+  commitFile(m.desktop, 'c.txt', 'desktop\n');
+  gitOk(m.desktop, ['checkout', '-q', '-b', 'side', 'HEAD~1']); commitFile(m.desktop, 'c.txt', 'side\n'); gitOk(m.desktop, ['checkout', '-q', 'main']);
+  const cp = gitOk(m.desktop, ['rev-parse', 'side']);
+  git(m.desktop, ['cherry-pick', cp]); // conflicts: CHERRY_PICK_HEAD
+  let r = watch(m, m.desktop);
+  R.t('R11 a cherry-pick in progress is "Unknown state: ... I touched nothing.", exit 3', r.status === 3 && /^desktop: Unknown state: CHERRY_PICK_HEAD is present \(.+\)\. I touched nothing\.$/.test(r.last), r.out);
+  fs.unlinkSync(path.join(m.desktop, '.git', 'CHERRY_PICK_HEAD'));
+  r = watch(m, m.desktop);
+  R.t('R11 unmerged files with no operation in progress: "Unknown state", exit 3', r.status === 3 && /Unknown state: unmerged files with no merge in progress/.test(r.last), r.out);
+}
+
+// ---- R12: --dry-run fetches, logs what it would do, and changes nothing else ----
+{
+  const m = machines('r12');
+  appendAboveCanary(path.join(m.laptop, 'log.md'), '- laptop'); gitOk(m.laptop, ['commit', '-q', '-m', 'l', '--', 'log.md']); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  commitFile(m.desktop, 'f.txt', 'desktop work\n');
+  write(path.join(m.desktop, 'untracked.txt'), 'seat draft\n');
+  gitOk(m.desktop, ['fetch', '-q']); // the one change dry-run is allowed: fetch. Done first, so the snapshot isolates the rest.
+  const before = snapshot(m.desktop), remoteBefore = gitOk(m.remote, ['rev-parse', 'main']);
+  let r = watch(m, m.desktop, ['--dry-run']);
+  R.t('R12 dry run (behind and ahead): logs WOULD MERGE as a merge commit with the ledger lock it would hold, exit 0', r.status === 0 && /WOULD MERGE 1 commit\(s\) from origin\/main as a merge commit, holding 1 ledger lock/.test(r.stdout), r.out);
+  R.t('R12 dry run changed nothing: refs, status, working tree, no MERGE_HEAD, no lock file, remote untouched',
+    snapshot(m.desktop) === before && gitOk(m.remote, ['rev-parse', 'main']) === remoteBefore && !fs.existsSync(path.join(m.desktop, 'log.md.lock')));
+  gitOk(m.desktop, ['merge', '-q', '--no-edit', 'origin/main']);
+  const before2 = snapshot(m.desktop);
+  r = watch(m, m.desktop, ['--dry-run']);
+  R.t('R12 dry run (only ahead): logs WOULD PUSH 2 commit(s), pushes nothing', r.status === 0 && /WOULD PUSH 2 commit\(s\)/.test(r.stdout) && gitOk(m.remote, ['rev-parse', 'main']) === remoteBefore && snapshot(m.desktop) === before2, r.out);
+  gitOk(m.desktop, ['checkout', '-q', '-b', 'off-main']);
+  r = watch(m, m.desktop, ['--dry-run']);
+  R.t('R12 dry run on an escalation: prints WOULD ESCALATE and carries on (exit 0)', r.status === 0 && /WOULD ESCALATE \(dry run; carrying on\): The shared folder is on `off-main`/.test(r.stdout), r.out);
+}
+
+// ---- R13: a ledger lock already held by an appender: never broken; released and retried ----
+{
+  const m = machines('r13');
+  appendAboveCanary(path.join(m.laptop, 'log.md'), '- laptop'); gitOk(m.laptop, ['commit', '-q', '-m', 'l', '--', 'log.md']); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  const lock = path.join(m.desktop, 'log.md.lock'); fs.writeFileSync(lock, '');
+  const head = gitOk(m.desktop, ['rev-parse', 'HEAD']);
+  const r = watch(m, m.desktop);
+  R.t('R13 a held ledger lock: the watcher waits ("locked by an appender"), exit 0, merges nothing, and leaves the lock',
+    r.status === 0 && /ledger log\.md is locked by an appender; released my locks, retry next cycle/.test(r.stdout) && gitOk(m.desktop, ['rev-parse', 'HEAD']) === head && fs.existsSync(lock), r.out);
+  fs.unlinkSync(lock);
+  const r2 = watch(m, m.desktop);
+  R.t('R13 next cycle, lock gone: merges', r2.status === 0 && /merged 1 commit/.test(r2.stdout), r2.out);
+}
+
+// ---- R14: locks held during a REAL merge, against a concurrent append-entry.mjs ----
+async function r14() {
+  const m = machines('r14');
+  const appendEntry = path.join(m.dir, 'append-entry.mjs');
+  fs.copyFileSync(path.join(SCRIPTS_DIR, 'append-entry.mjs'), appendEntry); // a copy, run in scratch
+  appendAboveCanary(path.join(m.laptop, 'log.md'), '- laptop entry (incoming)'); gitOk(m.laptop, ['commit', '-q', '-m', 'l', '--', 'log.md']); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  commitFile(m.desktop, 'f.txt', 'desktop work\n'); // diverged, so the merge is a real merge commit
+  const lock = path.join(m.desktop, 'log.md.lock');
+  const t0 = Date.now();
+  const w = spawn(process.execPath, [WATCH, '--once', '--repo', m.desktop, '--on-file', m.onFile, '--test-now', WED, '--pidfile', m.pid, '--state', m.state, '--test-hold-ms', '3000'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let wOut = ''; w.stdout.on('data', (b) => { wOut += b; }); w.stderr.on('data', (b) => { wOut += b; });
+  const wDone = new Promise((res) => w.on('close', (code) => res(code)));
+  while (!fs.existsSync(lock) && Date.now() - t0 < 15000) await new Promise((r) => setTimeout(r, 20));
+  const sawLock = fs.existsSync(lock);
+  const entryFile = path.join(m.dir, 'entry.txt'); fs.writeFileSync(entryFile, '- desktop entry appended DURING the merge\n');
+  const a0 = Date.now();
+  const a = spawn(process.execPath, [appendEntry, path.join(m.desktop, 'log.md'), entryFile], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let aOut = ''; a.stdout.on('data', (b) => { aOut += b; }); a.stderr.on('data', (b) => { aOut += b; });
+  const aCode = await new Promise((res) => a.on('close', (code) => res(code)));
+  const aMs = Date.now() - a0;
+  const wCode = await wDone;
+  const log = fs.readFileSync(path.join(m.desktop, 'log.md'), 'utf8');
+  R.note(`R14 watcher exit ${wCode}; appender exit ${aCode} after ${aMs} ms; lock seen before the append started: ${sawLock}`);
+  R.note(`R14 watcher output: ${wOut.trim().split(/\r?\n/).pop()}`);
+  R.t('R14 the watcher held the ledger lock while merging (the lock existed when the appender started)', sawLock);
+  R.t('R14 the appender WAITED for the lock (took > 1.5 s) and did NOT fail (exit 0)', aCode === 0 && aMs > 1500, `exit ${aCode}, ${aMs} ms, ${aOut}`);
+  R.t('R14 the watcher merged (a merge commit) and exited 0', wCode === 0 && /merged 1 commit\(s\) \(merge commit, 1 ledger lock/.test(wOut) && gitOk(m.desktop, ['rev-list', '--parents', '-n1', 'HEAD']).split(' ').length === 3, wOut);
+  R.t('R14 no entry lost: the incoming entry is in the merge, and the appended entry is in the file after it, above the canary',
+    /- laptop entry \(incoming\)/.test(gitOk(m.desktop, ['show', 'HEAD:log.md'])) && /- laptop entry \(incoming\)[\s\S]*- desktop entry appended DURING the merge[\s\S]*Truncation canary/.test(log), log);
+  R.t('R14 the appended entry is an ordinary uncommitted change (nothing reverted it)', /log\.md/.test(gitOk(m.desktop, ['status', '--porcelain'])));
+}
+
+// ---- R15: the singleton pidfile ----
+async function r15() {
+  const m = machines('r15');
+  const w = spawn(process.execPath, [WATCH, '--repo', m.desktop, '--on-file', m.onFile, '--test-now', WED, '--pidfile', m.pid, '--interval', '60'], { stdio: 'ignore' });
+  const t0 = Date.now();
+  while (!fs.existsSync(m.pid) && Date.now() - t0 < 10000) await new Promise((r) => setTimeout(r, 20));
+  const r = node([WATCH, '--once', '--repo', m.desktop, '--on-file', m.onFile, '--test-now', WED, '--pidfile', m.pid]);
+  R.t('R15 a second watcher on the same machine refuses to start (exit 2) while the first runs', r.status === 2 && /already running/.test(r.stdout), r.out);
+  w.kill();
+  await new Promise((res) => w.on('close', res));
+  fs.writeFileSync(m.pid, '999999'); // a pidfile left by a dead watcher
+  const r2 = node([WATCH, '--once', '--repo', m.desktop, '--on-file', m.onFile, '--test-now', WED, '--pidfile', m.pid]);
+  R.t('R15 a pidfile left by a dead watcher does not block a new one, and is removed on exit', r2.status === 0 && !fs.existsSync(m.pid), r2.out);
+}
+
+// ---- R16: a watcher merge passes through the drafted hooks (git merge runs commit-msg) ----
+function r16() {
+  const b = fs.mkdtempSync(path.join(base, 'r16-'));
+  const { code, remotes, dirs } = buildCode(b);
+  const desktop = dirs['evryn-team-workspace'];
+  gitOk(desktop, ['config', 'merge.appendonly.driver', `node ${fwd(path.join(code, '_evryn-meta', 'scripts', 'sync', 'appendonly-driver.mjs'))} %O %A %B`]);
+  const laptop = path.join(b, 'laptop-team');
+  gitOk(b, ['clone', '-q', path.join(remotes, 'evryn-team-workspace.git'), laptop]); // the other machine; no hooks wired
+  write(path.join(laptop, TEAM_LEDGER), `# Current state (rebuilt by the standup)\n- one\n- two\n${CANARY}\n`);
+  gitOk(laptop, ['commit', '-q', '-m', 'standup', '-m', `Ledger-Rewrite: ${TEAM_LEDGER} (standup-protocol)`, '--', TEAM_LEDGER]);
+  gitOk(laptop, ['push', '-q', 'origin', 'main']);
+  write(path.join(desktop, 'local.txt'), 'desktop\n'); gitOk(desktop, ['add', 'local.txt']);
+  let r = git(desktop, ['commit', '-m', 'local', '--', 'local.txt']);
+  const onFile = path.join(b, 'on.json'); write(onFile, JSON.stringify({ by: 't', until: '2026-12-09T18:00:00-08:00' }));
+  const w = node([WATCH, '--once', '--repo', desktop, '--on-file', onFile, '--test-now', WED, '--pidfile', path.join(b, 'p'), '--state', path.join(b, 's')]);
+  R.t('R16 a watcher merge commit bringing in a sanctioned standup rewrite passes the drafted commit-msg hook, and is pushed',
+    r.status === 0 && w.status === 0 && /merged 1 commit\(s\) \(merge commit/.test(w.stdout) && /pushed 2 commit/.test(w.stdout), w.out);
+  // and a merge the hook refuses is aborted by the watcher, leaving the folder as found
+  const m2 = path.join(b, 'laptop2'); gitOk(b, ['clone', '-q', path.join(remotes, 'evryn-team-workspace.git'), m2]);
+  appendAboveCanary(path.join(m2, TEAM_LEDGER), '- laptop entry'); gitOk(m2, ['commit', '-q', '-m', 'l', '--', TEAM_LEDGER]); gitOk(m2, ['push', '-q', 'origin', 'main']);
+  appendAboveCanary(path.join(desktop, TEAM_LEDGER), '- desktop entry'); gitOk(desktop, ['commit', '-q', '-m', 'd', '--', TEAM_LEDGER]);
+  // sabotage the scratch drafted hook so commit-msg refuses everything, to drive the "merge stopped part-way" path
+  const hook = path.join(code, '_evryn-meta', '.githooks', 'commit-msg');
+  const saved = fs.readFileSync(hook, 'utf8');
+  fs.writeFileSync(hook, '#!/bin/sh\necho "sync commit-msg: REFUSED. (test sabotage)" >&2\nexit 1\n');
+  const headBefore = gitOk(desktop, ['rev-parse', 'HEAD']);
+  const w2 = node([WATCH, '--once', '--repo', desktop, '--on-file', onFile, '--test-now', WED, '--pidfile', path.join(b, 'p'), '--state', path.join(b, 's')]);
+  fs.writeFileSync(hook, saved);
+  R.t('R16 a merge a hook refuses: the watcher aborts ITS OWN merge, escalates "Unknown state", exit 3, folder as found',
+    w2.status === 3 && /my merge stopped part-way .*I aborted my own merge, so the folder is as I found it/.test(w2.stdout) && gitOk(desktop, ['rev-parse', 'HEAD']) === headBefore && !fs.existsSync(path.join(desktop, '.git', 'MERGE_HEAD')) && gitOk(desktop, ['status', '--porcelain']) === '', w2.out);
+}
+
+await r14();
+await r15();
+r16();
+R.done();
+
+// Truncation canary — DO NOT REMOVE: FULL FILE LOADED
