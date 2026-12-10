@@ -15,7 +15,7 @@
 - **First, ask whether to use a stopgap at all.** If current-state or a memory has grown so large that seats have to re-spin too often, the real fix is a standup or a consolidation. A stopgap is for when that genuinely isn't practical.
 - **Justin's signature on this protocol is the standing go** for any seat whose stopgap brief already exists and passes §4. A brief that doesn't exist yet can't pass §4: if the seat kind has never had one, that's a new kind of stopgap (below); if it has, the refresh is written first (§2), then checked.
 - **These need his named yes**, recorded verbatim in the day's check-in Log, naming the seat:
-  - a new kind of stopgap (a seat kind with no brief yet, or a cut of a file no brief covers);
+  - a new kind of stopgap (a seat kind with no brief yet, or a cut of a file no brief covers), unless its first brief is written by a zero instance (§2), which his signature already covers;
   - a launch that fails a §4 check;
   - a seat that §6 has sent back to its full load.
 
@@ -26,8 +26,9 @@
 **Justin vets the writer, not the brief's text, so every brief's header says who wrote it and on what load (§3).** **The best writer is the loading seat's one-to-one predecessor,** because it has the whole job in its head; a seat on another job isn't qualified, however well it's loaded.
 
 - **A first brief:** a seat that has read whole, in the session writing it, every part the brief cuts, with its own load verified by script, and that genuinely understands the loading seat's job (it's easy to go invisibly wrong with this. To know their job, the writer of the job must be fully loaded *as* that seat would be. Anything less will make it *confidently wrong*). Each seat kind must get its own brief.
+- **A zero instance: the standard way to get a first brief, used whenever we need one.** Launch the seat twice. `<Seat> <date>-0` loads its full cascade with no cuts, and its only job is to write its own stopgap brief by these rules, judged against the job of the instance that follows; then it packs out. `<Seat> <date>-1` then loads on that brief and does the work. **Why:** the zero instance is fully loaded *as* the seat, so it knows the job it's cutting for, which is what a first brief needs; and the seat that does the work arrives with room to work. Its short life is the design, not an early packout. **Justin's signature on this protocol is the go for any zero instance; it needs no per-seat yes.** *(Justin, 2026-12-10.)*
 - **A refresh:** the outgoing seat, during its packout (after its lock, before its fresh-eyes passes, and read whole in each of those passes beside the handoff and start line, since its successor loads it), if it has room; otherwise its successor would need to do the full load and write the stopgap brief. The writer must have held the brief it refreshes and be the seat kind it serves, loaded as it would be **to do the job**.
-- **Unless the outgoing seat is *itself* fully loaded, a from-scratch brief is never the outgoing seat's job.** When the next brief must be written from scratch (§3: the sixth, or a writer who had to go back to the source), the outgoing seat says so in its handoff, and the VP has a fresh seat of that kind, on its full cascade, write it as its first job, by the first-brief rules above. A seat on a stopgap near its packout can't hold every cut part whole.
+- **Unless the outgoing seat is *itself* fully loaded, a from-scratch brief is never the outgoing seat's job.** When the next brief must be written from scratch (§3: the sixth, or a writer who had to go back to the source), the outgoing seat says so in its handoff, and the VP has a zero instance (above) write it, by the first-brief rules. A seat on a stopgap near its packout can't hold every cut part whole.
 - **Open every ruling the brief relies on at its source.** Name any you took as relayed in the header's "Not read."
 
 ## 3 · Writing a brief
@@ -79,7 +80,7 @@
    - the header's writer line holds up: a verified load, the right job, "Not read" filled in;
    - the request's job is the job in the brief's header;
    - no refresh section says its writer had to go back to the source to judge relevance yet appended anyway.
-3. **After the load:** `loadcheck-strict.mjs` passes, with decoys that FAIL. **Also check each cut file's read spans:** the kept range and the lines past coverage were read, and nothing in the summarized range was. A strict pass can still hide an over-load, and a decoy for a summarized range proves nothing about a partial read: read the printed spans.
+3. **After the load:** `loadcheck-strict.mjs` passes, with decoys that FAIL. **Also check each cut file's read spans:** the kept range and the lines past coverage were read, and nothing in the summarized range was. A strict pass can still hide an over-load, and a decoy for a summarized range proves nothing about a partial read: read the printed spans. Run `node ../_evryn-meta/scripts/stopgap-check.mjs spans <session> <start line> <brief>`: exit 0 or 1 settles it; on exit 3, read each FLAG's call.
 
 ## 5 · The loading seat
 
