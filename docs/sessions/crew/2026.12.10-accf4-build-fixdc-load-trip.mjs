@@ -65,7 +65,7 @@ const full = [
   [`${BE}/tests/test-footer-send.ts`, 'an existing test suite', 1],
   [`${BE}/tests/test-footer-structural.ts`, 'an existing test suite', 1],
   [`${BE}/tests/fixtures/manifest-5c-ai-footer.txt`, 'a test fixture', 1],
-  [`${BE}/src/config.ts`, 'runtime source', 2],
+  [`${BE}/src/config.ts`, 'runtime source', 1], // row 1 on Captain 12.10-2's ruling, 15:55 (`c65c6fd0`)
   [`${BE}/scripts/run-tests.ts`, 'the test runner', 2],
   [`${BE}/tests/env-bootstrap.ts`, 'a shared test helper', 2],
   [`${BE}/tests/test-sendemail-provenance.ts`, 'an existing test suite', 2],
