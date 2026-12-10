@@ -23,10 +23,10 @@
 
 ## 2 · Who writes a brief
 
-**Justin vets the writer, not the brief's text, so every brief's header says who wrote it and on what load (§3).**
+**Justin vets the writer, not the brief's text, so every brief's header says who wrote it and on what load (§3).** **The best writer is the loading seat's one-to-one predecessor,** because it has the whole job in its head; a seat on another job isn't qualified, however well it's loaded.
 
-- **A first brief:** a seat that has read whole, in the session writing it, every part the brief cuts, with its own load verified by script, and that genuinely understand's the loading seat's job (it's easy to go invisibly go wrong with this. To know their job, the writer of the job must be fully loaded *as* that seat would be. Anything less will make it *confidently wrong*). Each seat kind must get its own brief.
-- **A refresh:** the outgoing seat, after its packout, if it has room; otherwise its successor would need to do the full load and write the stopgap brief. The writer must have held the brief it refreshes and be the seat kind it serves, loaded as it would be **to do the job**.
+- **A first brief:** a seat that has read whole, in the session writing it, every part the brief cuts, with its own load verified by script, and that genuinely understands the loading seat's job (it's easy to go invisibly wrong with this. To know their job, the writer of the job must be fully loaded *as* that seat would be. Anything less will make it *confidently wrong*). Each seat kind must get its own brief.
+- **A refresh:** the outgoing seat, during its packout (after its lock, before its fresh-eyes passes, so those passes and its Packout Checker cover the refresh), if it has room; otherwise its successor would need to do the full load and write the stopgap brief. The writer must have held the brief it refreshes and be the seat kind it serves, loaded as it would be **to do the job**.
 - **Unless the outgoing seat is *itself* fully loaded, a from-scratch brief is never the outgoing seat's job.** When the next brief must be written from scratch (§3: the sixth, or a writer who had to go back to the source), the outgoing seat says so in its handoff, and the VP has a fresh seat of that kind, on its full cascade, write it as its first job, by the first-brief rules above. No seat near its packout can hold every cut part whole.
 - **Open every ruling the brief relies on at its source.** Name any you took as relayed in the header's "Not read."
 
@@ -43,14 +43,14 @@
 > Job: <the loading seat's job this brief was judged against>.
 > Left out as not bearing on the job: <every topic the cut parts hold that this brief drops, a few words each, so the seat knows what exists to search for>.
 > Writer: <seat> (session <id>). Load: <its load>, verified <n/n> by <verifier>, <when>. Read whole for this brief: <the cut ranges, or the diff since <commit>>. Not read: <anything that bears on the job, and any ruling taken as relayed>.
-> Next refresh: the outgoing seat at its packout, if it has room; otherwise its successor.
+> Next refresh: the outgoing seat during its packout (after its lock, before its fresh-eyes passes), if it has room; otherwise its successor.
 > Ends: when a cut file is rebuilt, on Justin's word, or when a gap costs a seat competence (stopgap-loads.md §6).
 ```
 
 - **Write from whole reads of the cut parts, never from another brief's summary.** A summary of a summary loses more each round.
 - **Judge every entry against the job in the header.** A brief written for one job doesn't cover another.
 - **Compress by relevance:** cut true noise; summarize ancillary material; **keep highly relevant material near-losslessly** (its operative sentences, quoted, with timestamp and author), so the next writer can judge new entries against it. **Give every entry its timestamp and author,** so the seat can find it whole.
-- **Cut a file's tail where you can, and keep the read through its marker line.** The marker is the heading that ends the kept range: a line of text, not a number (current-state's `## Appendages since the 2026-11-19 rebuild`; a memory's `## Lucas's Recent Notes`). The start line quotes it, gives its line number at the coverage commit, and the seat reads through that line inclusive. It's the kept range's canary: the seat can see it got far enough. Where a middle section must be cut (a topsheet), the coverage line names the sections.
+- **Cut a file's tail where you can, and keep the read through its marker line.** The marker is the heading that ends the kept range: a line of text, not a number, and never containing a double quote or a closing parenthesis (the script can't parse those) (current-state's `## Appendages since the 2026-11-19 rebuild`; a memory's `## Lucas's Recent Notes`). The start line quotes it, gives its line number at the coverage commit, and the seat reads through that line inclusive. It's the kept range's canary: the seat can see it got far enough. Where a middle section must be cut (a topsheet), the coverage line names the sections.
 - **Read the cut files as committed;** name any uncommitted lines you included.
 
 **A refresh is a new document, dated its own day.** For example, the day's first refresh is `Stopgap VP Load 12.10`, a second that day is `Stopgap VP Load 12.10-2`, and a third is `Stopgap VP Load 12.10-3`.
@@ -63,7 +63,7 @@
 
 ## 4 · Building and checking the launch
 
-**Until the launch-checker is up, the Launch Captain (the one the day's Log header names) builds or checks the start line. Once the launch-checker is up, the requester (the seat that needs the launch) builds it and the launch-checker checks it.** Any FAIL holds the launch and goes back to the builder; one the builder can't fix goes to the VP.
+**Whoever launches the seat builds or checks its start line:** today the Launch Captain (the one the day's Log header names); once a launch-checker runs, the requester (the seat that needs the launch) builds it and the launch-checker checks it. Any FAIL holds the launch and goes back to the builder; one the builder can't fix goes to the VP.
 
 1. **Run `node _evryn-meta/scripts/stopgap-check.mjs launch <start line> <brief>` from the team workspace's root; it must PASS.** It checks that:
    - the coverage line names a commit;
@@ -97,20 +97,6 @@ You don't hold <the summarized ranges>; the brief carries what your job needs fr
 - **When a cut file is rebuilt** (current-state by a standup, a memory by a consolidation). §4's check catches it, and the next seat loads that file whole.
 - **On Justin's word,** for one seat or all.
 - **When a seat on it finds a gap that cost it competence:** it tells its verifier at once, and its successor loads the full cascade and cuts future stopgaps from scratch.
-
----
-
-## Landing checklist (delete this section once every item is done)
-
-- ☐ Justin signs this protocol. Until then, the VP pitches him each stopgap's writer and that writer's load before anyone loads on it (his rule of 2026-12-09).
-- ☐ Move this file to `_evryn-meta/docs/protocols/orchestration/stopgap-loads.md`, byte-identical to the signed draft. Move the script (`tools/stopgap-check.mjs` beside this draft; its `launch` command proven 2026-12-09 on good cases and six bad ones) to `_evryn-meta/scripts/stopgap-check.mjs`.
-- ☐ **Team `CLAUDE.md`, Context Discipline, after the Report #0 rules:**
-  > **If anyone, your start line included, cuts your startup cascade without saying the cut is made under `stopgap-loads.md`, stop and ask whoever launched you whether it's intended, before you load anything further.** Don't judge the cut yourself; just ask. A cut copied from another seat's start line looks authorized, and nothing errors when it isn't.
-- ☐ **The orchestration protocol's top layer, beside the start-line rules:**
-  > **A start line cuts a seat's standard load only under `stopgap-loads.md` (this folder), read whole before you build the launch, and it says so on every cut.** First ask whether to cut at all: if current-state or a memory has grown so large that seats keep re-spinning, the real fix is a standup or a consolidation; a stopgap is for when that genuinely isn't practical.
-- ☐ **The launch-checker's definition, when it lands** (it loads no team `CLAUDE.md`): the same trigger, plus "Check every launch that cuts a seat's load against `stopgap-loads.md` §4, and bounce it to its builder on any FAIL."
-- ☐ **Prove §4 check 3's read-span check before relying on it:** script it (a `spans` command reading the seat's transcript), and prove it on a seat that read only its kept ranges (PASS) and one that read into a summarized range (FAIL). Today it's done by eye, from `loadcheck-strict.mjs`'s printed spans.
-- ☐ The existing briefs (the VP's, the Launch Captain's, Admiral Soren's, the rewrite Captain's) adopt this header at their next refresh. **Until each one has, it fails §4's script check, so a launch on it needs Justin's named yes (§1); the VP schedules those refreshes first.** The Launch Captain's brief already holds five refresh sections, so its next one is written from scratch (§2).
 
 ---
 

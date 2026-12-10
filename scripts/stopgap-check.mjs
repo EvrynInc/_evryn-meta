@@ -40,7 +40,9 @@ const read = p => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const CHAIN_CEILING = 5;
 
 function removedSince(commit, file) {
-  const diff = execFileSync('git', ['diff', commit, '--', file], { encoding: 'utf8', maxBuffer: 1 << 28 });
+  let diff;
+  try { diff = execFileSync('git', ['diff', commit, '--', file], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); }
+  catch { out(false, `${file}: coverage commit ${commit} not found in this repo`); return -1; }
   return diff.split('\n').filter(l => /^-([^-]|$)/.test(l) && !l.startsWith('--- ')).length;
 }
 function carriesVerbatim(prevPath, refreshText) {
@@ -60,9 +62,10 @@ if (cmd === 'launch' && args.length === 2) {
 
   // 1b. no coverage range ends on its file's canary line (the first new entry lands there)
   if (cov) {
-    for (const [, rawF, , b] of brief.matchAll(/(\S+?) lines (\d+)[–-](\d+)/g)) {
+    const covLine = brief.match(/^> Coverage:.*$/m)[0];
+    for (const [, rawF, , b] of covLine.matchAll(/(\S+?) lines (\d+)[–-](\d+)/g)) {
       const f = rawF.replace(/[`*]/g, '');
-      if (!/\.md$/.test(f)) continue;
+      if (!/\.md$/.test(f)) { note(`${f}: not a .md file; canary check skipped`); continue; }
       let lineB = '';
       try { lineB = execFileSync('git', ['show', `${cov[1]}:${f}`], { encoding: 'utf8', maxBuffer: 1 << 28 }).replace(/\r\n/g, '\n').split('\n')[Number(b) - 1] ?? ''; }
       catch { out(false, `${f} not found at ${cov[1]}`); continue; }
@@ -81,6 +84,8 @@ if (cmd === 'launch' && args.length === 2) {
   // 2 and 4. each tail cut: marker at line M today; no rewrite since coverage
   const tailRe = /Cut \d+, under stopgap-loads\.md\. (\S+?): read ONLY lines 1[–-](\d+) \([^)]*marker line "([^"]+)"\)/g;
   const tails = [...start.matchAll(tailRe)];
+  const tailShaped = cutMentions.filter(c => /read ONLY lines 1[–-]\d+/.test(c)).length;
+  if (tailShaped !== tails.length) out(false, `${tailShaped - tails.length} tail cut(s) don't follow the template (Cut N, under stopgap-loads.md. <file>: read ONLY lines 1–M (<part>, through its marker line "<marker>")), so their marker and rebuild checks can't run`);
   for (const [, rawFile, m, marker] of tails) {
     const file = rawFile.replace(/`/g, '');
     if (!fs.existsSync(file)) { out(false, `${file} does not exist (run from the team workspace root)`); continue; }
@@ -89,7 +94,7 @@ if (cmd === 'launch' && args.length === 2) {
     out(at.trim() === marker.trim(), `${file} line ${m} ${at.trim() === marker.trim() ? 'is' : 'is NOT'} the marker "${marker}"${at.trim() === marker.trim() ? '' : ` (it reads "${at.slice(0, 60)}"; re-derive with grep -n)`}`);
     if (cov) {
       const n = removedSince(cov[1], file);
-      out(n === 0, `${file}: ${n} line(s) removed or changed since ${cov[1]}${n ? ' (rebuilt or edited: its stopgap has ended, load it whole)' : ''}`);
+      if (n >= 0) out(n === 0, `${file}: ${n} line(s) removed or changed since ${cov[1]}${n ? ' (rebuilt or edited: its stopgap has ended, load it whole)' : ''}`);
     }
   }
   const middle = cutMentions.filter(c => !/read ONLY lines 1[–-]\d+/.test(c));
@@ -100,7 +105,7 @@ if (cmd === 'launch' && args.length === 2) {
   if (!carries) out(false, 'brief has no "> Carries:" line (a first brief writes "Carries: none")');
   else if (/^none\b/i.test(carries[1].trim())) note('first brief ("Carries: none"); verbatim check not applicable');
   else {
-    const prevPath = carries[1].trim().replace(/[`,].*$/, '').replace(/`/g, '').trim();
+    const prevPath = carries[1].replace(/`/g, '').trim().replace(/,.*$/, '').trim();
     if (!fs.existsSync(prevPath)) out(false, `previous brief "${prevPath}" not found`);
     else out(carriesVerbatim(prevPath, brief), `refresh ${carriesVerbatim(prevPath, brief) ? 'carries' : 'does NOT carry'} ${prevPath} word for word`);
   }
@@ -113,7 +118,7 @@ if (cmd === 'launch' && args.length === 2) {
   process.exit(failed ? 1 : 0);
 } else if (cmd === 'rewrite' && args.length >= 2) {
   const [commit, ...files] = args;
-  for (const f of files) { const n = removedSince(commit, f); out(n === 0, `${f}: ${n} line(s) removed or changed since ${commit}`); }
+  for (const f of files) { const n = removedSince(commit, f); if (n >= 0) out(n === 0, `${f}: ${n} line(s) removed or changed since ${commit}`); }
   process.exit(failed ? 1 : 0);
 } else if (cmd === 'verbatim' && args.length === 2) {
   const ok = carriesVerbatim(args[0], read(args[1]));
