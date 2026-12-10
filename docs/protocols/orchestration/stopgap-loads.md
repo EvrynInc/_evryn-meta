@@ -2,7 +2,7 @@
 
 > **Truncation check:** the last line of this file should read `FULL FILE LOADED`.
 >
-> **What this is:** how to load a seat on a **stopgap**: part of a file the seat normally reads (usually current-state's appendages or a memory's newest notes) is replaced by a short brief that summarizes it. **Status: DRAFT for Justin's signature** (its signed line will read: *Signed by Justin, <date>.*). The record of how each rule was reached is the rewrite lane's Log, `evryn-team-workspace/shared/projects/helm/2026/2026.12.01-orchestration-rewrite/2026.12.08-rewrite-captain-launch-request.md`.
+> **What this is:** how to load a seat on a **stopgap**: part of a file the seat normally reads (usually current-state's appendages or a memory's newest notes) is replaced by a short brief that summarizes it. **Signed by Justin, 2026-12-09.** The record of how each rule was reached is the rewrite lane's Log, `evryn-team-workspace/shared/projects/helm/2026/2026.12.01-orchestration-rewrite/2026.12.08-rewrite-captain-launch-request.md`.
 >
 > **Who reads it:** the stopgap brief's writer (§2–3); whoever builds or checks a launch that cuts a seat's load (§4); the VP. **The seat being loaded doesn't read it:** its start line carries what it needs (§5).
 >
@@ -65,7 +65,8 @@
 
 **Whoever launches the seat builds or checks its start line:** today the Launch Captain (the one the day's Log header names); once a launch-checker runs, the requester (the seat that needs the launch) builds it and the launch-checker checks it. Any FAIL holds the launch and goes back to the builder; one the builder can't fix goes to the VP.
 
-0. [is there some actually-good reason to start at 0, or are you just being lazy?] **Build the expected list from the seat's own sources** (team `CLAUDE.md`'s cascade, the seat's definition, its seat manual's load section), read at the source, never just copied from an earlier start line, handoff or list; then apply the cuts. A silent drop then shows up as a difference. [it does? how? Be more clear here.]
+**Before check 1, build the expected list fresh from the seat's own sources** (team `CLAUDE.md`'s cascade, the seat's definition, its seat manual's load section), each read at the source, never copied from an earlier start line, handoff or list; then apply the cuts. **Why:** a file someone dropped by accident from an earlier list is still on yours, so if the start line you're checking lacks it and no `Cut N` names it, the comparison shows the drop.
+
 1. **Run `node ../_evryn-meta/scripts/stopgap-check.mjs launch <start line> <brief>` from the team workspace's root; it must PASS.** It checks that:
    - the coverage line names a commit;
    - no line of a tail-cut file has been removed or changed since the coverage commit (any edit, the kept range included, ends that file's stopgap);
