@@ -1,0 +1,9 @@
+.claude/agents/dc.md
+docs/hub/roadmap.md
+docs/repo-inventory.md
+docs/protocols/ac-writing-protocol.md
+evryn-team-workspace/CLAUDE.md	45-71
+scripts/append-entry.mjs
+.githooks/pre-commit
+scripts/scan-control-chars.js
+scripts/hooks-coverage.mjs

@@ -1,0 +1,11 @@
+PASS	.claude/agents/dc.md	[1-365]	whole: disk has 364 lines; missing 0
+PASS	docs/hub/roadmap.md	[1-190]	whole: disk has 189 lines; missing 0
+PASS	docs/repo-inventory.md	[1-97]	whole: disk has 96 lines; missing 0
+PASS	docs/protocols/ac-writing-protocol.md	[1-218]	whole: disk has 217 lines; missing 0
+PASS	evryn-team-workspace/CLAUDE.md	[45-71]	range 45-71; missing 0
+PASS	scripts/append-entry.mjs	[1-89]	whole: disk has 88 lines; missing 0
+PASS	.githooks/pre-commit	[1-70]	whole: disk has 69 lines; missing 0
+PASS	scripts/scan-control-chars.js	[1-111]	whole: disk has 110 lines; missing 0
+PASS	scripts/hooks-coverage.mjs	[1-100]	whole: disk has 99 lines; missing 0
+---
+expected 9, fails 0; compactions 0; tool calls {"Read":9,"Bash":1,"SubagentHandback":1}; errored calls 0

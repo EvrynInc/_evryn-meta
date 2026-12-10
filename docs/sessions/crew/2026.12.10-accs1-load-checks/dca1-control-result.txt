@@ -1,0 +1,4 @@
+FAIL	.claude/agents/qc.md	never read
+FAIL	docs/current-state.md	never read
+---
+expected 2, fails 2; compactions 0; tool calls {"Read":9,"Bash":1,"SubagentHandback":1}; errored calls 0
