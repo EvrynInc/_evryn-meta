@@ -334,6 +334,9 @@ function parseArgs(argv) {
 }
 
 function defaults(o) {
+  // Locate _evryn-meta only when a default is actually needed, so a watcher given every path
+  // explicitly does not depend on where this script sits.
+  if (o.repos.length && o.onFile && o.pidfile) return o;
   const here = path.dirname(fileURLToPath(import.meta.url));
   const common = gOk(here, ['rev-parse', '--path-format=absolute', '--git-common-dir'], 'locating _evryn-meta').trim();
   const metaMain = path.dirname(common);

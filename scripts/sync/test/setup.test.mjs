@@ -59,7 +59,7 @@ R.t('S5 running setup again changes nothing ("already set")', r.status === 0 && 
   r = node([SETUP, d]);
   R.t('S6 a key already holding a different value is LEFT ALONE by setup (exit 1)', r.status === 1 && /LEFT ALONE/.test(r.stdout) && gitOk(d, ['config', '--local', '--get', 'merge.appendonly.driver']) === 'someone else\'s driver', r.out);
   r = node([SETUP, d, '--undo']);
-  R.t('S6 ...and by --undo: it removes only the key it set (name), never the foreign driver', gitOk(d, ['config', '--local', '--get', 'merge.appendonly.driver']) === 'someone else\'s driver' && git(d, ['config', '--local', '--get', 'merge.appendonly.name']).status !== 0, r.out);
+  R.t('S6 ...and by --undo: it removes only the key it set (name), never the foreign driver', git(d, ['config', '--local', '--get', 'merge.appendonly.driver']).stdout.trim() === 'someone else\'s driver' && git(d, ['config', '--local', '--get', 'merge.appendonly.name']).status !== 0, r.out);
 }
 
 // --undo removes exactly what it set
