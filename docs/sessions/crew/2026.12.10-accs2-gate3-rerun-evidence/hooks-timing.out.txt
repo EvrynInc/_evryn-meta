@@ -1,0 +1,43 @@
+# hooks-timing.mjs  2026-12-11T03:16:12.995Z  5 runs per cell, median reported (ms)
+  cloned _evryn-meta: 509 tracked files
+  cloned evryn-team-workspace: 2580 tracked files
+  cloned evryn-backend: 328 tracked files
+  cloned evryn-team-runtime: 187 tracked files
+  cloned evryn-website: 40 tracked files
+
+| repo | none | current | draft-pc | +pcm | all-four |
+|---|---|---|---|---|---|
+| _evryn-meta | 64 | 457 | 569 | 648 | 834 |
+| evryn-team-workspace | 85 | 1283 | 1422 | 1366 | 1529 |
+| evryn-backend | 58 | 403 | 472 | 497 | 750 |
+| evryn-team-runtime | 56 | 328 | 439 | 456 | 681 |
+| evryn-website | 51 | 307 | 371 | 424 | 585 |
+
+Ledger commit (append to the real current-state.md copy, 240670 bytes) under all-four, evryn-team-workspace: median 1637 ms (runs: 1637, 1662, 1683, 1628, 1604)
+
+All runs (ms):
+  _evryn-meta/none: 64, 57, 58, 89, 88
+  _evryn-meta/current: 483, 447, 457, 452, 480
+  _evryn-meta/draft-pc: 569, 654, 643, 534, 512
+  _evryn-meta/+pcm: 578, 648, 667, 653, 540
+  _evryn-meta/all-four: 847, 817, 961, 834, 769
+  evryn-team-workspace/none: 88, 84, 80, 85, 99
+  evryn-team-workspace/current: 1321, 1283, 1404, 1210, 1207
+  evryn-team-workspace/draft-pc: 1422, 1442, 1439, 1298, 1308
+  evryn-team-workspace/+pcm: 1400, 1354, 1366, 1341, 1412
+  evryn-team-workspace/all-four: 1605, 1468, 1513, 1899, 1529
+  evryn-backend/none: 59, 58, 89, 57, 57
+  evryn-backend/current: 417, 380, 403, 390, 453
+  evryn-backend/draft-pc: 573, 460, 472, 507, 468
+  evryn-backend/+pcm: 475, 603, 569, 495, 497
+  evryn-backend/all-four: 729, 750, 878, 758, 722
+  evryn-team-runtime/none: 55, 86, 56, 56, 58
+  evryn-team-runtime/current: 470, 462, 312, 315, 328
+  evryn-team-runtime/draft-pc: 439, 383, 458, 531, 407
+  evryn-team-runtime/+pcm: 451, 625, 891, 444, 456
+  evryn-team-runtime/all-four: 668, 681, 688, 780, 636
+  evryn-website/none: 52, 51, 50, 51, 55
+  evryn-website/current: 289, 261, 307, 364, 374
+  evryn-website/draft-pc: 365, 371, 357, 372, 372
+  evryn-website/+pcm: 499, 468, 368, 383, 424
+  evryn-website/all-four: 619, 830, 567, 570, 585
