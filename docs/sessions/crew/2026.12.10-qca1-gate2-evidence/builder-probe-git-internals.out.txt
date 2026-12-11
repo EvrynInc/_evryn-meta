@@ -1,0 +1,149 @@
+# probe-git-internals  2026-12-11T00:36:49.858Z  git version 2.52.0.windows.1
+  pre-commit args=[] index=index state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=index state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=index state=[]
+commit by path: git commit -m x -- a.txt
+  pre-commit args=[] index=next-index-32872.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-32872.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-32872.lock state=[]
+  -> exit 0
+bare: git commit -m x (b.txt staged)
+  pre-commit args=[] index=index state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=index state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=index state=[]
+  -> exit 0
+-a: git commit -a -m x
+  pre-commit args=[] index=index.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=index.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=index.lock state=[]
+  -> exit 0
+-i: git commit -i -m x -- a.txt
+  pre-commit args=[] index=index.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=index.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=index.lock state=[]
+  -> exit 0
+--only: git commit -o -m x -- a.txt
+  pre-commit args=[] index=next-index-31456.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-31456.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-31456.lock state=[]
+  -> exit 0
+--amend --no-edit (bare)
+  pre-commit args=[] index=index state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG commit HEAD] index=index state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=index state=[]
+  post-rewrite args=[amend] index=<unset> state=[]
+  -> exit 0
+--amend -m x (bare)
+  pre-commit args=[] index=index state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=index state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=index state=[]
+  post-rewrite args=[amend] index=<unset> state=[]
+  -> exit 0
+--amend -m x -- a.txt (by path)
+  pre-commit args=[] index=next-index-5612.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-5612.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-5612.lock state=[]
+  post-rewrite args=[amend] index=<unset> state=[]
+  -> exit 0
+--amend --no-edit -- a.txt (by path)
+  pre-commit args=[] index=next-index-34088.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG commit HEAD] index=next-index-34088.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-34088.lock state=[]
+  post-rewrite args=[amend] index=<unset> state=[]
+  -> exit 0
+-C HEAD -- a.txt (reuse message, by path)
+  pre-commit args=[] index=next-index-30296.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG commit HEAD] index=next-index-30296.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-30296.lock state=[]
+  -> exit 0
+--allow-empty -m x (bare, nothing staged)
+  pre-commit args=[] index=index state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=index state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=index state=[]
+  -> exit 0
+  pre-commit args=[] index=next-index-29632.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-29632.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-29632.lock state=[]
+  pre-commit args=[] index=next-index-30372.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-30372.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-30372.lock state=[]
+clean merge: git merge --no-edit side
+  pre-merge-commit args=[] index=index state=[]
+  prepare-commit-msg args=[.git/MERGE_MSG merge] index=index state=[ MERGE_HEAD]
+  commit-msg args=[.git/MERGE_MSG] index=index state=[ MERGE_HEAD]
+  -> exit 0
+  pre-commit args=[] index=next-index-14548.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-14548.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-14548.lock state=[]
+  pre-commit args=[] index=next-index-17804.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-17804.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-17804.lock state=[]
+conflicted merge: git merge side
+  -> exit 1: Auto-merging c.txt
+merge conclusion: git commit --no-edit
+  pre-commit args=[] index=index state=[ MERGE_HEAD]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG merge] index=index state=[ MERGE_HEAD]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=index state=[ MERGE_HEAD]
+  -> exit 0
+ff merge: git merge --ff-only (nothing new) 
+  -> exit 0
+  pre-commit args=[] index=next-index-14032.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-14032.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-14032.lock state=[]
+clean cherry-pick
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=index state=[ CHERRY_PICK_HEAD]
+  -> exit 0
+  pre-commit args=[] index=next-index-27148.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-27148.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-27148.lock state=[]
+  pre-commit args=[] index=next-index-21732.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-21732.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-21732.lock state=[]
+conflicted cherry-pick
+  -> exit 1: Auto-merging k.txt
+cherry-pick conclusion: git commit --no-edit
+  pre-commit args=[] index=index state=[ CHERRY_PICK_HEAD]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG merge] index=index state=[ CHERRY_PICK_HEAD]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=index state=[ CHERRY_PICK_HEAD]
+  -> exit 0
+clean revert
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=index state=[]
+  -> exit 0
+  pre-commit args=[] index=next-index-31768.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-31768.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-31768.lock state=[]
+  pre-commit args=[] index=next-index-29496.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-29496.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-29496.lock state=[]
+  pre-commit args=[] index=next-index-37244.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-37244.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-37244.lock state=[]
+clean rebase: git rebase main (on topic)
+  pre-rebase args=[main] index=<unset> state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=index state=[ CHERRY_PICK_HEAD rebase-merge]
+  post-rewrite args=[rebase] index=<unset> state=[ rebase-merge]
+  -> exit 0
+  pre-commit args=[] index=next-index-26236.lock state=[]
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=next-index-26236.lock state=[]
+  commit-msg args=[.git/COMMIT_EDITMSG] index=next-index-26236.lock state=[]
+conflicted rebase: git rebase main (on topic2)
+  pre-rebase args=[main] index=<unset> state=[]
+  -> exit 1: Auto-merging k.txt
+rebase --continue
+  prepare-commit-msg args=[.git/COMMIT_EDITMSG message] index=index state=[ rebase-merge]
+  post-rewrite args=[rebase] index=<unset> state=[ rebase-merge]
+  -> exit 0
+
+# merge driver input line endings
+stored LF, core.autocrlf=true (working tree CRLF): working tree LF; ls-files --eol: i/lf    w/lf    attr/                 	log.md
+  via merge-tree:
+  driver(log.md) O=LF A=LF B=LF
+  via git merge:
+  driver(log.md) O=LF A=LF B=LF
+stored CRLF, core.autocrlf=false: working tree CRLF; ls-files --eol: i/crlf  w/crlf  attr/                 	log.md
+  via merge-tree:
+  driver(log.md) O=CRLF A=CRLF B=CRLF
+  via git merge:
+  driver(log.md) O=CRLF A=CRLF B=CRLF
+
+# done

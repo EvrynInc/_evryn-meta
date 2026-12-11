@@ -1,0 +1,35 @@
+# P2 watcher vs a staged unrelated file  (2026-12-11T00:27:48.314Z)
+     --- staged-unrelated, diverged
+     cycle 1: exit 0 :: 2026-12-10 16:27:49 desktop: behind 1: git refused the merge before starting (error: Your local changes to the following files would be overwritten by merge:); retry next cycle (1/5)
+     cycle 2: exit 0 :: 2026-12-10 16:27:50 desktop: behind 1: git refused the merge before starting (error: Your local changes to the following files would be overwritten by merge:); retry next cycle (1/5)
+     cycle 3: exit 0 :: 2026-12-10 16:27:51 desktop: behind 1: git refused the merge before starting (error: Your local changes to the following files would be overwritten by merge:); retry next cycle (1/5)
+     cycle 4: exit 0 :: 2026-12-10 16:27:51 desktop: behind 1: git refused the merge before starting (error: Your local changes to the following files would be overwritten by merge:); retry next cycle (1/5)
+     cycle 5: exit 0 :: 2026-12-10 16:27:52 desktop: behind 1: git refused the merge before starting (error: Your local changes to the following files would be overwritten by merge:); retry next cycle (1/5)
+     cycle 6: exit 0 :: 2026-12-10 16:27:53 desktop: behind 1: git refused the merge before starting (error: Your local changes to the following files would be overwritten by merge:); retry next cycle (1/5)
+     cycle 7: exit 0 :: 2026-12-10 16:27:53 desktop: behind 1: git refused the merge before starting (error: Your local changes to the following files would be overwritten by merge:); retry next cycle (1/5)
+     cycle 8: exit 0 :: 2026-12-10 16:27:54 desktop: behind 1: git refused the merge before starting (error: Your local changes to the following files would be overwritten by merge:); retry next cycle (1/5)
+     merged=false escalated=false MERGE_HEAD=false staged now: g.txt
+PASS P2.1 FINDING CHECK: with an unrelated staged file, the watcher never merges AND never escalates in 8 cycles (silent indefinite wait)
+     --- unstaged-unrelated, diverged (control)
+     cycle 1: exit 0 :: 2026-12-10 16:27:56 desktop: merged 1 commit(s) (merge commit, 1 ledger lock(s)); locks held 146 ms; pushed 2 commit(s)
+     cycle 2: exit 0 :: 2026-12-10 16:27:56 desktop: up to date
+     cycle 3: exit 0 :: 2026-12-10 16:27:57 desktop: up to date
+     cycle 4: exit 0 :: 2026-12-10 16:27:57 desktop: up to date
+     cycle 5: exit 0 :: 2026-12-10 16:27:58 desktop: up to date
+     cycle 6: exit 0 :: 2026-12-10 16:27:58 desktop: up to date
+     cycle 7: exit 0 :: 2026-12-10 16:27:59 desktop: up to date
+     cycle 8: exit 0 :: 2026-12-10 16:27:59 desktop: up to date
+     merged=true escalated=false MERGE_HEAD=false staged now: (none)
+PASS P2.2 control: an unrelated unstaged edit does not block the merge
+     --- staged-unrelated, strictly behind (fast-forward)
+     cycle 1: exit 0 :: 2026-12-10 16:28:00 desktop: merged 1 commit(s) (fast-forward, 1 ledger lock(s)); locks held 73 ms
+     cycle 2: exit 0 :: 2026-12-10 16:28:01 desktop: up to date
+     cycle 3: exit 0 :: 2026-12-10 16:28:01 desktop: up to date
+     cycle 4: exit 0 :: 2026-12-10 16:28:01 desktop: up to date
+     cycle 5: exit 0 :: 2026-12-10 16:28:02 desktop: up to date
+     cycle 6: exit 0 :: 2026-12-10 16:28:02 desktop: up to date
+     cycle 7: exit 0 :: 2026-12-10 16:28:03 desktop: up to date
+     cycle 8: exit 0 :: 2026-12-10 16:28:03 desktop: up to date
+     merged=true escalated=false MERGE_HEAD=false staged now: g.txt
+     P2.3 fast-forward with a staged unrelated file: merged=true
+# 2 passed, 0 failed

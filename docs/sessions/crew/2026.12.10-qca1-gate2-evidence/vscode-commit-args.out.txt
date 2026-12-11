@@ -1,0 +1,5 @@
+Thu Dec 10 16:39:30 PST 2026
+file: /c/Users/jbmcg/AppData/Local/Programs/Microsoft VS Code/c1c08d4bc3/resources/app/extensions/git/dist/main.js
+VS Code product.json version: "version": "1.150.0"
+grep -o of the git extension's commit() argument builder:
+async commit(e,t=Object.create(null)){let r=["commit","--quiet"],n={};e&&(n.input=e,r.push("--allow-empty-message","--file","-")),t.verbose&&r.push("--verbose"),t.all&&r.push("--all"),t.amend&&r.push("--amend"),t.useEditor||(e||(t.amend?r.push("--no-edit"):(n.input="",r.push("--file","-"))),r.push("--allow-empty-message")),t.signoff&&r.push("--signoff"),t.signCommit!==void 0&&(t.signCommit?r.push("-S"):r.push("--no-gpg-sign")),t.empty&&r.push("--allow-em

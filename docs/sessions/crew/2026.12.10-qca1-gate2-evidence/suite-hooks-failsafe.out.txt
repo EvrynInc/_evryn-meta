@@ -1,0 +1,14 @@
+# hooks-failsafe.test.mjs: missing scripts, internal errors, bypasses  (2026-12-11T00:24:12.036Z)
+PASS F1 pre-commit with its sync script missing REFUSES, naming the path and --no-verify
+PASS F1 ...and git commit --no-verify gets past it (the named bypass works)
+PASS F2 commit-msg with its script missing REFUSES, naming the path and --no-verify
+PASS F2 ...and --no-verify gets past it
+PASS F3 pre-rebase with its script missing REFUSES (even an unpushed branch), naming git rebase --no-verify
+PASS F3 ...and git rebase --no-verify gets past it
+PASS F4 prepare-commit-msg with its script missing REFUSES every commit
+PASS F4 ...and --no-verify does NOT get past it (the hazard: a missing script blocks every commit in every repo)
+PASS F4 the only way past it is to point core.hooksPath away for that one command (which also skips the control-character scan)
+PASS F5 a broken ledger library (syntax error, before the check can even start) refuses the commit, never a silent pass
+     F5 what the seat sees: SyntaxError: Unexpected identifier 'is'
+PASS W4 a worktree of evryn-team-workspace OUTSIDE Code/ runs the hooks (absolute hooksPath): a bare commit is refused
+# 11 passed, 0 failed

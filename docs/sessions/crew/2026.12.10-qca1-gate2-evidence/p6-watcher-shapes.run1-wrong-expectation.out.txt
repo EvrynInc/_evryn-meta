@@ -1,0 +1,42 @@
+# P6 watcher shapes  (2026-12-11T00:32:36.819Z)
+     round 1 simultaneous: laptop exit 0 :: 2026-12-10 16:32:38 laptop: pushed 1 commit(s) | desktop exit 0 :: 2026-12-10 16:32:38 desktop: push refused (1/3): To C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/p6-watcher-shapes-Frbe/p6-03BYxG/two-79ExVE/remote.git
+     round 2 simultaneous: laptop exit 0 :: 2026-12-10 16:32:39 laptop: pushed 1 commit(s) | desktop exit 0 :: 2026-12-10 16:32:39 desktop: merged 1 commit(s) (merge commit, 1 ledger lock(s)); locks held 324 ms; push refused (2/3): To C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/p6-watcher-shapes-Frbe/p6-03BYxG/two-79ExVE/remote.git
+     round 3 simultaneous: laptop exit 0 :: 2026-12-10 16:32:40 laptop: pushed 1 commit(s) | desktop exit 3 :: desktop: `main` won't push (`To C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/p6-watcher-shapes-Frbe/p6-03BYxG/two-79ExVE/remote.git`); this machine is `5` commits ahead.
+     round 4 simultaneous: laptop exit 0 :: 2026-12-10 16:32:42 laptop: pushed 1 commit(s) | desktop exit 3 :: desktop: `main` won't push (`To C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/p6-watcher-shapes-Frbe/p6-03BYxG/two-79ExVE/remote.git`); this machine is `7` commits ahead.
+     settle 1: laptop 0 :: 2026-12-10 16:32:43 laptop: up to date | desktop 0 :: 2026-12-10 16:32:44 desktop: merged 1 commit(s) (merge commit, 1 ledger lock(s)); locks held 307 ms; pushed 8 commit(s)
+     settle 2: laptop 0 :: 2026-12-10 16:32:45 laptop: merged 8 commit(s) (fast-forward, 1 ledger lock(s)); locks held 86 ms | desktop 0 :: 2026-12-10 16:32:45 desktop: up to date
+     settle 3: laptop 0 :: 2026-12-10 16:32:46 laptop: up to date | desktop 0 :: 2026-12-10 16:32:46 desktop: up to date
+     converged: laptop=e160e3cd desktop=e160e3cd remote=e160e3cd; merge commits on main: 4
+PASS P6.1 two simultaneous watchers converge: same HEAD on both and the remote, all 8 entries, one canary, no MERGE_HEAD left
+     watcher: exit 0 :: 2026-12-10 16:32:50 evryn-team-workspace: merged 1 commit(s) (fast-forward, 1 ledger lock(s)); locks held 78 ms
+PASS P6.2 the stale write silently removed the incoming entry from the working tree (F3: detection, not prevention)
+FAIL P6.3 the seat's next ledger commit is refused (detection holds)
+     detail: [main 9b5d830] my entry
+              1 file changed, 1 insertion(+), 1 deletion(-)
+             warning: in the working copy of 'shared/current-state/current-state.md', LF will be replaced by CRLF the next time Git touches it
+             warning: in the working copy of 'shared/current-state/current-state.md', LF will be replaced by CRLF the next time Git touches it
+               scanned 3 tracked text files in evryn-team-workspace
+               CLEAN — no stray control characters
+             
+     what the refusal says (verbatim):
+         [main 9b5d830] my entry
+          1 file changed, 1 insertion(+), 1 deletion(-)
+         warning: in the working copy of 'shared/current-state/current-state.md', LF will be replaced by CRLF the next time Git touches it
+         warning: in the working copy of 'shared/current-state/current-state.md', LF will be replaced by CRLF the next time Git touches it
+           scanned 3 tracked text files in evryn-team-workspace
+           CLEAN — no stray control characters
+FAIL P6.4 FINDING CHECK: following the refusal's own printed line commits the loss: the other machine's entry is gone from HEAD
+     detail: On branch main
+             Your branch is ahead of 'origin/main' by 1 commit.
+               (use "git push" to publish your local commits)
+             
+             nothing to commit, working tree clean
+             warning: in the working copy of 'shared/current-state/current-state.md', LF will be replaced by CRLF the next time Git touches it
+               scanned 3 tracked text files in evryn-team-workspace
+               CLEAN — no stray control characters
+             
+     watcher on "logs/day one café.md": exit 0 :: 2026-12-10 16:32:53 desktop: merged 1 commit(s) (merge commit, 1 ledger lock(s)); locks held 289 ms; pushed 2 commit(s)
+PASS P6.5 a ledger named with a space and "é": the watcher locks it (1 ledger lock) and unions both entries
+     no driver configured, non-adjacent edits (title vs append): merge-tree exit 0
+PASS P6.6 RECORDED: with the attribute but NO driver, git falls back to its text merge, so non-adjacent edits merge CLEAN (T12/G5's "fails closed" holds only for adjacent edits)
+# 4 passed, 2 failed

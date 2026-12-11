@@ -1,0 +1,42 @@
+# P1 sibling commit APIs against the drafted hooks  (2026-12-11T00:27:34.124Z)
+     commit --only -- a.txt: exit 0 :: [main 25a5e52] only
+PASS P1.1 --only -- <path> passes (a commit by path)
+     commit --include -- a.txt: exit 1 :: sync pre-commit: REFUSED: 'git commit -a' (or -i / --include) commits every modified or staged file, not just yours.
+PASS P1.2 --include -- <path> refused
+     commit --fixup=HEAD -- a.txt: exit 0 :: [main 3b624ea] fixup! only
+PASS P1.3 --fixup=HEAD -- <path> passes (a new commit by path)
+     commit --squash=HEAD (bare): exit 1 :: sync pre-commit: REFUSED: a bare 'git commit' commits the WHOLE index, including files another seat staged.
+PASS P1.4 --squash=HEAD bare is refused
+     commit -C HEAD~1 -- a.txt (reuse an OLDER message): exit 0 :: [main 94d2250] only
+PASS P1.5 -C HEAD~1 -- <path> passes (only the literal HEAD trips the amend check)
+     commit -C HEAD -- a.txt: exit 1 :: sync prepare-commit-msg: REFUSED: this is 'git commit --amend' (or -c/-C HEAD), which replaces the
+PASS P1.6 -C HEAD -- <path> refused (the stated false positive)
+     commit -c HEAD -- a.txt: exit 1 :: sync prepare-commit-msg: REFUSED: this is 'git commit --amend' (or -c/-C HEAD), which replaces the
+     commit -C @ -- a.txt (HEAD spelled @): exit 0 :: [main 27f6fe9] only
+PASS P1.7 -C @ -- <path> passes: "--amend-or-reuse-HEAD" detection is spelling-dependent (recorded)
+     commit --allow-empty (bare, nothing staged): exit 1 :: sync pre-commit: REFUSED: a bare 'git commit' commits the WHOLE index, including files another seat staged.
+     commit -F - (bare; ac-writing-protocol heredoc form): exit 1 :: sync pre-commit: REFUSED: a bare 'git commit' commits the WHOLE index, including files another seat staged.
+PASS P1.8 the writing protocol's heredoc form `git commit -F -` with no pathspec is refused
+     commit -F - -- a.txt: exit 0 :: [main cddb1da] heredoc msg
+PASS P1.9 `git commit -F - -- <path>` passes
+     alias ci = commit -a: exit 1 :: sync pre-commit: REFUSED: 'git commit -a' (or -i / --include) commits every modified or staged file, not just yours.
+PASS P1.10 an alias expanding to commit -a is refused
+     shell alias !git commit -a: exit 1 :: sync pre-commit: REFUSED: 'git commit -a' (or -i / --include) commits every modified or staged file, not just yours.
+PASS P1.11 a shell alias running commit -a is refused
+     merge --squash sq: exit 0 :: Updating cddb1da..4c931a2
+       after merge --squash: MERGE_HEAD=false SQUASH_MSG=true
+       then bare commit: exit 1 :: sync pre-commit: REFUSED: a bare 'git commit' commits the WHOLE index, including files another seat staged.
+PASS P1.12 a bare commit after merge --squash is refused (no MERGE_HEAD; by path is the way)
+       then commit -- s.txt: exit 0 :: [main 5b4c0e7] squashed
+PASS P1.13 ...and the same by path passes
+     cherry-pick -n: exit 0 :: 
+       after cherry-pick -n: CHERRY_PICK_HEAD=false
+       then bare commit: exit 1 :: sync pre-commit: REFUSED: a bare 'git commit' commits the WHOLE index, including files another seat staged.
+       then commit -- cp.txt: exit 0 :: [main e047898] picked
+     revert -n HEAD: exit 0 :: 
+       after revert -n: REVERT_HEAD=true
+       then bare commit: exit 0 :: [main b75f8c7] reverted
+     git am <a ledger-rewrite patch> (team workspace): exit 0 :: Applying: rewrite via no-verify
+PASS P1.14 RECORDED: git am applies a ledger rewrite with NO ledger check (am runs no commit-msg/pre-commit)
+       ledger now: "# Ledger (rebuilt)\r\n- summary\r\n\r\nTruncat"; original kept: true
+# 14 passed, 0 failed

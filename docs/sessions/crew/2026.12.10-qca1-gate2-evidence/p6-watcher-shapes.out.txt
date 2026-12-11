@@ -1,0 +1,24 @@
+# P6 watcher shapes  (2026-12-11T00:33:58.877Z)
+     round 1 simultaneous: laptop exit 0 :: 2026-12-10 16:34:00 laptop: push refused (1/3): To C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/p6-watcher-shapes-HK1o/p6-rzFWHg/two-85k2UP/remote.git | desktop exit 0 :: 2026-12-10 16:34:00 desktop: pushed 1 commit(s)
+     round 2 simultaneous: laptop exit 0 :: 2026-12-10 16:34:01 laptop: merged 1 commit(s) (merge commit, 1 ledger lock(s)); locks held 249 ms; push refused (2/3): To C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/p6-watcher-shapes-HK1o/p6-rzFWHg/two-85k2UP/remote.git | desktop exit 0 :: 2026-12-10 16:34:00 desktop: pushed 1 commit(s)
+     round 3 simultaneous: laptop exit 3 :: laptop: `main` won't push (`To C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/p6-watcher-shapes-HK1o/p6-rzFWHg/two-85k2UP/remote.git`); this machine is `5` commits ahead. | desktop exit 0 :: 2026-12-10 16:34:01 desktop: pushed 1 commit(s)
+     round 4 simultaneous: laptop exit 3 :: laptop: `main` won't push (`To C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/p6-watcher-shapes-HK1o/p6-rzFWHg/two-85k2UP/remote.git`); this machine is `7` commits ahead. | desktop exit 0 :: 2026-12-10 16:34:02 desktop: pushed 1 commit(s)
+     settle 1: laptop 0 :: 2026-12-10 16:34:03 laptop: merged 1 commit(s) (merge commit, 1 ledger lock(s)); locks held 255 ms; pushed 8 commit(s) | desktop 0 :: 2026-12-10 16:34:04 desktop: merged 8 commit(s) (fast-forward, 1 ledger lock(s)); locks held 79 ms
+     settle 2: laptop 0 :: 2026-12-10 16:34:04 laptop: up to date | desktop 0 :: 2026-12-10 16:34:05 desktop: up to date
+     settle 3: laptop 0 :: 2026-12-10 16:34:05 laptop: up to date | desktop 0 :: 2026-12-10 16:34:06 desktop: up to date
+     converged: laptop=ee1930b3 desktop=ee1930b3 remote=ee1930b3; merge commits on main: 4
+PASS P6.1 two simultaneous watchers converge: same HEAD on both and the remote, all 8 entries, one canary, no MERGE_HEAD left
+     incoming 1 line(s), seat appends 1: watcher 0; seat commit exit 0; other machine's entry LOST from HEAD (silently committed)
+     incoming 2 line(s), seat appends 2: watcher 0; seat commit exit 0; other machine's entry LOST from HEAD (silently committed)
+     incoming 3 line(s), seat appends 3: watcher 0; seat commit exit 0; other machine's entry LOST from HEAD (silently committed)
+     incoming 1 line(s), seat appends 2: watcher 0; seat commit exit 0; other machine's entry LOST from HEAD (silently committed)
+     incoming 2 line(s), seat appends 1: watcher 0; seat commit exit 1 (refused); other machine's entry kept or commit refused
+     incoming 4 line(s), seat appends 4: watcher 0; seat commit exit 1 (refused); other machine's entry kept or commit refused
+PASS P6.3 FINDING CHECK: a 1-line incoming entry overwritten by a stale 1-line Edit-tool append is COMMITTED by the hook as "1 in-place correction" (F2 defeats F3's detection)
+PASS P6.4 control: 2 incoming lines replaced by 1 is refused (a deletion)
+PASS P6.4b control: 4 replaced by 4 is refused (over the 3-correction limit)
+     watcher on "logs/day one café.md": exit 0 :: 2026-12-10 16:34:32 desktop: merged 1 commit(s) (merge commit, 1 ledger lock(s)); locks held 252 ms; pushed 2 commit(s)
+PASS P6.5 a ledger named with a space and "é": the watcher locks it (1 ledger lock) and unions both entries
+     no driver configured, non-adjacent edits (title vs append): merge-tree exit 0
+PASS P6.6 RECORDED: with the attribute but NO driver, git falls back to its text merge, so non-adjacent edits merge CLEAN (T12/G5's "fails closed" holds only for adjacent edits)
+# 6 passed, 0 failed

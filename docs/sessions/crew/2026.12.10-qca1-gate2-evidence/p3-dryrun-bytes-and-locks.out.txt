@@ -1,0 +1,13 @@
+# P3 dry-run bytes (incl. .git) and the optional index lock  (2026-12-11T00:30:40.314Z)
+     dry-run cycle: exit 0 :: 2026-12-10 16:30:42 desktop: WOULD MERGE 1 commit(s) from origin/main as a merge commit, holding 1 ledger lock(s)
+     files changed anywhere in the clone (incl. .git) by ONE dry-run cycle (2):
+         + .git/objects/5b/caa1d3182c93ab7330c17f3232003a3abedf6b
+         ~ .git/index
+PASS P3.1 RECORDED: a dry-run cycle rewrites .git/index (the watcher's `git status` refreshes and writes it)
+     P3.2 FETCH_HEAD changed: false; loose objects written (merge-tree --write-tree): 1
+     race, 25 s: seat add+commit ok 244, failed 3; watcher dry-run cycles 44
+         sample failure: fatal: Unable to create 'C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/p3-27X7/p3-kAElU0/m-qlktcx/desktop/.git/index.lock': File exists.
+         sample failure: fatal: Unable to create 'C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/p3-27X7/p3-kAElU0/m-qlktcx/desktop/.git/index.lock': File exists.
+         sample failure: fatal: Unable to create 'C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/p3-27X7/p3-kAElU0/m-qlktcx/desktop/.git/index.lock': File exists.
+     P3.3 seats colliding with the watcher's index lock in 25 s: 3 (recorded, not asserted either way)
+# 1 passed, 0 failed

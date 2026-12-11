@@ -1,0 +1,15 @@
+Thu Dec 10 16:22:24 PST 2026
+git version 2.52.0.windows.1
+v25.3.0
+branch accs1/sync-review at 14358d24b6304472f20775a59f5c536abbb6ebb9
+core.autocrlf(system)=true
+global hooksPath=
+SYNC_SCRATCH=/c/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/suites-l8mE
+ledger exit=0 # 22 passed, 0 failed
+driver exit=0 # 20 passed, 0 failed
+setup exit=0 # 15 passed, 0 failed
+hooks exit=0 # 121 passed, 0 failed
+hooks-failsafe exit=0 # 11 passed, 0 failed
+watch exit=0 # 48 passed, 0 failed
+t7-control exit=0 # 6 passed, 0 failed
+hooks --crlf exit=0 # 121 passed, 0 failed

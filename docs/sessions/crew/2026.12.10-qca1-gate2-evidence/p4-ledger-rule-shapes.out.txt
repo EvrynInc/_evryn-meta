@@ -1,0 +1,35 @@
+# P4 ledger rule and commit-msg hook: shapes  (2026-12-11T00:29:35.334Z)
+     real ledgers (read-only, HEAD a87e719e): 28
+       2089 lines  ok=false  1 ms  shared/projects/helm/2026/check-in-logs/2026.12.02-check-in-log.md  (too much changed to be 3 in-place corrections (2082 old lines against 2083 new lines differ))
+       1928 lines  ok=true  21 ms  shared/current-state/current-state.md  (1 in-place correction(s))
+       1891 lines  ok=true  15 ms  shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md  (1 in-place correction(s))
+       1240 lines  ok=true  9 ms  shared/projects/helm/2026/check-in-logs/2026.11.23-check-in-log.md  (1 in-place correction(s))
+       1175 lines  ok=true  18 ms  shared/projects/helm/2026/check-in-logs/2026.12.01-check-in-log.md  (1 in-place correction(s))
+       870 lines  ok=true  4 ms  shared/projects/helm/2026/check-in-logs/2026.11.24-check-in-log.md  (1 in-place correction(s))
+       783 lines  ok=true  7 ms  shared/projects/helm/2026/check-in-logs/evidence/2026.12.04-check-in-log-evidence.md  (1 in-place correction(s))
+       691 lines  ok=true  3 ms  shared/projects/helm/2026/check-in-logs/evidence/2026.12.09-check-in-log-evidence.md  (1 in-place correction(s))
+     honest "one correction near the top + one append" refused in 1 of 28 real ledgers
+       synthetic 500-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 1000-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 1500-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 1900-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 1990-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 2000-entry ledger, one correction at the top + one append: ok=false (too much changed to be 3 in-place corrections (1999 old lines against 2000 new lines differ))
+       synthetic 2010-entry ledger, one correction at the top + one append: ok=false (too much changed to be 3 in-place corrections (2009 old lines against 2010 new lines differ))
+       synthetic 2100-entry ledger, one correction at the top + one append: ok=false (too much changed to be 3 in-place corrections (2099 old lines against 2100 new lines differ))
+       synthetic 3000-entry ledger, one correction at the top + one append: ok=false (too much changed to be 3 in-place corrections (2999 old lines against 3000 new lines differ))
+       synthetic 5000-entry ledger, one correction at the top + one append: ok=false (too much changed to be 3 in-place corrections (4999 old lines against 5000 new lines differ))
+PASS P4.1 FINDING CHECK: F2's own honest case (one correction + one append) is REFUSED once a ledger passes ~2,000 lines (MAX_CELLS)
+PASS P4.2 ...while the same two edits as two separate commits each pass
+     append that also drops the final newline: ok=false (a line was deleted near old line 4)
+PASS P4.3 RECORDED: an append whose writer drops the file's final newline is refused as "a line was deleted"
+     refusal prints: Ledger-Rewrite: shared/current-state/current-state.md (standup-protocol)
+PASS P4.4 FINDING CHECK: copying the trailer the refusal message prints commits an ACCIDENTAL rewrite (entries lost), no standup involved
+PASS P4.5a a check-in log rewrite without a trailer is refused
+PASS P4.5 FINDING CHECK: "standup-protocol" also sanctions wiping a CHECK-IN LOG (not path-scoped to current-state.md)
+     trailer NOT in the last paragraph: exit 1 (expected refused: interpret-trailers reads only the trailer block)
+PASS P4.6 a trailer outside the final trailer block does not count
+PASS P4.7 FINDING CHECK: with .gitattributes edited but NOT committed, a by-path ledger wipe passes (check-attr reads the working tree, not the commit)
+     check-attr with a nested merge=union line: shared/current-state/current-state.md: merge: union
+PASS P4.8 RECORDED: a nested `merge=union` line silently un-ledgers current-state.md (no grows-only check, no watcher lock, and union merges interleave a rewrite with an append, T8)
+# 9 passed, 0 failed

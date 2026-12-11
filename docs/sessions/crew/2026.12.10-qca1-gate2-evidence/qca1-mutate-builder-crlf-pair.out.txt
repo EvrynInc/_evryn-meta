@@ -1,0 +1,13 @@
+# qca1-mutate.mjs  2026-12-11T00:43:09.966Z  2 mutation(s); sandbox root C:\Users\jbmcg\.claude\jobs\5bd1606e\tmp\qca1-scratch\qmut2-wkNq\qca1-mutate-2hWOTw
+BASELINE watch.test.mjs : exit 0, # 48 passed, 0 failed
+MUTATION b-watch-no-ledger-locks (sync/watch.mjs) applied, now reads: "      const ledgers = [];"; # 42 passed, 6 failed; 6 new red; predicted red, got red
+    red: R1 strictly behind: a fast-forward (no new commit), exit 0
+    red: R13 a held ledger lock: the watcher waits ("locked by an appender"), exit 0, merges nothing, and leaves the lock
+    red: R13 next cycle, lock gone: merges
+    red: R14 the watcher held the ledger lock while merging (the lock existed when the appender started)
+    red: R14 the appender WAITED for the lock (took > 1.5 s) and did NOT fail (exit 0)
+    red: R14 the watcher merged (a merge commit) and exited 0
+MUTATION b-watch-dryrun-merges (sync/watch.mjs) applied, now reads: "    if (false) {"; # 46 passed, 2 failed; 2 new red; predicted red, got red
+    red: R12 dry run (behind and ahead): logs WOULD MERGE as a merge commit with the ledger lock it would hold, exit 0
+    red: R12 dry run changed nothing: refs, status, working tree, no MERGE_HEAD, no lock file, remote untouched
+# 2 as predicted, 0 not (every baseline must read 0 failed for any of this to mean anything)

@@ -1,0 +1,17 @@
+# P8 retry bounds, a fix sketch on a copy, abort with a dirty tree  (2026-12-11T00:38:16.337Z)
+     cycle 1: exit 0 :: 2026-12-10 16:38:17 desktop: behind 1: ledger log.md is locked by an appender; released my locks, retry next cycle
+     cycle 2: exit 0 :: 2026-12-10 16:38:18 desktop: behind 1: ledger log.md is locked by an appender; released my locks, retry next cycle
+     cycle 3: exit 0 :: 2026-12-10 16:38:18 desktop: behind 1: ledger log.md is locked by an appender; released my locks, retry next cycle
+     cycle 4: exit 0 :: 2026-12-10 16:38:19 desktop: behind 1: ledger log.md is locked by an appender; released my locks, retry next cycle
+     cycle 5: exit 0 :: 2026-12-10 16:38:19 desktop: behind 1: ledger log.md is locked by an appender; released my locks, retry next cycle
+     cycle 6: exit 0 :: 2026-12-10 16:38:20 desktop: behind 1: ledger log.md is locked by an appender; released my locks, retry next cycle
+     cycle 7: exit 0 :: 2026-12-10 16:38:20 desktop: behind 1: ledger log.md is locked by an appender; released my locks, retry next cycle
+     cycle 8: exit 0 :: 2026-12-10 16:38:20 desktop: behind 1: ledger log.md is locked by an appender; released my locks, retry next cycle
+PASS P8.1 FINDING CHECK: a 10-minute-old ledger lock: 8 cycles, never merged, never escalated (silent indefinite wait; append-entry would call it stale at 2 min)
+PASS P8.2 the fix applied to the scratch copy (proof: the cached form is now present once)
+PASS P8.3 with --cached, the same uncommitted-attribute wipe (P4.7) is REFUSED
+PASS P8.4 ...and an ordinary append still passes under --cached
+PASS P8.5 ...and a pattern-matched ledger rewrite is still refused under --cached
+     hook-refused merge with a dirty unrelated file: exit 3 :: evryn-team-workspace: Unknown state: my merge stopped part-way (sync commit-msg: REFUSED. (probe sabotage)); I aborted my own merge, so the folder is as I found it. ## main...origin/main [ahead 1, behind 1] |  M README.md | ?? shared/current-state/current-state.md.lock.
+PASS P8.6 after the watcher aborts its own refused merge, the seat's unrelated uncommitted edit is intact and nothing is mid-merge
+# 6 passed, 0 failed

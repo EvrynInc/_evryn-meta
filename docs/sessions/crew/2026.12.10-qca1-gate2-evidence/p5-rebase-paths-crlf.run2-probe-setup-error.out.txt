@@ -1,0 +1,26 @@
+# P5 pre-rebase forms, ledger paths, CRLF-stored ledger  (2026-12-11T00:33:52.973Z)
+     git rebase (no argument; upstream from tracking) on an unpushed lane: exit 0 :: Rebasing (1/1)Successfully rebased and updated refs/heads/lane.
+PASS P5.1 a no-argument `git rebase` of an unpushed lane is allowed
+     git pull --rebase on an unpushed lane: exit 0 :: Rebasing (1/2)Rebasing (2/2)Successfully rebased and updated refs/heads/lane.
+PASS P5.2 `git pull --rebase` on an unpushed lane is allowed
+     git rebase -i --root (rewrites pushed history too): exit 1 :: sync pre-rebase: INTERNAL ERROR: git rev-list --count --root..lane failed. Refusing rather than passing unchecked.
+PASS P5.3 `rebase --root` (it would rewrite pushed commits) is refused
+PASS P5.3b FINDING CHECK: ...but by the INTERNAL ERROR path (git hands the hook "--root" as $1), not the pushed-commit rule
+file:///C:/Users/jbmcg/Evryn/Code/_evryn-meta-accs1-qc/scripts/sync/test/helpers.mjs:49
+  if (r.status !== 0) throw new Error(`git ${args.join(' ')} (in ${cwd}) failed ${r.status}: ${r.out}`);
+                            ^
+
+Error: git commit -q -m a -- a (in C:\Users\jbmcg\.claude\jobs\5bd1606e\tmp\qca1-scratch\p5-rebase-paths-crlf-vzuW\p5-HSgK2v\fresh) failed 1: warning: in the working copy of 'a', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'a', LF will be replaced by CRLF the next time Git touches it
+pre-commit: CANNOT FIND THE CONTROL-CHARACTER SCANNER
+  looked for: C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/qca1-scratch/p5-rebase-paths-crlf-vzuW/p5-HSgK2v/fresh/../_evryn-meta/scripts/scan-control-chars.js
+  This guard did NOT run. Fix the path or commit with --no-verify
+  knowing the check was skipped.
+
+    at gitOk (file:///C:/Users/jbmcg/Evryn/Code/_evryn-meta-accs1-qc/scripts/sync/test/helpers.mjs:49:29)
+    at file:///C:/Users/jbmcg/Evryn/Code/_evryn-meta-accs1-qc/docs/sessions/crew/2026.12.10-qca1-gate2-evidence/probes/p5-rebase-paths-crlf.mjs:40:97
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:654:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v25.3.0

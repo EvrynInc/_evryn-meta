@@ -1,0 +1,24 @@
+# ledger.test.mjs: the ledger rule  (2026-12-11T00:22:25.329Z)
+PASS T13 an append passes
+PASS T13 (with F2) the proven 2-line "rewrite" is one in-place correction and passes
+PASS T13-control a rewrite (lines lost) is refused
+PASS T13-control2 a half-written file is refused
+PASS T15 a one-line in-place correction is allowed
+PASS T15 a correction plus an append is allowed
+PASS T15-control a rewrite is refused
+PASS T15-control a deleted entry is refused
+PASS F2 exactly 3 in-place corrections pass
+PASS F2 4 in-place corrections are refused, and say so
+PASS F2 corrections spread apart, 3 in all, pass
+PASS F2 a line replaced by two (correction plus insertion) passes
+PASS F2 two lines replaced by one (a deletion) is refused
+PASS line endings: a CRLF copy of the same text passes (endings are not content)
+PASS an insertion at the top AND the bottom passes
+PASS the canary removed is refused
+PASS merge: a union of both sides' appends passes
+PASS merge: taking ours whole (dropping theirs) is refused and names the entry
+PASS merge: "correcting" theirs' entry into ours is refused
+PASS merge: the other side's rewrite, with ours unchanged, passes (taken whole)
+PASS merge: a rewrite on one side and an append on the other, resolved as the rewrite, is refused
+PASS merge: a new file on both sides (no base) unioned passes
+# 22 passed, 0 failed

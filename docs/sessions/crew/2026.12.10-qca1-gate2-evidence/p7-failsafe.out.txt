@@ -1,0 +1,13 @@
+# P7 fail-safe reach of the drafted hooks  (2026-12-11T00:36:41.193Z)
+     missing refuse-amend.sh, git merge --no-edit side: exit 1 :: prepare-commit-msg: CANNOT FIND THE SYNC AMEND CHECK; MERGE_HEAD left=true
+PASS P7.1 a missing refuse-amend.sh also refuses every MERGE (the watcher's included)
+PASS P7.2 ...and `git merge --no-verify` does not get past it
+     missing refuse-amend.sh, git rebase main (unpushed lane): exit 1 :: Rebasing (1/2)prepare-commit-msg: CANNOT FIND THE SYNC AMEND CHECK; rebase left IN PROGRESS=true
+PASS P7.3 FINDING CHECK: ...a rebase of an unpushed lane stops part-way and leaves a REBASE IN PROGRESS in the folder
+     missing refuse-amend.sh, git cherry-pick: exit 128 :: prepare-commit-msg: CANNOT FIND THE SYNC AMEND CHECK; CHERRY_PICK_HEAD left=true
+     bare commit with GIT_INDEX_FILE=custom-index: exit 1 :: sync pre-commit: REFUSED: unrecognized commit mode (GIT_INDEX_FILE=C:\Users\jbmcg\.claude\jobs\5bd1606e\tmp\qca1-scratch\p7-iKcA\p7-6NM3PS\Code\evryn-backend\.git\custom-index); git may have changed how it names its index.
+PASS P7.4 an unrecognised index file name is refused with the "unrecognized commit mode" message
+     by-path commit with GIT_INDEX_FILE=custom-index: exit 0 :: [main 44b8b14] custom index by path
+PASS P7.5 with the check INLINED, a missing scripts/sync/hooks/refuse-amend.sh no longer blocks commits
+PASS P7.6 ...and the inlined check still refuses --amend --no-edit
+# 6 passed, 0 failed

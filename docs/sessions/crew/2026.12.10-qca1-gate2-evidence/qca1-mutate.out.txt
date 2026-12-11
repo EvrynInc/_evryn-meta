@@ -1,0 +1,38 @@
+# qca1-mutate.mjs  2026-12-11T00:35:58.425Z  15 mutation(s); sandbox root C:\Users\jbmcg\.claude\jobs\5bd1606e\tmp\qca1-scratch\qmut-eXdg\qca1-mutate-3NVG06
+BASELINE ledger.test.mjs : exit 0, # 22 passed, 0 failed
+BASELINE hooks.test.mjs --only evryn-team-workspace: exit 0, # 29 passed, 0 failed
+BASELINE watch.test.mjs : exit 0, # 48 passed, 0 failed
+BASELINE hooks.test.mjs --only evryn-backend: exit 0, # 29 passed, 0 failed
+BASELINE driver.test.mjs : exit 0, # 20 passed, 0 failed
+MUTATION max-corrections-2 (sync/lib/ledger.mjs) applied, now reads: "export const MAX_CORRECTIONS = 2;"; # 20 passed, 2 failed; 2 new red; predicted red, got red
+    red: F2 exactly 3 in-place corrections pass
+    red: F2 corrections spread apart, 3 in all, pass
+MUTATION max-cells-100 (sync/lib/ledger.mjs) applied, now reads: "const MAX_CELLS = 100;"; # 22 passed, 0 failed; 0 new red; predicted none, got none
+MUTATION max-cells-100-hooks (sync/lib/ledger.mjs) applied, now reads: "const MAX_CELLS = 100;"; # 29 passed, 0 failed; 0 new red; predicted none, got none
+MUTATION hold-limit-0 (sync/watch.mjs) applied, now reads: "export const HOLD_LIMIT_MS = 0;"; # 36 passed, 12 failed; 12 new red; predicted red, got red
+    red: R1 strictly behind: a fast-forward (no new commit), exit 0
+    red: R1 diverged: a merge commit with two parents, both ids kept, then pushed
+    red: R1 the merge commit carries no content of its own (its tree is exactly the dry run's predicted tree)
+    red: R1 the ledger unioned: all three entries, one canary, canary last
+    red: R1 a cycle with nothing to do says "up to date"
+    red: R13 next cycle, lock gone: merges
+    red: R14 the watcher held the ledger lock while merging (the lock existed when the appender started)
+    red: R14 the appender WAITED for the lock (took > 1.5 s) and did NOT fail (exit 0)
+MUTATION hold-limit-check-deleted (sync/watch.mjs) applied, now reads: "if (false) {"; # 48 passed, 0 failed; 0 new red; predicted none, got none
+MUTATION overlap-cycles-50 (sync/watch.mjs) applied, now reads: "export const OVERLAP_CYCLES = 50;"; # 46 passed, 2 failed; 2 new red; predicted red, got red
+    red: R2 cycles 1-4 wait (exit 0, "waiting ... (n/5)")
+    red: R2 cycle 5 escalates with the table's words, exit 3
+MUTATION stale-lock-1ms (sync/watch.mjs) applied, now reads: "export const STALE_INDEX_LOCK_MS = 1;"; # 47 passed, 1 failed; 1 new red; predicted red, got red
+    red: R5 a fresh index.lock (a seat committing now) is skipped this cycle, exit 0
+MUTATION ledger-delete-allowed (sync/hooks/ledger-check.mjs) applied, now reads: "if (kind === 'D') { continue; }"; # 29 passed, 0 failed; 0 new red; predicted none, got none
+MUTATION ledger-any-rename (sync/hooks/ledger-check.mjs) applied, now reads: "if (kind === 'R') continue;"; # 29 passed, 0 failed; 0 new red; predicted none, got none
+MUTATION bare-exempt-merge-only (sync/hooks/refuse-bare-commit.sh) applied, now reads: "for s in MERGE_HEAD; do"; # 29 passed, 0 failed; 0 new red; predicted none, got none
+MUTATION bare-exempt-rebase-gone (sync/hooks/refuse-bare-commit.sh) applied, (line deleted; original text now occurs 0 times); # 29 passed, 0 failed; 0 new red; predicted none, got none
+MUTATION watch-lock-filter-gone (sync/watch.mjs) applied, now reads: "return paths;"; # 48 passed, 0 failed; 0 new red; predicted none, got none
+MUTATION driver-terminator-loop-gone (sync/appendonly-driver.mjs) applied, now reads: "for (let k = 0; k < 0; k++) {"; # 20 passed, 0 failed; 0 new red; predicted none, got none
+MUTATION merge-taken-whole-gone (sync/lib/ledger.mjs) applied, now reads: "if (false) return"; (no summary: crashed); 1 new red; predicted red, got CRASHED  <-- NOT AS PREDICTED
+    red: merge: M1 a merge bringing in the other side's sanctioned rewrite passes commit-msg (taken whole from one parent)
+    crash tail:  / Node.js v25.3.0
+MUTATION merge-other-parent-diff-gone (sync/hooks/ledger-check.mjs) applied, now reads: "for (const p of []) {"; # 28 passed, 1 failed; 1 new red; predicted red, got red
+    red: merge: M3 a hand resolution that drops the other side's entry is refused, naming the missing entry
+# 14 as predicted, 1 not (every baseline must read 0 failed for any of this to mean anything)
