@@ -45,15 +45,35 @@ without('pre-rebase.sh', () => {
   R.t('F3 ...and git rebase --no-verify gets past it', r.status === 0, r.out);
   gitOk(d, ['checkout', '-q', 'main']);
 });
-without('refuse-amend.sh', () => {
-  stage();
-  let r = git(d, ['commit', '-m', 'x', '--', 'a.txt']);
-  R.t('F4 prepare-commit-msg with its script missing REFUSES every commit', r.status !== 0 && r.out.includes('CANNOT FIND THE SYNC AMEND CHECK'), r.out);
-  r = git(d, ['commit', '--no-verify', '-m', 'x', '--', 'a.txt']);
-  R.t('F4 ...and --no-verify does NOT get past it (the hazard: a missing script blocks every commit in every repo)', r.status !== 0 && r.out.includes('CANNOT FIND THE SYNC AMEND CHECK'), r.out);
-  r = git(d, ['-c', `core.hooksPath=${path.join(base, 'no-hooks-here')}`, 'commit', '-m', 'x', '--', 'a.txt']);
-  R.t('F4 the only way past it is to point core.hooksPath away for that one command (which also skips the control-character scan)', r.status === 0, r.out);
-});
+{ // B4 closed (the Admiral's ruling (a)): with the WHOLE scripts/sync/hooks folder gone, the
+  // un-skippable prepare-commit-msg (now inline) blocks nothing; the skippable hooks refuse loudly.
+  const away = `${hooksDir}.away`;
+  fs.renameSync(hooksDir, away);
+  try {
+    stage();
+    let r = git(d, ['commit', '-m', 'x', '--', 'a.txt']);
+    R.t('F4 (B4) with scripts/sync/hooks missing, a commit is refused LOUDLY by pre-commit (skippable)', r.status !== 0 && r.out.includes('CANNOT FIND THE SYNC BARE-COMMIT CHECK'), r.out);
+    r = git(d, ['commit', '--no-verify', '-m', 'x', '--', 'a.txt']);
+    R.t('F4 (B4) ...and --no-verify now gets through: prepare-commit-msg no longer depends on any other file', r.status === 0, r.out);
+    gitOk(d, ['checkout', '-q', '-b', 'b4']); stage(); gitOk(d, ['commit', '-q', '--no-verify', '-m', 'b4', '--', 'a.txt']);
+    const pick = gitOk(d, ['rev-parse', 'HEAD']);
+    gitOk(d, ['checkout', '-q', 'main']); write(path.join(d, 'm.txt'), 'm\n'); gitOk(d, ['add', 'm.txt']); gitOk(d, ['commit', '-q', '--no-verify', '-m', 'm', '--', 'm.txt']);
+    r = git(d, ['merge', '--no-verify', '--no-edit', 'b4']);
+    R.t('F4 (B4) ...a merge (git merge --no-verify) goes through', r.status === 0 && !fs.existsSync(path.join(d, '.git', 'MERGE_HEAD')), r.out);
+    gitOk(d, ['checkout', '-q', '-b', 'b4b', 'HEAD~1']); write(path.join(d, 'cp.txt'), 'cp\n'); gitOk(d, ['add', 'cp.txt']); gitOk(d, ['commit', '-q', '--no-verify', '-m', 'cp', '--', 'cp.txt']);
+    const cp = gitOk(d, ['rev-parse', 'HEAD']);
+    gitOk(d, ['checkout', '-q', 'main']);
+    r = git(d, ['cherry-pick', cp]);
+    R.t('F4 (B4) ...a clean cherry-pick goes through (it runs only prepare-commit-msg)', r.status === 0 && !fs.existsSync(path.join(d, '.git', 'CHERRY_PICK_HEAD')), r.out);
+    gitOk(d, ['checkout', '-q', 'b4b']);
+    r = git(d, ['rebase', '--no-verify', 'main']);
+    R.t('F4 (B4) ...a rebase of an unpushed lane completes, nothing left in progress', r.status === 0 && !fs.existsSync(path.join(d, '.git', 'rebase-merge')), r.out);
+    gitOk(d, ['checkout', '-q', 'main']);
+    stage();
+    r = git(d, ['commit', '--no-verify', '--amend', '--no-edit', '--', 'a.txt']);
+    R.t('F4 (B4) ...and the inline amend check still refuses --amend --no-edit, even with --no-verify', r.status !== 0 && /Make a new commit/.test(r.out), r.out);
+  } finally { fs.renameSync(away, hooksDir); }
+}
 { // an internal error in the ledger check (a broken library) refuses rather than passing
   const lib = path.join(code, '_evryn-meta', 'scripts', 'sync', 'lib', 'ledger.mjs');
   const saved = fs.readFileSync(lib, 'utf8');
@@ -62,6 +82,7 @@ without('refuse-amend.sh', () => {
   const r = git(d, ['commit', '-m', 'x', '--', 'a.txt']);
   fs.writeFileSync(lib, saved);
   R.t('F5 a broken ledger library (syntax error, before the check can even start) refuses the commit, never a silent pass', r.status !== 0, r.out);
+  R.t('F5 (C6) ...and the seat is told it CRASHED and given the bypass, not just a stack trace', /ledger check CRASHED/.test(r.out) && /git commit --no-verify/.test(r.out), r.out);
   R.note(`F5 what the seat sees: ${r.out.trim().split('\n').filter((l) => /SyntaxError|Error/.test(l))[0] || r.out.trim().split('\n').pop()}`);
 }
 { // the team workspace's hooksPath is ABSOLUTE, so its worktrees run the hooks wherever they are

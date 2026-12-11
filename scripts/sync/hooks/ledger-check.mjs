@@ -21,25 +21,47 @@
 // side added. A union by the append-only driver passes; a hand resolution that drops the other
 // side's entries does not.
 //
-// THE STANDUP OVERRIDE: a commit that rewrites a ledger passes only if its message carries, for
-// each rewritten ledger, the trailer
-//     Ledger-Rewrite: <exact path> (<protocol>)
-// with <protocol> on the fixed allow-list below. The trailer is the permanent record
-// (`git log --grep=Ledger-Rewrite`), and the hook prints one line naming each override it allows.
-// A trailer naming an unknown protocol, or a path that is not a ledger this commit changes,
-// refuses the commit. There is no environment variable, config key or file that turns this check off.
+// THE STANDUP REWRITE (the Admiral's ruling (c), as amended, 2026-12-10). A whole-file rewrite of
+// a ledger passes only for a path some protocol below is allowed to rewrite, and only when BOTH:
+//   1. EVIDENCE IN THE TREE: the commit's resulting tree holds a file under that protocol's
+//      archive folder that is byte-equal to the blob being replaced (HEAD's version of the path,
+//      not any older one), whether this commit or an earlier one added it; and
+//   2. THE LABEL: the message carries the trailer  Ledger-Rewrite: <exact path> (<protocol>).
+// The trailer alone is something anyone can type, so it is never sufficient; the archive copy is
+// what makes "nothing was lost" a fact in the commit. Every other ledger refuses whole rewrites.
+// The refusal message deliberately prints no ready-to-paste trailer (QCA1 Gate 2, B3).
+// There is no environment variable, config key or file that turns this check off.
 //
-// FAIL-SAFE: any internal error refuses the commit with the error and the bypass named.
+// ATTRIBUTES are read from the COMMIT'S OWN INDEX (`check-attr --cached`), so an uncommitted
+// edit to .gitattributes cannot quietly switch the check off (QCA1 Gate 2, N1).
+//
+// FAIL-SAFE: any internal error refuses the commit with the error and the bypass named. This
+// script's own refusals exit 3; the commit-msg wrapper adds the bypass line for any other
+// non-zero exit (a crash before this file could even run its catch).
 import fs from 'node:fs';
 import { checkGrows, checkMerge, ledgersAmong, runGit } from '../lib/ledger.mjs';
 
-const ALLOWED_PROTOCOLS = ['standup-protocol'];
+// protocol -> the ledgers it may rewrite whole, and where its archive copy must be
+export const PROTOCOLS = {
+  'standup-protocol': { paths: ['shared/current-state/current-state.md'], archiveDir: 'shared/current-state/archive/' },
+};
 const TRAILER = /^Ledger-Rewrite:\s*(.+?)\s+\(([^)]+)\)\s*$/;
 const BYPASS = 'If you have looked at this and the commit is right: git commit --no-verify';
 
 function refuse(lines) {
   process.stderr.write(['sync commit-msg: REFUSED.', ...lines.map((l) => `  ${l}`), `  ${BYPASS}`, ''].join('\n'));
-  process.exit(1);
+  process.exit(3);
+}
+
+// Is there a file under `dir` in the commit's own index whose blob is `blobId`?
+function archiveHolding(dir, blobId) {
+  const r = runGit('.', ['ls-files', '-s', '-z', '--', dir]);
+  if (r.status !== 0) throw new Error(`git ls-files ${dir} failed: ${r.stderr.trim()}`);
+  for (const e of r.stdout.split('\0').filter(Boolean)) {
+    const [meta, file] = e.split('\t');
+    if (meta.split(' ')[1] === blobId && file.startsWith(dir)) return file;
+  }
+  return null;
 }
 
 function show(spec) {
@@ -79,7 +101,7 @@ function main() {
   }
   if (!changes.length) return;
   const candidates = [...new Set(changes.flatMap((c) => [c.old, c.path]))];
-  const ledgers = new Set(ledgersAmong('.', candidates));
+  const ledgers = new Set(ledgersAmong('.', candidates, { cached: true }));
   if (!ledgers.size) return;
 
   const violations = []; // { path, reason }
@@ -120,26 +142,46 @@ function main() {
     const m = line.match(TRAILER);
     if (!m) { bad.push(`malformed trailer "${line}" (the form is: Ledger-Rewrite: <path> (<protocol>))`); continue; }
     const [, path, protocol] = m;
-    if (!ALLOWED_PROTOCOLS.includes(protocol)) { bad.push(`"${protocol}" is not an allowed protocol (allowed: ${ALLOWED_PROTOCOLS.join(', ')})`); continue; }
-    // The path must be a ledger this commit changes. A trailer on a change that turns out to keep
-    // the rule anyway (a quiet-day standup that altered 2 lines) is allowed: it records a
-    // sanctioned rewrite that happened to be small, and refusing it would trap the seat.
+    const proto = PROTOCOLS[protocol];
+    if (!proto) { bad.push(`"${protocol}" is not a protocol that may rewrite a ledger`); continue; }
+    if (!proto.paths.includes(path)) { bad.push(`${protocol} may not rewrite ${path} (it rewrites only ${proto.paths.join(', ')})`); continue; }
+    // The path must be a ledger this commit changes. A label on a change that turns out to keep
+    // the rule anyway (a quiet-day standup that altered 2 lines) is allowed: refusing it would trap
+    // the seat, and it grants nothing the change needed.
     if (!changedLedgers.has(path)) { bad.push(`the trailer names ${path}, which is not a ledger this commit changes`); continue; }
-    overrides.push({ path, protocol });
+    overrides.push({ path, protocol, proto });
   }
   if (bad.length) refuse(['A Ledger-Rewrite trailer is wrong:', ...bad.map((b) => `- ${b}`)]);
 
-  const unexcused = violations.filter((v) => !overrides.some((o) => o.path === v.path));
+  // A labelled rewrite passes only with its archive copy in the tree (the evidence, not the label).
+  const allowed = [];
+  const missingArchive = [];
+  for (const v of violations) {
+    const o = overrides.find((x) => x.path === v.path);
+    if (!o) continue;
+    const old = runGit('.', ['rev-parse', '-q', '--verify', `HEAD:${v.path}`]);
+    const archived = old.status === 0 ? archiveHolding(o.proto.archiveDir, old.stdout.trim()) : null;
+    if (archived) allowed.push({ ...o, archived });
+    else missingArchive.push(o);
+  }
+  if (missingArchive.length) {
+    refuse([
+      'A labelled ledger rewrite has no archive copy of what it replaces:',
+      ...missingArchive.map((o) => `- ${o.path}: no file under ${o.proto.archiveDir} in this commit's tree is byte-equal to the version being replaced (HEAD's). ${o.protocol} archives the old copy there before (or in the same commit as) the rebuild.`),
+    ]);
+  }
+  const unexcused = violations.filter((v) => !allowed.some((o) => o.path === v.path));
   if (unexcused.length) {
     refuse([
       'A ledger (a file marked merge=appendonly in .gitattributes) may only grow, with at most 3 lines corrected in place:',
       ...unexcused.map((v) => `- ${v.path}: ${v.reason}`),
-      'Append instead of rewriting. If a protocol sanctions this rewrite, name it in the message:',
-      ...unexcused.map((v) => `    Ledger-Rewrite: ${v.path} (standup-protocol)`),
+      'Append your entry instead of rewriting. If the file was rewritten by accident (a stale copy written back,',
+      'a whole-file Write), restore it and append:  git checkout -- <path>',
+      `Only a protocol may rewrite a ledger whole, and only with its archive copy: ${Object.entries(PROTOCOLS).map(([k, p]) => `${k} for ${p.paths.join(', ')}`).join('; ')}.`,
     ]);
   }
-  for (const o of overrides) {
-    process.stderr.write(`sync commit-msg: Ledger-Rewrite override allowed for ${o.path} (${o.protocol}); the trailer is the record (git log --grep=Ledger-Rewrite).\n`);
+  for (const o of allowed) {
+    process.stderr.write(`sync commit-msg: ${o.protocol} rewrite of ${o.path} allowed: its archive copy is ${o.archived}; the trailer is the record (git log --grep=Ledger-Rewrite).\n`);
   }
 }
 

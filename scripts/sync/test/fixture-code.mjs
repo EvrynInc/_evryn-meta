@@ -19,7 +19,11 @@ function copy(src, dst, crlf) {
   write(dst, crlf ? toCRLF(t) : t);
 }
 
-export function ledgerOf(name) { return name === 'evryn-team-workspace' ? TEAM_LEDGER : TEST_LEDGER; }
+// Every scratch repo carries the team's current-state path as a ledger, so the standup rule (which
+// is scoped by PATH, not by repo) is exercised in all five; TEST_LEDGER is a second ledger no
+// protocol may rewrite. In the team workspace both come from the drafted .gitattributes.
+export function ledgerOf() { return TEAM_LEDGER; }
+export const ARCHIVE_DIR = 'shared/current-state/archive/';
 
 // opts.crlf: write the hooks and scripts with CRLF endings (what a checkout with
 // core.autocrlf=true produces when the drafts land on main).
@@ -37,12 +41,13 @@ export function buildCode(base, opts = {}) {
     dirs[name] = d;
     gitOk(d, ['config', 'core.autocrlf', 'true']); // as on this machine (system-level)
     write(path.join(d, 'README.md'), `# ${name}\n`);
-    const ledger = ledgerOf(name);
-    write(path.join(d, ledger), `# Ledger\n\n- first entry\n- second entry\n\n${CANARY}\n`);
+    write(path.join(d, TEAM_LEDGER), `# Ledger\n\n- first entry\n- second entry\n\n${CANARY}\n`);
+    write(path.join(d, TEST_LEDGER), `# Test ledger\n\n- an entry\n- another entry\n\n${CANARY}\n`);
     if (name === 'evryn-team-workspace') {
       copy(path.join(SYNC_DIR, 'draft', 'evryn-team-workspace.gitattributes.draft'), path.join(d, '.gitattributes'), false);
+      fs.appendFileSync(path.join(d, '.gitattributes'), `${TEST_LEDGER} merge=appendonly\n`);
     } else {
-      write(path.join(d, '.gitattributes'), `${TEST_LEDGER} merge=appendonly\n`);
+      write(path.join(d, '.gitattributes'), `${TEAM_LEDGER} merge=appendonly\n${TEST_LEDGER} merge=appendonly\n`);
     }
     if (name === '_evryn-meta') {
       for (const [hook, draft] of Object.entries(HOOK_DRAFTS)) {

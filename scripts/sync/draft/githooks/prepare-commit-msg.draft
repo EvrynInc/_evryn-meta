@@ -1,23 +1,35 @@
 #!/bin/sh
-# Prepare-commit-msg (DRAFT, Sync Watcher piece 3): refuse `git commit --amend`
-# ("make a new commit"). The rule, what it can and cannot see, and its one false
-# positive live in _evryn-meta/scripts/sync/hooks/refuse-amend.sh.
+# Prepare-commit-msg (DRAFT, Sync Watcher piece 3): refuse `git commit --amend`.
+# Git calls this with:  <message file> [<source> [<commit>]].
 #
-# NOTE: `--no-verify` does NOT skip this hook (git runs prepare-commit-msg
-# regardless), so a broken path here would block every commit in every repo with
-# no bypass. That is why this wrapper needs no git command to find its script
-# beyond the one every other hook here already uses, and why the script itself is
-# pure sh.
-set -e
-COMMON_DIR=$(git rev-parse --path-format=absolute --git-common-dir)
-MAIN_ROOT=$(dirname "$COMMON_DIR")
-SCRIPT="$MAIN_ROOT/../_evryn-meta/scripts/sync/hooks/refuse-amend.sh"
-if [ ! -f "$SCRIPT" ]; then
-  echo "prepare-commit-msg: CANNOT FIND THE SYNC AMEND CHECK" >&2
-  echo "  looked for: $SCRIPT" >&2
-  echo "  This guard did NOT run, so the commit is refused. --no-verify does not" >&2
-  echo "  skip this hook: fix the path (restore the file on _evryn-meta main)." >&2
-  exit 1
-fi
-# SEALED-EXEC: followed 2026-08-11 -- `sh` is Git for Windows' own shell, the one running this hook.
-exec sh "$SCRIPT" "$@"
+# WHY IT IS INLINE, with no git call and no other file (the Admiral's ruling (a),
+# 2026-12-10): `--no-verify` does NOT skip prepare-commit-msg, and git also runs it
+# for every merge, cherry-pick and rebase step. A wrapper that looked up a script
+# elsewhere turned a missing script into a refusal of EVERY commit, merge and rebase
+# in every repo (QCA1 Gate 2, B4). This file depends on nothing but `sh`.
+#
+# WHY REFUSE: an amend replaces the last commit with one under a new id, and our docs
+# cite ids. Making a new commit costs nothing.
+#
+# WHAT IT CATCHES, AND WHAT IT CANNOT (probed on git 2.52.0.windows.1;
+# scripts/sync/test/probe-git-internals.mjs):
+#   --amend with no new message (--no-edit, or the editor) -> args "commit HEAD"  (refused)
+#   --amend -m / -F <new message>                         -> args "message"       (NOT visible here)
+# The bare form `--amend -m x` is still refused by pre-commit's bare-commit check, as is
+# `--amend -a`. The one form that passes every hook is
+# `git commit --amend -m <msg> -- <paths>`. Git shows a hook no other sign of an amend
+# before it happens.
+# FALSE POSITIVE, stated: `-c HEAD` / `-C HEAD` (and `@`, HEAD's other spelling) reuse the
+# last commit's message and look identical to an amend here; they are refused too.
+case "${2:-}:${3:-}" in
+  commit:HEAD|commit:@)
+    cat >&2 <<'EOF'
+sync prepare-commit-msg: REFUSED: this is 'git commit --amend' (or -c/-C HEAD), which replaces the
+  last commit and gives it a new id. Make a new commit instead:
+      git commit -m "<message>" -- <path> [<path> ...]
+  (--no-verify does not skip this check.)
+EOF
+    exit 1
+    ;;
+esac
+exit 0

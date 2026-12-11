@@ -5,7 +5,10 @@
 # merges. This file is the ONE list; nothing else names the ledgers.
 # Memories, topsheets and briefs are deliberately NOT here: each is rewritten above its appended
 # part at consolidations or packouts.
+# Year-agnostic (the Admiral's ruling (e)): [0-9][0-9][0-9][0-9] matches any year's folder and
+# file prefix, so next year's logs are ledgers with no edit here. The year-dated prefix on the
+# check-in logs and justin-time files keeps each folder's README out.
 shared/current-state/current-state.md merge=appendonly
-shared/projects/helm/2026/check-in-logs/2026.*-check-in-log.md merge=appendonly
-shared/projects/helm/2026/check-in-logs/evidence/*-check-in-log-evidence.md merge=appendonly
-shared/projects/helm/2026/justin-time/*.md merge=appendonly
+shared/projects/helm/[0-9][0-9][0-9][0-9]/check-in-logs/[0-9][0-9][0-9][0-9].*-check-in-log.md merge=appendonly
+shared/projects/helm/[0-9][0-9][0-9][0-9]/check-in-logs/evidence/*-check-in-log-evidence.md merge=appendonly
+shared/projects/helm/[0-9][0-9][0-9][0-9]/justin-time/[0-9][0-9][0-9][0-9].*-justin-time.md merge=appendonly

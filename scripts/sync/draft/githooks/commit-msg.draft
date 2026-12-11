@@ -22,4 +22,16 @@ if [ ! -f "$SCRIPT" ]; then
 fi
 # SEALED-EXEC: followed 2026-08-11 -- `node` is the installed Node on PATH, the
 # same one pre-commit already runs the scanner with; nothing is fetched.
-exec node "$SCRIPT" "$@"
+# The check's own refusals exit 3 and print their own message. Any other non-zero
+# exit is a crash (for example a broken library, which fails before the check can
+# catch anything): refuse, and name the bypass the crash could not print.
+set +e
+node "$SCRIPT" "$@"
+rc=$?
+if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then
+  echo "commit-msg: the sync ledger check CRASHED (exit $rc, above), so the commit is refused" >&2
+  echo "  rather than passed unchecked. If you have looked at this and the commit is right:" >&2
+  echo "  git commit --no-verify" >&2
+fi
+[ "$rc" -eq 0 ] || exit 1
+exit 0

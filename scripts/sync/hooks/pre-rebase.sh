@@ -12,6 +12,9 @@
 # `git rebase --no-verify` skips this hook, by design.
 upstream=${1:-}
 branch=${2:-}
+# `git rebase --root` passes the literal "--root" as the upstream: every commit is rewritten, so
+# there is no upstream to count from (QCA1 Gate 2, N3).
+[ "$upstream" = "--root" ] && upstream=""
 if [ -z "$branch" ]; then
   branch=$(git symbolic-ref --short -q HEAD 2>/dev/null) || branch=""
 fi

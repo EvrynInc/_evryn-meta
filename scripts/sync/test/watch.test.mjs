@@ -252,7 +252,7 @@ const exit3 = (r, text) => r.status === 3 && r.last.includes(text);
   const head = gitOk(m.desktop, ['rev-parse', 'HEAD']);
   const r = watch(m, m.desktop);
   R.t('R13 a held ledger lock: the watcher waits ("locked by an appender"), exit 0, merges nothing, and leaves the lock',
-    r.status === 0 && /ledger log\.md is locked by an appender; released my locks, retry next cycle/.test(r.stdout) && gitOk(m.desktop, ['rev-parse', 'HEAD']) === head && fs.existsSync(lock), r.out);
+    r.status === 0 && /not merging, log\.md\.lock is held by an appender; released my locks \(1\/5\)/.test(r.stdout) && gitOk(m.desktop, ['rev-parse', 'HEAD']) === head && fs.existsSync(lock), r.out);
   fs.unlinkSync(lock);
   const r2 = watch(m, m.desktop);
   R.t('R13 next cycle, lock gone: merges', r2.status === 0 && /merged 1 commit/.test(r2.stdout), r2.out);
@@ -335,6 +335,108 @@ function r16() {
   fs.writeFileSync(hook, saved);
   R.t('R16 a merge a hook refuses: the watcher aborts ITS OWN merge, escalates "Unknown state", exit 3, folder as found',
     w2.status === 3 && /my merge stopped part-way .*I aborted my own merge, so the folder is as I found it/.test(w2.stdout) && gitOk(desktop, ['rev-parse', 'HEAD']) === headBefore && !fs.existsSync(path.join(desktop, '.git', 'MERGE_HEAD')) && gitOk(desktop, ['status', '--porcelain']) === '', w2.out);
+}
+
+// ---- B1 (QCA1 Gate 2): every "behind and not merging" cause is bounded, on one counter ----
+function diverged(label) {
+  const m = machines(label);
+  commitFile(m.laptop, 'c.txt', 'from laptop\n'); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  commitFile(m.desktop, 'f.txt', 'desktop work\n'); // diverged: the merge would be a merge commit
+  return m;
+}
+{ // P2.1's shape: one unrelated file staged
+  const m = diverged('b1-staged');
+  write(path.join(m.desktop, 'unrelated.txt'), 'a seat staged this\n'); gitOk(m.desktop, ['add', 'unrelated.txt']);
+  const outs = []; for (let k = 0; k < 5; k++) outs.push(watch(m, m.desktop));
+  R.t('B1 staged (P2.1 shape): cycles 1-4 wait and say why, exit 0', outs.slice(0, 4).every((o, k) => o.status === 0 && o.stdout.includes(`staged changes (unrelated.txt)`) && o.stdout.includes(`(${k + 1}/5)`)), outs.map((o) => o.last).join('\n'));
+  R.t('B1 staged: cycle 5 escalates naming the staged file, exit 3', outs[4].status === 3 && /^desktop: `unrelated\.txt` is staged, and git refuses a merge while anything is staged: the other machine's work has not come in for 10 minutes\./.test(outs[4].last), outs[4].out);
+  R.t('B1 staged: the seat\'s staging is untouched', gitOk(m.desktop, ['diff', '--cached', '--name-only']) === 'unrelated.txt');
+  // dry run says so too
+  write(m.state, '{}');
+  const d = watch(m, m.desktop, ['--dry-run']);
+  R.t('B1 --dry-run checks the index: "WOULD BE REFUSED: staged changes"', d.status === 0 && /WOULD BE REFUSED: staged changes \(unrelated\.txt\)/.test(d.stdout), d.out);
+}
+{ // control: strictly behind with a staged file is a fast-forward, which git allows
+  const m = machines('b1-ff');
+  commitFile(m.laptop, 'c.txt', 'from laptop\n'); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  write(path.join(m.desktop, 'unrelated.txt'), 'staged\n'); gitOk(m.desktop, ['add', 'unrelated.txt']);
+  const r = watch(m, m.desktop);
+  R.t('B1 control: strictly behind with a staged file still fast-forwards (git allows it), and the staging survives', r.status === 0 && /merged 1 commit\(s\) \(fast-forward/.test(r.stdout) && gitOk(m.desktop, ['diff', '--cached', '--name-only']) === 'unrelated.txt', r.out);
+}
+{ // P8.1's shape: a ledger lock left behind, 10 minutes old
+  const m = machines('b1-stalelock');
+  appendAboveCanary(path.join(m.laptop, 'log.md'), '- laptop'); gitOk(m.laptop, ['commit', '-q', '-m', 'l', '--', 'log.md']); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  const lock = path.join(m.desktop, 'log.md.lock'); fs.writeFileSync(lock, '');
+  const old = new Date(Date.now() - 10 * 60 * 1000); fs.utimesSync(lock, old, old);
+  const r = watch(m, m.desktop);
+  R.t('B1 a ledger lock older than append-entry\'s 2-minute stale rule (P8.1 shape) escalates at once, exit 3', r.status === 3 && /^desktop: `log\.md\.lock` has been held for `10m \d+s old`, past append-entry\.mjs's 2-minute stale rule, so every merge touching `log\.md` is blocked\. I did not break it\./.test(r.last), r.out);
+  R.t('B1 ...and the lock was NOT broken', fs.existsSync(lock));
+}
+{ // a fresh ledger lock that keeps being held: counted, escalates on cycle 5
+  const m = machines('b1-heldlock');
+  appendAboveCanary(path.join(m.laptop, 'log.md'), '- laptop'); gitOk(m.laptop, ['commit', '-q', '-m', 'l', '--', 'log.md']); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  const lock = path.join(m.desktop, 'log.md.lock');
+  const outs = [];
+  for (let k = 0; k < 5; k++) { fs.writeFileSync(lock, ''); outs.push(watch(m, m.desktop)); }
+  R.t('B1 a ledger lock held at every attempt: cycles 1-4 wait (counted), cycle 5 escalates, exit 3',
+    outs.slice(0, 4).every((o) => o.status === 0) && outs[4].status === 3 && /`log\.md\.lock` has been held at every attempt for 10 minutes/.test(outs[4].last), outs.map((o) => o.last).join('\n'));
+  fs.unlinkSync(lock);
+}
+{ // the 20-second hold limit, reached before the merge (made reachable with a test limit)
+  const m = machines('b1-holdlimit');
+  appendAboveCanary(path.join(m.laptop, 'log.md'), '- laptop'); gitOk(m.laptop, ['commit', '-q', '-m', 'l', '--', 'log.md']); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  const head = gitOk(m.desktop, ['rev-parse', 'HEAD']);
+  const outs = []; for (let k = 0; k < 5; k++) outs.push(watch(m, m.desktop, ['--test-hold-ms', '400', '--test-hold-limit-ms', '100']));
+  R.t('B1 hold limit reached before the merge: released, no merge, lock gone, counted (1/5)', outs[0].status === 0 && /the 0\.1-second lock limit was reached before the merge; released \(1\/5\)/.test(outs[0].stdout) && gitOk(m.desktop, ['rev-parse', 'HEAD']) === head && !fs.existsSync(path.join(m.desktop, 'log.md.lock')), outs[0].out);
+  R.t('B1 hold limit: cycle 5 escalates, exit 3', outs[4].status === 3 && /ledger-lock limit was reached before every merge attempt for 10 minutes/.test(outs[4].last), outs[4].out);
+}
+{ // the counter is one counter, and a merge resets it
+  const m = machines('b1-reset');
+  commitFile(m.laptop, 'f.txt', 'from laptop\n'); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  write(path.join(m.desktop, 'f.txt'), 'overlapping edit\n');
+  watch(m, m.desktop); watch(m, m.desktop); // overlap (1/5), (2/5)
+  gitOk(m.desktop, ['checkout', '--', 'f.txt']);
+  write(path.join(m.desktop, 'g.txt'), 'staged\n'); gitOk(m.desktop, ['add', 'g.txt']);
+  commitFile(m.desktop, 'h.txt', 'diverge\n');
+  const r3 = watch(m, m.desktop); // a different cause continues the same count
+  R.t('B1 a different cause continues the SAME counter (overlap 2 cycles, then staged is 3/5)', r3.status === 0 && /staged changes \(g\.txt\).*\(3\/5\)/.test(r3.stdout), r3.out);
+  gitOk(m.desktop, ['reset', '-q', '--', 'g.txt']);
+  const r4 = watch(m, m.desktop);
+  const st = JSON.parse(fs.readFileSync(m.state, 'utf8'))[m.desktop];
+  R.t('B1 a successful merge resets the counter', r4.status === 0 && /merged 1 commit/.test(r4.stdout) && st.stuck === null, r4.out);
+}
+{ // C2: the escalation's minutes follow the interval
+  const m = machines('c2');
+  commitFile(m.laptop, 'f.txt', 'from laptop\n'); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  write(path.join(m.desktop, 'f.txt'), 'overlapping edit\n');
+  let r; for (let k = 0; k < 5; k++) r = watch(m, m.desktop, ['--interval', '60']);
+  R.t('C2 with --interval 60 the overlap escalation says 5 minutes, not 10', r.status === 3 && /has been uncommitted for 5 minutes/.test(r.last), r.out);
+}
+{ // N5: a dry-run cycle leaves .git/index byte-identical (no optional lock, no refresh)
+  const m = machines('n5');
+  commitFile(m.laptop, 'c.txt', 'from laptop\n'); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  const touched = path.join(m.desktop, 'f.txt'); fs.writeFileSync(touched, 'f\n'); // same content, new mtime: a refresh would rewrite the index
+  const idx = path.join(m.desktop, '.git', 'index');
+  const before = fs.readFileSync(idx); const mtBefore = fs.statSync(idx).mtimeMs;
+  const r = watch(m, m.desktop, ['--dry-run']);
+  R.t('N5 a dry-run cycle leaves .git/index byte-identical and unrewritten', r.status === 0 && Buffer.compare(before, fs.readFileSync(idx)) === 0 && fs.statSync(idx).mtimeMs === mtBefore, r.out);
+}
+{ // --switch-on
+  const m = machines('switch');
+  fs.unlinkSync(m.onFile);
+  let r = node([WATCH, '--once', '--repo', m.desktop, '--on-file', m.onFile, '--pidfile', m.pid, '--state', m.state, '--test-now', WED, '--switch-on', 'VP Lucas', '--until', '2026-12-09T17:30:00-08:00']);
+  const on = fs.existsSync(m.onFile) ? JSON.parse(fs.readFileSync(m.onFile, 'utf8')) : null;
+  R.t('switch-on: writes the on-file ({by, until}) and runs a cycle, exit 0', r.status === 0 && on && on.by === 'VP Lucas' && on.until === '2026-12-09T17:30:00-08:00' && /desktop: up to date/.test(r.stdout), r.out);
+  for (const [label, now, until, re] of [
+    ['a weekend', '2026-12-12T10:00:00-08:00', '2026-12-12T17:00:00-08:00', /weekend/],
+    ['an until in the past', WED, '2026-12-09T13:00:00-08:00', /already past/],
+    ['an until after 23:59 today', WED, '2026-12-10T09:00:00-08:00', /later than 23:59 today/],
+    ['an until that is not a time', WED, 'sixish', /not a time/],
+  ]) {
+    fs.rmSync(m.onFile, { force: true });
+    r = node([WATCH, '--once', '--repo', m.desktop, '--on-file', m.onFile, '--pidfile', m.pid, '--test-now', now, '--switch-on', 'x', '--until', until]);
+    R.t(`switch-on refuses ${label}: exit 2, nothing written`, r.status === 2 && re.test(r.stdout) && !fs.existsSync(m.onFile), r.out);
+  }
 }
 
 await r14();

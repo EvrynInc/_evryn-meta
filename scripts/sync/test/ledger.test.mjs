@@ -4,7 +4,7 @@
 // but it still requires SYNC_SCRATCH so every test in this folder is run the same way.
 //   SYNC_SCRATCH=<scratch> node scripts/sync/test/ledger.test.mjs
 import { scratchRoot, recorder, CANARY } from './helpers.mjs';
-import { checkGrows, checkMerge } from '../lib/ledger.mjs';
+import { checkGrows, checkMerge, resembles } from '../lib/ledger.mjs';
 
 scratchRoot();
 const R = recorder('ledger.test.mjs: the ledger rule');
@@ -14,10 +14,9 @@ const C = CANARY;
 // T13 (proven t12-13.sh's cases)
 const old13 = doc('# L', C);
 R.t('T13 an append passes', checkGrows(old13, doc('# L', '- appended', C)).ok);
-// Note: the proven T13-control rewrote a 2-line file ("# L" -> "# rebuilt"), which under F2 is ONE
-// in-place correction and passes. F2 supersedes plain grows-only, so the control uses a ledger with
-// entries, where a rewrite loses lines.
-R.t('T13 (with F2) the proven 2-line "rewrite" is one in-place correction and passes', checkGrows(old13, doc('# rebuilt', C)).ok);
+// The proven T13-control rewrote a 2-line file ("# L" -> "# rebuilt"). At Gate 1 that passed as one
+// F2 correction; since B2 a correction must resemble the line it replaces, so it is refused again.
+R.t('T13-control (proven shape) the 2-line "# L" -> "# rebuilt" is refused: "# rebuilt" is not a correction of "# L"', !checkGrows(old13, doc('# rebuilt', C)).ok);
 R.t('T13-control a rewrite (lines lost) is refused', !checkGrows(doc('# L', '- a', '- b', C), doc('# rebuilt', C)).ok);
 R.t('T13-control2 a half-written file is refused', !checkGrows(doc('# L', '- a', '- b', C), '# L\n- a').ok);
 
@@ -29,11 +28,54 @@ R.t('T15-control a rewrite is refused', !checkGrows(base15, doc('# Log (rebuilt)
 R.t('T15-control a deleted entry is refused', !checkGrows(base15, doc('# Log', '- a $1,012', '- c', C)).ok);
 
 // F2's limit, both sides of it
-R.t('F2 exactly 3 in-place corrections pass', checkGrows(base15, doc('# Log', '- a X', '- b X', '- c X', C)).ok);
-const four = checkGrows(base15, doc('# Log X', '- a X', '- b X', '- c X', C));
-R.t('F2 4 in-place corrections are refused, and say so', !four.ok && /4 lines changed in place/.test(four.reason), four.reason);
+R.t('F2 exactly 3 in-place corrections pass', checkGrows(base15, doc('# Log', '- a $1,013', '- b X', '- c X', C)).ok);
+const four = checkGrows(base15, doc('# Log X', '- a $1,013', '- b X', '- c X', C));
+R.t('F2 4 in-place corrections are refused, and say so', !four.ok && /more than 3 old lines are removed or changed/.test(four.reason), four.reason);
+R.t('F2 2 in-place corrections pass (pins the limit from below too)', checkGrows(base15, doc('# Log', '- a $1,013', '- b X', '- c', C)).ok);
+R.t('B2 QCA1\'s own P6 line shape: "- DESKTOP entry line 1" is not a correction of "- LAPTOP entry line 1"', !resembles('- LAPTOP entry line 1', '- DESKTOP entry line 1'));
+R.t('B2 a correction may change 3 characters, or 10% of a long line, and no more', resembles('- paid $1,012 to the vendor', '- paid $1,013 to the vendor') && resembles('- 2026-12-09T14:30 · ACCS1 · merged 4 commits into the lane branch and pushed them', '- 2026-12-10T14:30 · ACCS1 · merged 4 commits into the lane branch and pushed them') && !resembles('- 2026-12-09', '- 2026-12-10') && !resembles('- paid $1,012 to the vendor', '- paid $9,999 to the vendor'));
+
+// B2 (QCA1 Gate 2): a stale whole-file write that drops the other machine's newest entries and puts
+// the writer's own in the same place is NOT a correction, whatever the counts.
+const entry = (who, n) => `- 2026-12-10T14:${10 + n} ${who}: ${who === 'laptop' ? 'merged the watcher fix and pushed it' : 'wrote the session-death probe doc'} (${n})`;
+const ledgerWith = (...xs) => doc('# Check-in log', '', '- 2026-12-10T09:00 opening entry', ...xs, '', C);
+for (const [lost, mine] of [[1, 1], [2, 2], [3, 3], [1, 2]]) {
+  const merged = ledgerWith(...Array.from({ length: lost }, (_, k) => entry('laptop', k)));
+  const stale = ledgerWith(...Array.from({ length: mine }, (_, k) => entry('desktop', k)));
+  const g = checkGrows(merged, stale);
+  R.t(`B2 shape ${lost}/${mine}: ${lost} incoming entr${lost > 1 ? 'ies' : 'y'} overwritten by ${mine} of the writer's is refused`, !g.ok && /nothing in its place resembles it/.test(g.reason), g.reason);
+}
+R.t('B2 control: 2/1 (a plain deletion) is refused', !checkGrows(ledgerWith(entry('laptop', 0), entry('laptop', 1)), ledgerWith(entry('desktop', 0))).ok);
+R.t('B2 the real typo fixes still pass: "- a $1,012" -> "- a ,012" and "- b" -> "- b (count fixed: 4)"',
+  checkGrows(base15, doc('# Log', '- a ,012', '- b (count fixed: 4)', '- c', C)).ok);
+R.t('B2 a blank line replaced by text is not a correction (it is a deletion of the blank)', !checkGrows(doc('a', '', 'b', C), doc('a', 'x', 'b', C)).ok);
+R.t('B2 resembles(): a long entry overwritten by a different entry with the same timestamp prefix does not resemble it',
+  !resembles('- 2026-12-10T14:30 laptop: merged the watcher fix and pushed it', '- 2026-12-10T14:31 desktop: wrote the probe'));
+
+// N2 (QCA1 Gate 2): real size. The 2026.12.02 check-in log is 2,089 lines; current-state 1,928.
+{
+  const big = Array.from({ length: 2100 }, (_, k) => `- 2026-12-02T${String(9 + (k % 9)).padStart(2, '0')}:${String(k % 60).padStart(2, '0')} entry number ${k}: some text about the work done`);
+  const oldText = doc('# Big log', ...big, C);
+  const fixed = big.slice(); fixed[3] = fixed[3].replace('entry number 3', 'entry number 3a');
+  let t0 = Date.now();
+  const g1 = checkGrows(oldText, doc('# Big log', ...fixed, '- the new entry', C));
+  const ms1 = Date.now() - t0;
+  R.t(`N2 a 2,100-line ledger with one correction near the top plus an append passes (${ms1} ms)`, g1.ok && ms1 < 2000, g1.reason);
+  t0 = Date.now();
+  const g2 = checkGrows(oldText, doc('# Big log (rebuilt)', '- summary', C));
+  const ms2 = Date.now() - t0;
+  R.t(`N2 a whole-file rewrite of it is refused quickly (${ms2} ms)`, !g2.ok && ms2 < 2000, g2.reason);
+  const spread = big.slice(); spread[100] += ' (fixed)'; spread[1000] += ' (fixed)'; spread[2000] += ' (fixed)';
+  R.t('N2 three corrections spread across 2,100 lines plus appends at top and bottom pass', checkGrows(oldText, doc('top note', '# Big log', ...spread, '- new', C)).ok);
+}
+
+// C5: an append that drops the final newline is refused with a message that says so
+{
+  const g = checkGrows(doc('# L', '- a', C), `# L\n- a\n- b\n${C}`);
+  R.t('C5 an append that drops the final newline is refused, and the reason names the newline', !g.ok && /lost its newline/.test(g.reason), g.reason);
+}
 R.t('F2 corrections spread apart, 3 in all, pass', checkGrows(doc('a', 'b', 'c', 'd', 'e', 'f', C), doc('a1', 'b', 'c1', 'd', 'e1', 'f', '- new', C)).ok);
-R.t('F2 a line replaced by two (correction plus insertion) passes', checkGrows(base15, doc('# Log', '- a fixed', '- a note', '- b', '- c', C)).ok);
+R.t('F2 a line replaced by two (correction plus insertion) passes', checkGrows(base15, doc('# Log', '- a $1,013', '- a note', '- b', '- c', C)).ok);
 R.t('F2 two lines replaced by one (a deletion) is refused', !checkGrows(base15, doc('# Log', '- a and b', '- c', C)).ok);
 R.t('line endings: a CRLF copy of the same text passes (endings are not content)', checkGrows(base15, base15.replace(/\n/g, '\r\n')).ok);
 R.t('an insertion at the top AND the bottom passes', checkGrows(base15, doc('top note', '# Log', '- a $1,012', '- b', '- c', '- end', C)).ok);

@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { mkScratch, git, gitOk, write, recorder, appendAboveCanary, CANARY } from './helpers.mjs';
-import { buildCode, REPOS, ledgerOf } from './fixture-code.mjs';
+import { buildCode, REPOS, ledgerOf, ARCHIVE_DIR, TEST_LEDGER } from './fixture-code.mjs';
 
 const crlf = process.argv.includes('--crlf');
 const R = recorder(`hooks.test.mjs: the drafted hooks in a five-repo scratch Code/${crlf ? ' (hooks and scripts written CRLF)' : ''}`);
@@ -84,21 +84,56 @@ for (const name of REPOS.filter((n) => !only || n === only)) {
   r = git(d, ['commit', '-m', 'one correction', '--', L]);
   R.t(`${name}: H7 (F2) one line corrected in place passes`, r.status === 0, r.out);
   const rewrite = `# Ledger (rebuilt by the standup)\n\n- summary\n\n${CANARY}\n`;
+  const TRAILER = `Ledger-Rewrite: ${L} (standup-protocol)`;
+  const headCopy = git(d, ['show', `HEAD:${L}`]).stdout;             // what the rewrite replaces
+  const olderCopy = git(d, ['show', `HEAD~2:${L}`]).stdout;          // an OLDER version of it
+  const A = (f) => path.join(d, ARCHIVE_DIR, f);
   write(lp, rewrite);
   r = git(d, ['commit', '-m', 'rebuild', '--', L]);
   R.t(`${name}: H8 a ledger rewrite is refused`, refusedBy(r, /may only grow/), r.out);
+  R.t(`${name}: H8 (B3 i) the refusal prints NO ready-to-paste trailer, and says how to restore`, !/Ledger-Rewrite:/.test(r.out) && /git checkout -- <path>/.test(r.out), r.out);
   r = git(d, ['commit', '-m', 'rebuild', '-m', `Ledger-Rewrite: ${L} (some-other-protocol)`, '--', L]);
-  R.t(`${name}: H9 the trailer with a protocol not on the allow-list is refused`, refusedBy(r, /not an allowed protocol/), r.out);
+  R.t(`${name}: H9 a trailer naming an unknown protocol is refused`, refusedBy(r, /not a protocol that may rewrite a ledger/), r.out);
   r = git(d, ['commit', '-m', 'rebuild', '-m', `Ledger-Rewrite: not/this/file.md (standup-protocol)`, '--', L]);
-  R.t(`${name}: H9 the trailer naming a path that is not a ledger this commit changes is refused`, refusedBy(r, /not a ledger this commit changes/), r.out);
-  r = git(d, ['commit', '-m', 'rebuild', '-m', `Ledger-Rewrite: ${L} (standup-protocol)`, '--', L]);
-  R.t(`${name}: H10 the same rewrite with the override trailer passes, and names the override`,
-    r.status === 0 && /override allowed for .* \(standup-protocol\)/.test(r.out) && /Ledger-Rewrite: /.test(gitOk(d, ['log', '-1', '--format=%B'])), r.out);
+  R.t(`${name}: H9 a trailer naming a path the protocol may not rewrite is refused`, refusedBy(r, /may not rewrite not\/this\/file\.md/), r.out);
+  // the archive rule (the Admiral's ruling (c), as amended): the evidence is in the tree
+  r = git(d, ['commit', '-m', 'rebuild', '-m', TRAILER, '--', L]);
+  R.t(`${name}: H10 (c3) the trailer WITHOUT the archive copy is refused`, refusedBy(r, /no archive copy of what it replaces/), r.out);
+  write(A('older.md'), olderCopy); gitOk(d, ['add', path.join(ARCHIVE_DIR, 'older.md')]);
+  r = git(d, ['commit', '-m', 'rebuild', '-m', TRAILER, '--', L, path.join(ARCHIVE_DIR, 'older.md')]);
+  R.t(`${name}: H10 (c1) an archive equal to an OLDER version, with the trailer, is refused`, refusedBy(r, /no archive copy of what it replaces/), r.out);
+  gitOk(d, ['rm', '-q', '--cached', path.join(ARCHIVE_DIR, 'older.md')]); fs.rmSync(A('older.md'));
+  write(path.join(d, 'shared', 'current-state', 'old-copy.md'), headCopy); gitOk(d, ['add', 'shared/current-state/old-copy.md']);
+  r = git(d, ['commit', '-m', 'rebuild', '-m', TRAILER, '--', L, 'shared/current-state/old-copy.md']);
+  R.t(`${name}: H10 (c2) a byte-equal copy OUTSIDE ${ARCHIVE_DIR}, with the trailer, is refused`, refusedBy(r, /no archive copy of what it replaces/), r.out);
+  gitOk(d, ['rm', '-q', '--cached', 'shared/current-state/old-copy.md']); fs.rmSync(path.join(d, 'shared', 'current-state', 'old-copy.md'));
+  write(A('2026.12.10T09.00-08.00.md'), headCopy); gitOk(d, ['add', path.join(ARCHIVE_DIR, '2026.12.10T09.00-08.00.md')]);
+  r = git(d, ['commit', '-m', 'rebuild', '--', L, path.join(ARCHIVE_DIR, '2026.12.10T09.00-08.00.md')]);
+  R.t(`${name}: H10 (c4) the archive copy WITHOUT the trailer is refused`, refusedBy(r, /may only grow/), r.out);
+  r = git(d, ['commit', '-m', 'standup', '-m', TRAILER, '--', L, path.join(ARCHIVE_DIR, '2026.12.10T09.00-08.00.md')]);
+  R.t(`${name}: H10 (c5) archive + rebuild + trailer in ONE commit passes, naming the archive copy`,
+    r.status === 0 && /standup-protocol rewrite of shared\/current-state\/current-state\.md allowed: its archive copy is shared\/current-state\/archive\/2026\.12\.10T09\.00-08\.00\.md/.test(r.out), r.out);
+  // the real standup order: archive committed first, rebuild in a later commit
+  const head2 = git(d, ['show', `HEAD:${L}`]).stdout;
+  write(A('2026.12.11T09.00-08.00.md'), head2); gitOk(d, ['add', path.join(ARCHIVE_DIR, '2026.12.11T09.00-08.00.md')]);
+  r = git(d, ['commit', '-m', 'archive', '--', path.join(ARCHIVE_DIR, '2026.12.11T09.00-08.00.md')]);
+  write(lp, `# Ledger (rebuilt again)\n\n- a new summary\n\n${CANARY}\n`);
+  const r2 = git(d, ['commit', '-m', 'standup', '-m', TRAILER, '--', L]);
+  R.t(`${name}: H10 (c5) the real standup order passes: the archive committed first, the rebuild with the trailer later`, r.status === 0 && r2.status === 0, r.out + r2.out);
+  // B3 (ii): the protocol is scoped to its path: the same evidence cannot rewrite another ledger
+  const tl = path.join(d, TEST_LEDGER);
+  const tlHead = git(d, ['show', `HEAD:${TEST_LEDGER}`]).stdout;
+  write(A('tl-copy.md'), tlHead); gitOk(d, ['add', path.join(ARCHIVE_DIR, 'tl-copy.md')]);
+  write(tl, `# Test ledger (wiped)\n\n${CANARY}\n`);
+  r = git(d, ['commit', '-m', 'wipe', '-m', `Ledger-Rewrite: ${TEST_LEDGER} (standup-protocol)`, '--', TEST_LEDGER, path.join(ARCHIVE_DIR, 'tl-copy.md')]);
+  R.t(`${name}: H10b (B3 ii) standup-protocol may not rewrite another ledger, even with an archive copy`, refusedBy(r, /standup-protocol may not rewrite test-ledger\.md/), r.out);
+  gitOk(d, ['rm', '-q', '--cached', path.join(ARCHIVE_DIR, 'tl-copy.md')]); fs.rmSync(A('tl-copy.md'));
+  gitOk(d, ['checkout', '--', TEST_LEDGER]);
   // deletion of an entry refused; a 4-line change refused
   const t = fs.readFileSync(lp, 'utf8');
-  write(lp, t.replace('- summary\n', '').replace('- summary\r\n', ''));
+  write(lp, t.replace('- a new summary\n', '').replace('- a new summary\r\n', ''));
   r = git(d, ['commit', '-m', 'drop entry', '--', L]);
-  R.t(`${name}: H11 deleting an entry is refused`, refusedBy(r, /deleted/), r.out);
+  R.t(`${name}: H11 deleting an entry is refused`, refusedBy(r, /counts as removed|removed or changed/), r.out);
   // After H10 the ledger is 4 lines above the canary; change all 4 in place.
   write(lp, `# Ledger, edited\nnot blank\n- summary, edited\nalso not blank\n${CANARY}\n`);
   r = git(d, ['commit', '-m', 'four', '--', L]);
@@ -141,6 +176,71 @@ for (const name of REPOS.filter((n) => !only || n === only)) {
   gitOk(d, ['rm', '-q', '--cached', 'bad.md']); fs.rmSync(bad);
   edit(d, 'a.txt'); r = git(d, ['commit', '-m', 'clean again', '--', 'a.txt']);
   R.t(`${name}: H14 ...and once the byte is gone, a commit by path passes again`, r.status === 0, r.out);
+
+  // 7. Gate 3 additions
+  // N1: an UNCOMMITTED edit to .gitattributes cannot switch the ledger check off
+  const ga = path.join(d, '.gitattributes'), gaSaved = fs.readFileSync(ga, 'utf8');
+  fs.writeFileSync(ga, gaSaved.split(/\r?\n/).filter((l) => !l.startsWith(L.split('/')[0]) && !l.startsWith('shared/current-state')).join('\n'));
+  write(lp, `# wiped\n${CANARY}\n`);
+  r = git(d, ['commit', '-m', 'wipe', '--', L]);
+  R.t(`${name}: N1 with the attribute line deleted locally (never committed), a wipe of the ledger is still refused`, refusedBy(r, /may only grow/), r.out);
+  fs.writeFileSync(ga, gaSaved); gitOk(d, ['checkout', '--', L]);
+  // N7: a deleted ledger is refused; a rename that also changes content is checked like an edit
+  gitOk(d, ['rm', '-q', TEST_LEDGER]);
+  r = git(d, ['commit', '-m', 'delete', '--', TEST_LEDGER]);
+  R.t(`${name}: N7 deleting a ledger is refused`, refusedBy(r, /the ledger is deleted/), r.out);
+  gitOk(d, ['reset', '-q', '--', TEST_LEDGER]); gitOk(d, ['checkout', '--', TEST_LEDGER]);
+  gitOk(d, ['mv', TEST_LEDGER, 'renamed-ledger.md']);
+  write(path.join(d, 'renamed-ledger.md'), fs.readFileSync(path.join(d, 'renamed-ledger.md'), 'utf8').replace('- an entry', '- a different entry, written over it'));
+  gitOk(d, ['add', 'renamed-ledger.md']);
+  r = git(d, ['commit', '-m', 'rename and rewrite', '--', TEST_LEDGER, 'renamed-ledger.md']);
+  R.t(`${name}: N7 a rename that also overwrites an entry (not 100% similar) is refused like an edit`, refusedBy(r, /may only grow/), r.out);
+  if (r.status === 0) git(d, ['reset', '-q', '--hard', 'HEAD~1']); // scratch only: undo a wrongly passed commit so the rest can run
+  git(d, ['reset', '-q', '--', TEST_LEDGER, 'renamed-ledger.md']); fs.rmSync(path.join(d, 'renamed-ledger.md'), { force: true }); git(d, ['checkout', '--', TEST_LEDGER]);
+  // C4: `-C @` is HEAD by another name
+  edit(d, 'a.txt'); gitOk(d, ['add', 'a.txt']);
+  r = git(d, ['commit', '-C', '@', '--', 'a.txt']);
+  R.t(`${name}: C4 git commit -C @ -- <path> is refused like -C HEAD`, refusedBy(r, /Make a new commit/), r.out);
+  gitOk(d, ['commit', '-q', '-m', 'a', '--', 'a.txt']);
+  // N6: cherry-pick conclusion exempt; with an extra staged file, refused; revert is NOT exempt
+  gitOk(d, ['checkout', '-q', '-b', `cp-${name}`]); edit(d, 'k.txt', 'side\n'); gitOk(d, ['add', 'k.txt']); gitOk(d, ['commit', '-q', '-m', 'k side', '--', 'k.txt']);
+  const pick = gitOk(d, ['rev-parse', 'HEAD']);
+  gitOk(d, ['checkout', '-q', 'main']); edit(d, 'k.txt', 'main\n'); gitOk(d, ['add', 'k.txt']); gitOk(d, ['commit', '-q', '-m', 'k main', '--', 'k.txt']);
+  git(d, ['cherry-pick', pick]);
+  edit(d, 'k.txt', 'resolved\n'); gitOk(d, ['add', 'k.txt']);
+  edit(d, 'stray.txt', 'another seat\n'); gitOk(d, ['add', 'stray.txt']);
+  r = git(d, ['commit', '--no-edit']);
+  R.t(`${name}: N6 concluding a cherry-pick while another file is staged is refused, naming it`, refusedBy(r, /does not touch: 'stray\.txt'/), r.out);
+  gitOk(d, ['reset', '-q', '--', 'stray.txt']);
+  r = git(d, ['commit', '--no-edit']);
+  R.t(`${name}: N6 concluding a cherry-pick (bare, as git requires) passes`, r.status === 0, r.out);
+  fs.rmSync(path.join(d, 'stray.txt'));
+  git(d, ['revert', '-n', 'HEAD']);
+  r = git(d, ['commit', '-m', 'revert bare']);
+  R.t(`${name}: N6 a bare commit after git revert -n is refused (REVERT_HEAD is not exempt)`, refusedBy(r, /REFUSED: a bare 'git commit'/), r.out);
+  r = git(d, ['commit', '-m', 'revert by path', '--', 'k.txt']);
+  R.t(`${name}: N6 ...and the same revert committed by path passes`, r.status === 0, r.out);
+  // N6: a commit made while a rebase is stopped is exempt
+  gitOk(d, ['checkout', '-q', '-b', `rb-${name}`]); edit(d, 'k.txt', 'rebase side\n'); gitOk(d, ['add', 'k.txt']); gitOk(d, ['commit', '-q', '-m', 'rb', '--', 'k.txt']);
+  gitOk(d, ['checkout', '-q', 'main']); edit(d, 'k.txt', 'main moved on\n'); gitOk(d, ['add', 'k.txt']); gitOk(d, ['commit', '-q', '-m', 'k moved', '--', 'k.txt']);
+  gitOk(d, ['checkout', '-q', `rb-${name}`]);
+  const rb = git(d, ['rebase', 'main']); // conflicts on k.txt
+  R.note(`N6 rebase stop: rebase exit ${rb.status}; rebase-merge present: ${fs.existsSync(path.join(d, '.git', 'rebase-merge'))}`);
+  edit(d, 'k.txt', 'resolved in rebase\n'); gitOk(d, ['add', 'k.txt']);
+  r = git(d, ['commit', '-m', 'resolved during the rebase stop']);
+  R.t(`${name}: N6 a bare commit while a rebase is stopped passes (rebase-merge/ exemption)`, r.status === 0, r.out);
+  git(d, ['-c', 'core.editor=true', 'rebase', '--continue']); git(d, ['rebase', '--abort']);
+  gitOk(d, ['checkout', '-q', 'main']);
+  // N3: `rebase --root` of a never-pushed branch is allowed; of a pushed one, refused, not via INTERNAL ERROR
+  gitOk(d, ['checkout', '-q', '--orphan', `lone-${name}`]); gitOk(d, ['rm', '-rq', '--cached', '.']);
+  edit(d, 'lone.txt'); gitOk(d, ['add', 'lone.txt']); gitOk(d, ['commit', '-q', '--no-verify', '-m', 'lone 1', '--', 'lone.txt']);
+  edit(d, 'lone.txt'); gitOk(d, ['commit', '-q', '-m', 'lone 2', '--', 'lone.txt']);
+  r = git(d, ['rebase', '--root']);
+  R.t(`${name}: N3 git rebase --root of a never-pushed branch is allowed`, r.status === 0 && !/INTERNAL ERROR/.test(r.out), r.out);
+  gitOk(d, ['push', '-q', 'origin', `lone-${name}`]);
+  r = git(d, ['rebase', '--root']);
+  R.t(`${name}: N3 git rebase --root of a pushed branch is refused as pushed (not an INTERNAL ERROR)`, refusedBy(r, /already pushed/) && !/INTERNAL ERROR/.test(r.out), r.out);
+  gitOk(d, ['checkout', '-q', '-f', 'main']); git(d, ['clean', '-fdq']);
 }
 
 // ---- merge commits of ledgers (the watcher's merges run commit-msg) ----
@@ -151,8 +251,10 @@ for (const name of REPOS.filter((n) => !only || n === only)) {
   gitOk(d, ['config', 'merge.appendonly.driver', `node ${fwd(path.join(code, '_evryn-meta', 'scripts', 'sync', 'appendonly-driver.mjs'))} %O %A %B`]);
   // (a) a standup rewrite made on the other side arrives by merge, with an unrelated local commit
   gitOk(d, ['checkout', '-q', '-b', 'standup']);
+  const arch = path.join(ARCHIVE_DIR, 'm1.md');
+  write(path.join(d, arch), git(d, ['show', `HEAD:${L}`]).stdout); gitOk(d, ['add', arch]);
   write(path.join(d, L), `# Standup rebuild\n- new summary A\n- new summary B\n${CANARY}\n`);
-  gitOk(d, ['commit', '-q', '-m', 'standup', '-m', `Ledger-Rewrite: ${L} (standup-protocol)`, '--', L]);
+  gitOk(d, ['commit', '-q', '-m', 'standup', '-m', `Ledger-Rewrite: ${L} (standup-protocol)`, '--', L, arch]);
   gitOk(d, ['checkout', '-q', 'main']); edit(d, 'unrelated.txt'); gitOk(d, ['add', 'unrelated.txt']); gitOk(d, ['commit', '-q', '-m', 'u', '--', 'unrelated.txt']);
   let r = git(d, ['merge', '--no-edit', 'standup']);
   R.t('merge: M1 a merge bringing in the other side\'s sanctioned rewrite passes commit-msg (taken whole from one parent)', r.status === 0 && !fs.existsSync(path.join(d, '.git', 'MERGE_HEAD')), r.out);

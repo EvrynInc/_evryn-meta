@@ -17,20 +17,30 @@ const M = [
   { id: 'driver-pure-insertion', file: 'sync/appendonly-driver.mjs', find: 'return i === base.length ? groups : null;', repl: 'return groups;', test: 'driver.test.mjs', expect: [/D2-LF/, /D3-LF/, /G4 \(T8\)/] },
   // the ledger rule (lib), as unit tests and through the hooks
   { id: 'ledger-max-corrections', file: 'sync/lib/ledger.mjs', find: 'export const MAX_CORRECTIONS = 3;', repl: 'export const MAX_CORRECTIONS = 4;', test: 'ledger.test.mjs', expect: [/F2 4 in-place corrections are refused/] },
-  { id: 'ledger-deletion', file: 'sync/lib/ledger.mjs', find: 'if (dels > ins) return', repl: 'if (false && dels > ins) return', test: 'ledger.test.mjs', expect: [/T15-control a deleted entry is refused/, /F2 two lines replaced by one/] },
+  { id: 'ledger-deletion', file: 'sync/lib/ledger.mjs', find: '        if (j >= hi) {', repl: '        if (false) {', test: 'ledger.test.mjs', expect: [/T15-control a deleted entry is refused/, /F2 two lines replaced by one/] },
+  { id: 'B2-any-line-is-a-correction', file: 'sync/lib/ledger.mjs', find: '  if (b.startsWith(a)) return true; // text added at the end of the line', repl: '  return true;', test: 'ledger.test.mjs', expect: [/B2 shape 1\/1/, /B2 shape 3\/3/, /B2 QCA1's own P6 line shape/] },
   { id: 'ledger-merge-added-lines', file: 'sync/lib/ledger.mjs', find: 'if (c > (b.get(l) || 0) && (n.get(l) || 0) < c) {', repl: 'if (false) {', test: 'ledger.test.mjs', expect: [/merge: taking ours whole/] },
   { id: 'hook-merge-added-lines', file: 'sync/lib/ledger.mjs', find: 'if (c > (b.get(l) || 0) && (n.get(l) || 0) < c) {', repl: 'if (false) {', test: 'hooks.test.mjs', args: ['--only', 'evryn-website'], expect: [/merge: M3/] },
   // piece 3: the hooks
   { id: 'hook-bare-allows-a', file: 'sync/hooks/refuse-bare-commit.sh', find: "  index.lock) why=", repl: "  index.lock) exit 0 ;;\n  index.lock.never) why=", test: 'hooks.test.mjs', args: ['--only', 'evryn-backend'], expect: [/evryn-backend: H3 git commit -a is refused/] },
   { id: 'hook-bare-allows-bare', file: 'sync/hooks/refuse-bare-commit.sh', find: "  index) why=", repl: "  index) exit 0 ;;\n  index.never) why=", test: 'hooks.test.mjs', args: ['--only', 'evryn-team-runtime'], expect: [/evryn-team-runtime: H2 a bare commit is refused/] },
-  { id: 'hook-amend', file: 'sync/hooks/refuse-amend.sh', find: '[ "${3:-}" = "HEAD" ]', repl: '[ "${3:-}" = "NOT-HEAD" ]', test: 'hooks.test.mjs', args: ['--only', '_evryn-meta'], expect: [/_evryn-meta: H4 git commit --amend --no-edit/] },
+  { id: 'hook-amend', file: 'sync/draft/githooks/prepare-commit-msg.draft', find: '  commit:HEAD|commit:@)', repl: '  commit:NOT-HEAD)', test: 'hooks.test.mjs', args: ['--only', '_evryn-meta'], expect: [/_evryn-meta: H4 git commit --amend --no-edit/, /_evryn-meta: C4/] },
   { id: 'hook-rebase-pushed', file: 'sync/hooks/pre-rebase.sh', find: 'if [ "$total" != "$unpushed" ]; then', repl: 'if false; then', test: 'hooks.test.mjs', args: ['--only', 'evryn-team-workspace'], expect: [/evryn-team-workspace: H12 \(T7\) rebasing a pushed branch is refused/] },
   { id: 'hook-rebase-main', file: 'sync/hooks/pre-rebase.sh', find: '[ "$branch" = "main" ] && refuse', repl: '[ "$branch" = "never" ] && refuse', test: 'hooks.test.mjs', args: ['--only', 'evryn-website'], expect: [/evryn-website: H12 \(T7\) git pull --rebase on main is refused/] },
-  { id: 'hook-ledger-trailer-required', file: 'sync/hooks/ledger-check.mjs', find: 'const unexcused = violations.filter((v) => !overrides.some((o) => o.path === v.path));', repl: 'const unexcused = [];', test: 'hooks.test.mjs', args: ['--only', 'evryn-team-workspace'], expect: [/evryn-team-workspace: H8 a ledger rewrite is refused/] },
-  { id: 'hook-ledger-allowlist', file: 'sync/hooks/ledger-check.mjs', find: 'if (!ALLOWED_PROTOCOLS.includes(protocol))', repl: 'if (false)', test: 'hooks.test.mjs', args: ['--only', 'evryn-team-workspace'], expect: [/evryn-team-workspace: H9 the trailer with a protocol not on the allow-list/] },
+  { id: 'hook-ledger-rule-off', file: 'sync/hooks/ledger-check.mjs', find: 'const unexcused = violations.filter((v) => !allowed.some((o) => o.path === v.path));', repl: 'const unexcused = [];', test: 'hooks.test.mjs', args: ['--only', 'evryn-team-workspace'], expect: [/evryn-team-workspace: H8 a ledger rewrite is refused/, /H10 \(c4\) the archive copy WITHOUT the trailer/] },
+  { id: 'B3ii-protocol-not-path-scoped', file: 'sync/hooks/ledger-check.mjs', find: 'if (!proto.paths.includes(path))', repl: 'if (false)', test: 'hooks.test.mjs', args: ['--only', 'evryn-team-workspace'], expect: [/H10b \(B3 ii\)/] },
+  { id: 'archive-any-version', file: 'sync/hooks/ledger-check.mjs', find: "if (meta.split(' ')[1] === blobId && file.startsWith(dir)) return file;", repl: 'if (file.startsWith(dir)) return file;', test: 'hooks.test.mjs', args: ['--only', 'evryn-website'], expect: [/H10 \(c1\) an archive equal to an OLDER version/] },
+  { id: 'archive-anywhere', file: 'sync/hooks/ledger-check.mjs', pairs: [["runGit('.', ['ls-files', '-s', '-z', '--', dir]);", "runGit('.', ['ls-files', '-s', '-z']);"], ["=== blobId && file.startsWith(dir)) return file;", '=== blobId) return file;']], test: 'hooks.test.mjs', args: ['--only', 'evryn-backend'], expect: [/H10 \(c2\) a byte-equal copy OUTSIDE/] },
+  { id: 'N1-attributes-from-working-tree', file: 'sync/hooks/ledger-check.mjs', find: "ledgersAmong('.', candidates, { cached: true })", repl: "ledgersAmong('.', candidates)", test: 'hooks.test.mjs', args: ['--only', 'evryn-team-runtime'], expect: [/N1 with the attribute line deleted locally/] },
+  { id: 'N3-root-not-handled', file: 'sync/hooks/pre-rebase.sh', find: '[ "$upstream" = "--root" ] && upstream=""', repl: '', test: 'hooks.test.mjs', args: ['--only', 'evryn-website'], expect: [/N3 git rebase --root of a never-pushed branch is allowed/] },
+  { id: 'N6-cherry-pick-sweep', file: 'sync/hooks/refuse-bare-commit.sh', find: '  [ -z "$extra" ] && exit 0', repl: '  exit 0', test: 'hooks.test.mjs', args: ['--only', 'evryn-backend'], expect: [/N6 concluding a cherry-pick while another file is staged is refused/] },
   { id: 'hook-scan-skipped', file: 'sync/draft/githooks/pre-commit.draft', find: 'if ! node "$SCANNER" "$REPO_ROOT"; then', repl: 'if false; then', test: 'hooks.test.mjs', args: ['--only', 'evryn-backend'], expect: [/evryn-backend: H14 the control-character scan still fires/] },
   // piece 1: the watcher
-  { id: 'watch-no-ledger-locks', file: 'sync/watch.mjs', find: "      const ledgers = ledgersAmong(repo, incoming);\n      const held = [];", repl: "      const ledgers = [];\n      const held = [];", test: 'watch.test.mjs', expect: [/R14 the watcher held the ledger lock/, /R14 the appender WAITED/] },
+  { id: 'watch-no-ledger-locks', file: 'sync/watch.mjs', find: "        for (const l of ledgers) {\n          const lockPath = path.join(top.stdout.trim(), l) + '.lock';\n          try {", repl: "        for (const l of []) {\n          const lockPath = path.join(top.stdout.trim(), l) + '.lock';\n          try {", test: 'watch.test.mjs', expect: [/R14 the watcher held the ledger lock/, /R14 the appender WAITED/] },
+  { id: 'B1-counter-resets-every-cycle', file: 'sync/watch.mjs', find: 'st.stuck = { cycles: (st.stuck ? st.stuck.cycles : 0) + 1, cause };', repl: 'st.stuck = { cycles: 1, cause };', test: 'watch.test.mjs', expect: [/B1 staged: cycle 5 escalates/, /B1 a different cause continues the SAME counter/] },
+  { id: 'B1-stale-ledger-lock-waits', file: 'sync/watch.mjs', find: '            if (age > STALE_LEDGER_LOCK_MS) {', repl: '            if (false) {', test: 'watch.test.mjs', expect: [/B1 a ledger lock older than/] },
+  { id: 'B1-hold-limit-ignored', file: 'sync/watch.mjs', find: '        if (t0 && Date.now() - t0 > holdLimit) {', repl: '        if (false) {', test: 'watch.test.mjs', expect: [/B1 hold limit reached before the merge/] },
+  { id: 'N5-optional-locks', file: 'sync/watch.mjs', find: "['--no-optional-locks', 'status', '--porcelain=v1'", repl: "['status', '--porcelain=v1'", test: 'watch.test.mjs', expect: [/N5 a dry-run cycle leaves .git\/index byte-identical/] },
   { id: 'watch-no-overlap-check', file: 'sync/watch.mjs', find: 'const overlap = incoming.filter((p) => dirty.has(p));', repl: 'const overlap = [];', test: 'watch.test.mjs', expect: [/R2 cycles 1-4 wait/] },
   { id: 'watch-stale-lock-never', file: 'sync/watch.mjs', find: 'export const STALE_INDEX_LOCK_MS = 2 * 60 * 1000;', repl: 'export const STALE_INDEX_LOCK_MS = 2 * 60 * 60 * 1000;', test: 'watch.test.mjs', expect: [/R5 an index.lock older than 2 minutes escalates/] },
   { id: 'watch-dryrun-merges', file: 'sync/watch.mjs', find: "    if (opts.dryRun) {\n      const mt = g(repo,", repl: "    if (false) {\n      const mt = g(repo,", test: 'watch.test.mjs', expect: [/R12 dry run changed nothing/] },
@@ -44,15 +54,22 @@ const M = [
   { id: 'setup-dry-run-writes', file: 'sync/setup.mjs', find: "if (!dry) { const r = runGit(cwd, ['config', '--local', key, value]);", repl: "if (true) { const r = runGit(cwd, ['config', '--local', key, value]);", test: 'setup.test.mjs', expect: [/S1 --dry-run/] },
 ];
 
-const only = process.argv.slice(2);
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const todo = only.length ? M.filter((m) => only.includes(m.id)) : M;
 const root = mkScratch('mutate');
 console.log(`# mutate.mjs  ${new Date().toISOString()}  ${todo.length} mutation(s); sandbox root ${root}`);
 
+// --crlf: copy every text file into the sandbox with CRLF endings (a CRLF checkout), to prove the
+// runner applies its breaks on either kind of checkout.
+const asCRLF = process.argv.includes('--crlf');
 function sandbox(name) {
   const s = path.join(root, name, 'scripts');
   fs.cpSync(path.join(SCRIPTS_DIR, 'sync'), path.join(s, 'sync'), { recursive: true });
   for (const f of ['scan-control-chars.js', 'append-entry.mjs']) fs.copyFileSync(path.join(SCRIPTS_DIR, f), path.join(s, f));
+  if (asCRLF) {
+    const walk = (p) => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const q = path.join(p, e.name); if (e.isDirectory()) walk(q); else if (/\.(mjs|js|sh|draft|md)$/.test(e.name)) fs.writeFileSync(q, fs.readFileSync(q, 'utf8').replace(/\r?\n/g, '\r\n')); } };
+    walk(s);
+  }
   return s;
 }
 function run(s, test, args = []) {
@@ -78,13 +95,22 @@ for (const m of todo) {
   const key = `${m.test} ${(m.args || []).join(' ')}`;
   const s = sandbox(`m-${m.id}`);
   const f = path.join(s, m.file);
-  const text = fs.readFileSync(f, 'utf8');
-  const n = count(text, m.find);
-  if (n !== 1) { console.log(`MUTATION ${m.id}: NOT APPLIED (the text to break occurs ${n} times in ${m.file})`); bad++; continue; }
-  const mutated = text.replace(m.find, m.repl);
-  fs.writeFileSync(f, mutated);
-  const after = fs.readFileSync(f, 'utf8');
-  const applied = count(after, m.find) === 0 && (m.repl === '' || after.includes(m.repl));
+  // LINE-ENDING-PROOF (QCA1 Gate 2 found two multi-line finds missed on a CRLF checkout): match on
+  // the LF-normalised text, then write the file back with the line endings it had.
+  const raw = fs.readFileSync(f, 'utf8');
+  const crlf = raw.includes('\r\n');
+  let text = raw.replace(/\r\n/g, '\n');
+  const pairs = m.pairs || [[m.find, m.repl]];
+  let applyErr = null;
+  for (const [find, repl] of pairs) {
+    const n = count(text, find);
+    if (n !== 1) { applyErr = `the text to break occurs ${n} times in ${m.file}: ${JSON.stringify(find.slice(0, 60))}`; break; }
+    text = text.replace(find, repl);
+  }
+  if (applyErr) { console.log(`MUTATION ${m.id}: NOT APPLIED (${applyErr})`); bad++; continue; }
+  fs.writeFileSync(f, crlf ? text.replace(/\n/g, '\r\n') : text);
+  const after = fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+  const applied = pairs.every(([find, repl]) => count(after, find) === 0 && (repl === '' || after.includes(repl)));
   if (!applied) { console.log(`MUTATION ${m.id}: the break did not apply`); bad++; continue; }
   const base = baselines.get(key);
   const r = run(s, m.test, m.args);

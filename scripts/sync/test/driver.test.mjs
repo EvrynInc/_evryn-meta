@@ -45,6 +45,10 @@ for (const [label, nl] of [['LF', '\n'], ['CRLF', '\r\n']]) {
   const r = direct(DRIVER, O, A, B);
   R.t('D5 a file with no final newline stays without one', r.status === 0 && r.out === `# Log\n- ours\n- theirs\n${CANARY}`, JSON.stringify(r));
 }
+{ // N7 (QCA1): theirs appends after a final line that has no newline; the line must gain one
+  const r = direct(DRIVER, `# L\nC`, `# L\nC`, `# L\nC\nX`);
+  R.t('D8 an append after a final line with no newline gives that line a newline (no "CX" run-on)', r.status === 0 && r.out === '# L\nC\nX', JSON.stringify(r));
+}
 { // control: the proven prototype rewrites a CRLF file to LF, the defect this driver fixes
   const nl = '\r\n', L = (...xs) => xs.map((x) => x + nl).join('');
   const r = direct(PROTO, L('# Log', CANARY), L('# Log', '- ours', CANARY), L('# Log', '- theirs', CANARY));
@@ -122,7 +126,9 @@ function scenario(label, { autocrlf, stored }) {
   gitOk(desktop, ['commit', '-q', '-m', 'D2', '--', 'log.md']); gitOk(desktop, ['fetch', '-q']);
   const pre = git(desktop, ['merge-tree', '--write-tree', 'HEAD', 'origin/main']);
   R.t('G4 (T8) rewrite vs append: the dry run predicts a conflict', pre.status === 1, pre.out);
-  // T12: the attribute with NO driver configured is a plain conflict, never a silent merge
+  // T12: the attribute with NO driver configured falls back to git's own text merge (QCA1 C1). Two
+  // appends at the SAME place (above the canary) are adjacent edits, so that is a conflict, never a
+  // silent union; edits far apart in the file would merge as git always merges text.
   gitOk(desktop, ['config', '--unset', 'merge.appendonly.driver']);
   const appendBoth = fs.mkdtempSync(path.join(base, 'git-t12-'));
   const c = remoteWithClones(appendBoth, ['a', 'b'], (d) => {
@@ -133,7 +139,7 @@ function scenario(label, { autocrlf, stored }) {
   appendAboveCanary(path.join(c.a, 'log.md'), '- a'); gitOk(c.a, ['commit', '-q', '-m', 'a', '--', 'log.md']); gitOk(c.a, ['push', '-q', 'origin', 'main']);
   appendAboveCanary(path.join(c.b, 'log.md'), '- b'); gitOk(c.b, ['commit', '-q', '-m', 'b', '--', 'log.md']); gitOk(c.b, ['fetch', '-q']);
   const t12 = git(c.b, ['merge-tree', '--write-tree', 'HEAD', 'origin/main']);
-  R.t('G5 (T12) the attribute without the driver configured gives a conflict (fails closed)', t12.status === 1, t12.out);
+  R.t('G5 (T12) the attribute without the driver configured: two appends above the canary conflict (git\'s text merge, adjacent edits)', t12.status === 1, t12.out);
 }
 R.done();
 
