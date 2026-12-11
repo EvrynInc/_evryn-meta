@@ -1,0 +1,36 @@
+# P6 watcher shapes  (2026-12-11T03:35:30.374Z)
+     round 1 simultaneous: laptop exit 0 :: 2026-12-10 19:35:32 laptop: pushed 1 commit(s) | desktop exit 0 :: 2026-12-10 19:35:32 desktop: push refused (1/3): To C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/q1-rG1J/p6-t4cnao/two-z3V4TB/remote.git
+     round 2 simultaneous: laptop exit 0 :: 2026-12-10 19:35:33 laptop: pushed 1 commit(s) | desktop exit 0 :: 2026-12-10 19:35:34 desktop: merged 1 commit(s) (merge commit, 1 ledger lock(s)); locks held 610 ms; push refused (2/3): To C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/q1-rG1J/p6-t4cnao/two-z3V4TB/remote.git
+     round 3 simultaneous: laptop exit 0 :: 2026-12-10 19:35:35 laptop: pushed 1 commit(s) | desktop exit 3 :: desktop: `main` won't push (`To C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/q1-rG1J/p6-t4cnao/two-z3V4TB/remote.git`); this machine is `5` commits ahead.
+     round 4 simultaneous: laptop exit 0 :: 2026-12-10 19:35:37 laptop: pushed 1 commit(s) | desktop exit 3 :: desktop: `main` won't push (`To C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/q1-rG1J/p6-t4cnao/two-z3V4TB/remote.git`); this machine is `7` commits ahead.
+     settle 1: laptop 0 :: 2026-12-10 19:35:38 laptop: up to date | desktop 0 :: 2026-12-10 19:35:39 desktop: merged 1 commit(s) (merge commit, 1 ledger lock(s)); locks held 342 ms; pushed 8 commit(s)
+     settle 2: laptop 0 :: 2026-12-10 19:35:40 laptop: merged 8 commit(s) (fast-forward, 1 ledger lock(s)); locks held 135 ms | desktop 0 :: 2026-12-10 19:35:41 desktop: up to date
+     settle 3: laptop 0 :: 2026-12-10 19:35:41 laptop: up to date | desktop 0 :: 2026-12-10 19:35:42 desktop: up to date
+     converged: laptop=7d3c1e6b desktop=7d3c1e6b remote=7d3c1e6b; merge commits on main: 4
+PASS P6.1 two simultaneous watchers converge: same HEAD on both and the remote, all 8 entries, one canary, no MERGE_HEAD left
+     incoming 1 line(s), seat appends 1: watcher 0; seat commit exit 1 (refused); other machine's entry kept or commit refused
+     incoming 2 line(s), seat appends 2: watcher 0; seat commit exit 1 (refused); other machine's entry kept or commit refused
+     incoming 3 line(s), seat appends 3: watcher 0; seat commit exit 1 (refused); other machine's entry kept or commit refused
+     incoming 1 line(s), seat appends 2: watcher 0; seat commit exit 1 (refused); other machine's entry kept or commit refused
+     incoming 2 line(s), seat appends 1: watcher 0; seat commit exit 1 (refused); other machine's entry kept or commit refused
+     incoming 4 line(s), seat appends 4: watcher 0; seat commit exit 1 (refused); other machine's entry kept or commit refused
+FAIL P6.3 FINDING CHECK: a 1-line incoming entry overwritten by a stale 1-line Edit-tool append is COMMITTED by the hook as "1 in-place correction" (F2 defeats F3's detection)
+     detail: warning: in the working copy of 'shared/current-state/current-state.md', LF will be replaced by CRLF the next time Git touches it
+             warning: in the working copy of 'shared/current-state/current-state.md', LF will be replaced by CRLF the next time Git touches it
+               scanned 4 tracked text files in evryn-team-workspace
+               CLEAN — no stray control characters
+             sync commit-msg: REFUSED.
+               A ledger (a file marked merge=appendonly in .gitattributes) may only grow, with at most 3 lines corrected in place:
+               - shared/current-state/current-state.md: old line 6 ("- LAPTOP entry line 1") is gone: nothing in its place resembles it, so it counts as removed, not corrected
+               Append your entry instead of rewriting. If the file was rewritten by accident (a stale copy written back,
+               a whole-file Write), restore it and append:  git checkout -- <path>
+               Only a protocol may rewrite a ledger whole, and only with its archive copy: standup-protocol for shared/current-state/current-state.md.
+               If you have looked at this and the commit is right: git commit --no-verify
+             
+PASS P6.4 control: 2 incoming lines replaced by 1 is refused (a deletion)
+PASS P6.4b control: 4 replaced by 4 is refused (over the 3-correction limit)
+     watcher on "logs/day one café.md": exit 0 :: 2026-12-10 19:36:19 desktop: merged 1 commit(s) (merge commit, 1 ledger lock(s)); locks held 437 ms; pushed 2 commit(s)
+PASS P6.5 a ledger named with a space and "é": the watcher locks it (1 ledger lock) and unions both entries
+     no driver configured, non-adjacent edits (title vs append): merge-tree exit 0
+PASS P6.6 RECORDED: with the attribute but NO driver, git falls back to its text merge, so non-adjacent edits merge CLEAN (T12/G5's "fails closed" holds only for adjacent edits)
+# 5 passed, 1 failed

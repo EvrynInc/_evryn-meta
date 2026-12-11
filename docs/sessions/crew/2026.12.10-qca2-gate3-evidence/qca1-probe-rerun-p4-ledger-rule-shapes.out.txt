@@ -1,0 +1,69 @@
+# P4 ledger rule and commit-msg hook: shapes  (2026-12-11T03:34:56.726Z)
+     real ledgers (read-only, HEAD b9df2839): 28
+       2089 lines  ok=true  2 ms  shared/projects/helm/2026/check-in-logs/2026.12.02-check-in-log.md  (1 in-place correction(s))
+       1960 lines  ok=true  4 ms  shared/current-state/current-state.md  (1 in-place correction(s))
+       1891 lines  ok=true  3 ms  shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md  (1 in-place correction(s))
+       1240 lines  ok=true  1 ms  shared/projects/helm/2026/check-in-logs/2026.11.23-check-in-log.md  (1 in-place correction(s))
+       1175 lines  ok=true  1 ms  shared/projects/helm/2026/check-in-logs/2026.12.01-check-in-log.md  (1 in-place correction(s))
+       1018 lines  ok=false  1 ms  shared/projects/helm/2026/check-in-logs/evidence/2026.12.09-check-in-log-evidence.md  (old line 6 ("") is gone: nothing in its place resembles it, so it counts as removed, not corrected)
+       870 lines  ok=true  2 ms  shared/projects/helm/2026/check-in-logs/2026.11.24-check-in-log.md  (1 in-place correction(s))
+       783 lines  ok=false  1 ms  shared/projects/helm/2026/check-in-logs/evidence/2026.12.04-check-in-log-evidence.md  (old line 6 ("") is gone: nothing in its place resembles it, so it counts as removed, not corrected)
+     honest "one correction near the top + one append" refused in 5 of 28 real ledgers
+       synthetic 500-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 1000-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 1500-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 1900-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 1990-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 2000-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 2010-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 2100-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 3000-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+       synthetic 5000-entry ledger, one correction at the top + one append: ok=true (1 in-place correction(s))
+FAIL P4.1 FINDING CHECK: F2's own honest case (one correction + one append) is REFUSED once a ledger passes ~2,000 lines (MAX_CELLS)
+     detail: cliff at null
+PASS P4.2 ...while the same two edits as two separate commits each pass
+     append that also drops the final newline: ok=false (the file's last line lost its newline (an append that dropped the final newline); restore it)
+PASS P4.3 RECORDED: an append whose writer drops the file's final newline is refused as "a line was deleted"
+     refusal prints: undefined
+FAIL P4.4 FINDING CHECK: copying the trailer the refusal message prints commits an ACCIDENTAL rewrite (entries lost), no standup involved
+     detail: warning: in the working copy of 'shared/current-state/current-state.md', LF will be replaced by CRLF the next time Git touches it
+             warning: in the working copy of 'shared/current-state/current-state.md', LF will be replaced by CRLF the next time Git touches it
+               scanned 4 tracked text files in evryn-team-workspace
+               CLEAN — no stray control characters
+             sync commit-msg: REFUSED.
+               A ledger (a file marked merge=appendonly in .gitattributes) may only grow, with at most 3 lines corrected in place:
+               - shared/current-state/current-state.md: more than 3 old lines are removed or changed (the first difference is at old line 1)
+               Append your entry instead of rewriting. If the file was rewritten by accident (a stale copy written back,
+               a whole-file Write), restore it and append:  git checkout -- <path>
+               Only a protocol may rewrite a ledger whole, and only with its archive copy: standup-protocol for shared/current-state/current-state.md.
+               If you have looked at this and the commit is right: git commit --no-verify
+             
+PASS P4.5a a check-in log rewrite without a trailer is refused
+FAIL P4.5 FINDING CHECK: "standup-protocol" also sanctions wiping a CHECK-IN LOG (not path-scoped to current-state.md)
+     detail: warning: in the working copy of 'shared/projects/helm/2026/check-in-logs/2026.12.10-check-in-log.md', LF will be replaced by CRLF the next time Git touches it
+             warning: in the working copy of 'shared/projects/helm/2026/check-in-logs/2026.12.10-check-in-log.md', LF will be replaced by CRLF the next time Git touches it
+               scanned 5 tracked text files in evryn-team-workspace
+               CLEAN — no stray control characters
+             sync commit-msg: REFUSED.
+               A Ledger-Rewrite trailer is wrong:
+               - standup-protocol may not rewrite shared/projects/helm/2026/check-in-logs/2026.12.10-check-in-log.md (it rewrites only shared/current-state/current-state.md)
+               If you have looked at this and the commit is right: git commit --no-verify
+             
+     trailer NOT in the last paragraph: exit 1 (expected refused: interpret-trailers reads only the trailer block)
+PASS P4.6 a trailer outside the final trailer block does not count
+FAIL P4.7 FINDING CHECK: with .gitattributes edited but NOT committed, a by-path ledger wipe passes (check-attr reads the working tree, not the commit)
+     detail: warning: in the working copy of 'shared/current-state/current-state.md', LF will be replaced by CRLF the next time Git touches it
+             warning: in the working copy of 'shared/current-state/current-state.md', LF will be replaced by CRLF the next time Git touches it
+               scanned 5 tracked text files in evryn-team-workspace
+               CLEAN — no stray control characters
+             sync commit-msg: REFUSED.
+               A ledger (a file marked merge=appendonly in .gitattributes) may only grow, with at most 3 lines corrected in place:
+               - shared/current-state/current-state.md: more than 3 old lines are removed or changed (the first difference is at old line 1)
+               Append your entry instead of rewriting. If the file was rewritten by accident (a stale copy written back,
+               a whole-file Write), restore it and append:  git checkout -- <path>
+               Only a protocol may rewrite a ledger whole, and only with its archive copy: standup-protocol for shared/current-state/current-state.md.
+               If you have looked at this and the commit is right: git commit --no-verify
+             
+     check-attr with a nested merge=union line: shared/current-state/current-state.md: merge: union
+PASS P4.8 RECORDED: a nested `merge=union` line silently un-ledgers current-state.md (no grows-only check, no watcher lock, and union merges interleave a rewrite with an append, T8)
+# 5 passed, 4 failed

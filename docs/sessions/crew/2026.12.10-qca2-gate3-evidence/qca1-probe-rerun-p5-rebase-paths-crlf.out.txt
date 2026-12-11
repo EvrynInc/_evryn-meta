@@ -1,0 +1,44 @@
+# P5 pre-rebase forms, ledger paths, CRLF-stored ledger  (2026-12-11T03:35:09.978Z)
+     git rebase (no argument; upstream from tracking) on an unpushed lane: exit 0 :: Rebasing (1/1)Successfully rebased and updated refs/heads/lane.
+PASS P5.1 a no-argument `git rebase` of an unpushed lane is allowed
+     git pull --rebase on an unpushed lane: exit 0 :: Rebasing (1/2)Rebasing (2/2)Successfully rebased and updated refs/heads/lane.
+PASS P5.2 `git pull --rebase` on an unpushed lane is allowed
+     git rebase -i --root (rewrites pushed history too): exit 1 :: sync pre-rebase: REFUSED: 3 of the 5 commit(s) it would rewrite on 'lane' are already pushed (reachable from a remote-tracking ref).
+PASS P5.3 `rebase --root` (it would rewrite pushed commits) is refused
+FAIL P5.3b FINDING CHECK: ...but by the INTERNAL ERROR path (git hands the hook "--root" as $1), not the pushed-commit rule
+     detail: sync pre-rebase: REFUSED: 3 of the 5 commit(s) it would rewrite on 'lane' are already pushed (reachable from a remote-tracking ref).
+               A rebase gives every rewritten commit a new id; our docs cite ids, and a pushed commit may
+               already be on the other machine. Bring the other side's work in with a MERGE instead:
+                   git pull --no-rebase            (team CLAUDE.md's rule for a refused push)
+                   git merge <upstream>            (for a lane branch)
+               If you have looked at this and the rebase is right: git rebase --no-verify ...
+             error: The pre-rebase hook refused to rebase.
+             
+     rebase -i --root on a never-pushed branch: exit 0 :: Rebasing (1/2)Rebasing (2/2)Successfully rebased and updated refs/heads/topic.
+FAIL P5.3c FINDING CHECK: a never-pushed branch's `rebase --root` is also refused (a false refusal; the ruled scope allows it)
+     detail: Rebasing (1/2)Rebasing (2/2)Successfully rebased and updated refs/heads/topic.
+             
+     git rebase --onto origin/main HEAD~1 (one unpushed commit): exit 0 :: Rebasing (1/1)Successfully rebased and updated refs/heads/lane.
+     git rebase origin/main main (explicit branch arg, from main): exit 1 :: sync pre-rebase: REFUSED: the branch being rebased is main.
+PASS P5.4 `git rebase origin/main main` is refused (branch is main)
+     git rebase origin/main main while ON lane (the branch arg names main): exit 1 :: sync pre-rebase: REFUSED: the branch being rebased is main.
+PASS P5.5 ...and from another branch too
+PASS P5.6 a new ledger whose name has a space and "é" commits
+     check-attr: "shared/projects/helm/2026/justin-time/day one caf\303\251.md": merge: unspecified
+FAIL P5.7 rewriting it is refused (the hook sees the non-ASCII path)
+     detail: [main 6ae8f87] wipe
+              1 file changed, 1 insertion(+), 3 deletions(-)
+             warning: in the working copy of 'shared/projects/helm/2026/justin-time/day one café.md', LF will be replaced by CRLF the next time Git touches it
+             warning: in the working copy of 'shared/projects/helm/2026/justin-time/day one café.md', LF will be replaced by CRLF the next time Git touches it
+               scanned 4 tracked text files in evryn-team-workspace
+               CLEAN — no stray control characters
+             
+PASS P5.8 appending to it passes
+PASS P5.9 a pure rename (R100) of a ledger passes
+     moving a ledger OUT of the ledger patterns (to shared/archive/day-one.md): exit 0 :: [main da64c53] archive
+PASS P5.10 RECORDED: moving a ledger out of the patterns passes (it is a rename; afterwards the file is no longer a ledger)
+PASS P5.11 RECORDED: ...and the moved file can then be wiped with no trailer (two commits, no --no-verify)
+     stored eol: i/crlf  w/crlf  attr/                 	shared/projects/helm/2026/justin-time/crlf.md
+PASS P5.12 a CRLF-stored ledger: one correction + an append passes
+PASS P5.13 converting a CRLF-stored ledger to LF (no content change) passes (endings are not content)
+# 12 passed, 3 failed

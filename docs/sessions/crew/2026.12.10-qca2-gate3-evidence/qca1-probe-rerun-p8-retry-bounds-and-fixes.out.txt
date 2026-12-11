@@ -1,0 +1,24 @@
+# P8 retry bounds, a fix sketch on a copy, abort with a dirty tree  (2026-12-11T03:36:30.424Z)
+     cycle 1: exit 3 :: desktop: `log.md.lock` has been held for `10m 0s old`, past append-entry.mjs's 2-minute stale rule, so every merge touching `log.md` is blocked. I did not break it. If no append is running, remove it: `rm "C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/q1-Rx6B/p8-HkDTyK/stale-hK0lFa/desktop/log.md.lock"`.
+     cycle 2: exit 3 :: desktop: `log.md.lock` has been held for `10m 1s old`, past append-entry.mjs's 2-minute stale rule, so every merge touching `log.md` is blocked. I did not break it. If no append is running, remove it: `rm "C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/q1-Rx6B/p8-HkDTyK/stale-hK0lFa/desktop/log.md.lock"`.
+     cycle 3: exit 3 :: desktop: `log.md.lock` has been held for `10m 1s old`, past append-entry.mjs's 2-minute stale rule, so every merge touching `log.md` is blocked. I did not break it. If no append is running, remove it: `rm "C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/q1-Rx6B/p8-HkDTyK/stale-hK0lFa/desktop/log.md.lock"`.
+     cycle 4: exit 3 :: desktop: `log.md.lock` has been held for `10m 2s old`, past append-entry.mjs's 2-minute stale rule, so every merge touching `log.md` is blocked. I did not break it. If no append is running, remove it: `rm "C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/q1-Rx6B/p8-HkDTyK/stale-hK0lFa/desktop/log.md.lock"`.
+     cycle 5: exit 3 :: desktop: `log.md.lock` has been held for `10m 3s old`, past append-entry.mjs's 2-minute stale rule, so every merge touching `log.md` is blocked. I did not break it. If no append is running, remove it: `rm "C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/q1-Rx6B/p8-HkDTyK/stale-hK0lFa/desktop/log.md.lock"`.
+     cycle 6: exit 3 :: desktop: `log.md.lock` has been held for `10m 3s old`, past append-entry.mjs's 2-minute stale rule, so every merge touching `log.md` is blocked. I did not break it. If no append is running, remove it: `rm "C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/q1-Rx6B/p8-HkDTyK/stale-hK0lFa/desktop/log.md.lock"`.
+     cycle 7: exit 3 :: desktop: `log.md.lock` has been held for `10m 4s old`, past append-entry.mjs's 2-minute stale rule, so every merge touching `log.md` is blocked. I did not break it. If no append is running, remove it: `rm "C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/q1-Rx6B/p8-HkDTyK/stale-hK0lFa/desktop/log.md.lock"`.
+     cycle 8: exit 3 :: desktop: `log.md.lock` has been held for `10m 5s old`, past append-entry.mjs's 2-minute stale rule, so every merge touching `log.md` is blocked. I did not break it. If no append is running, remove it: `rm "C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/q1-Rx6B/p8-HkDTyK/stale-hK0lFa/desktop/log.md.lock"`.
+FAIL P8.1 FINDING CHECK: a 10-minute-old ledger lock: 8 cycles, never merged, never escalated (silent indefinite wait; append-entry would call it stale at 2 min)
+FAIL P8.2 the fix applied to the scratch copy (proof: the cached form is now present once)
+PASS P8.3 with --cached, the same uncommitted-attribute wipe (P4.7) is REFUSED
+PASS P8.4 ...and an ordinary append still passes under --cached
+FAIL P8.5 ...and a pattern-matched ledger rewrite is still refused under --cached
+     detail: [main 5504084] jt wipe
+              1 file changed, 1 insertion(+), 3 deletions(-)
+             warning: in the working copy of 'shared/projects/helm/2026/justin-time/new.md', LF will be replaced by CRLF the next time Git touches it
+             warning: in the working copy of 'shared/projects/helm/2026/justin-time/new.md', LF will be replaced by CRLF the next time Git touches it
+               scanned 5 tracked text files in evryn-team-workspace
+               CLEAN — no stray control characters
+             
+     hook-refused merge with a dirty unrelated file: exit 3 :: evryn-team-workspace: Unknown state: my merge stopped part-way (sync commit-msg: REFUSED. (probe sabotage)); I aborted my own merge, so the folder is as I found it. ## main...origin/main [ahead 1, behind 1] |  M README.md | ?? shared/current-state/current-state.md.lock.
+PASS P8.6 after the watcher aborts its own refused merge, the seat's unrelated uncommitted edit is intact and nothing is mid-merge
+# 3 passed, 3 failed

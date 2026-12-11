@@ -1,0 +1,7 @@
+p1-sibling-commit-apis exit 1
+p2-watcher-staged-index exit 1
+p4-ledger-rule-shapes exit 1
+p5-rebase-paths-crlf exit 1
+p6-watcher-shapes exit 1
+p7-failsafe exit 1
+p8-retry-bounds-and-fixes exit 1

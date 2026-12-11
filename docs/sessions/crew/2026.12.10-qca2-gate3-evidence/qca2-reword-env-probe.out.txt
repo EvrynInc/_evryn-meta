@@ -1,0 +1,12 @@
+args=[.git/COMMIT_EDITMSG message] GIT_REFLOG_ACTION=[<unset>] GIT_DIR=[<unset>] rebase-merge=no
+args=[.git/COMMIT_EDITMSG message] GIT_REFLOG_ACTION=[<unset>] GIT_DIR=[<unset>] rebase-merge=no
+args=[.git/COMMIT_EDITMSG message] GIT_REFLOG_ACTION=[<unset>] GIT_DIR=[<unset>] rebase-merge=no
+== rebase -i, reword on line 2
+args=[.git/COMMIT_EDITMSG commit HEAD] GIT_REFLOG_ACTION=[rebase (reword)] GIT_DIR=[<unset>] rebase-merge=yes
+== rebase -i, squash on line 2
+args=[.git/COMMIT_EDITMSG message] GIT_REFLOG_ACTION=[rebase (squash)] GIT_DIR=[<unset>] rebase-merge=yes
+== rebase -i, fixup on line 2
+  (rebase exit non-zero)
+== user: git commit --amend --no-edit
+args=[.git/COMMIT_EDITMSG commit HEAD] GIT_REFLOG_ACTION=[<unset>] GIT_DIR=[<unset>] rebase-merge=no
+QCA1 metric 1: prefix+suffix 18 >= half shorter 10.5 -> true | metric 2: edit-distance 4 ratio 0.818 >= 0.5 -> true

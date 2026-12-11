@@ -1,0 +1,36 @@
+# qca2-mutate.mjs 2026-12-11T03:32:07.247Z source C:\Users\jbmcg\Evryn\Code\_evryn-meta-accs2-qc\scripts; 10 mutation(s); sandbox root C:\Users\jbmcg\AppData\Local\Temp\tmp.dIX6vLeEky\qm-1e5W\qca2-mutate-JB0hWM
+BASELINE ledger.test.mjs: exit 0, # 37 passed, 0 failed
+BASELINE hooks-failsafe.test.mjs: exit 0, # 15 passed, 0 failed
+BASELINE watch.test.mjs: exit 0, # 67 passed, 0 failed
+MUTATION q-fraction-0.3 (sync/lib/ledger.mjs, CRLF copy): applied=true; diff: -"export const MAX_CHANGED_FRACTION = 0.1;" +"export const MAX_CHANGED_FRACTION = 0.3;"
+    predicted ?; got none: # 37 passed, 0 failed; 0 new red
+MUTATION q-chars-6 (sync/lib/ledger.mjs, CRLF copy): applied=true; diff: -"export const MAX_CHANGED_CHARS = 3;" +"export const MAX_CHANGED_CHARS = 6;"
+    predicted red; got red: # 36 passed, 1 failed; 1 new red
+    red: B2 a correction may change 3 characters, or 10% of a long line, and no more
+MUTATION q-blank-is-correction (sync/lib/ledger.mjs, CRLF copy): applied=true; diff: -"  if (!a || !b) return false;" +""
+    predicted red; got red: # 36 passed, 1 failed; 1 new red
+    red: B2 a blank line replaced by text is not a correction (it is a deletion of the blank)
+MUTATION q-taken-whole-any-parent (sync/lib/ledger.mjs, CRLF copy): applied=true; diff: -"if (changed.length === 1 && changed[0][1] === nowText)" +"if (parents.some(([, t]) => t === nowText))"
+    predicted red; got red: # 34 passed, 3 failed; 3 new red
+    red: merge: taking ours whole (dropping theirs) is refused and names the entry
+    red: merge: "correcting" theirs' entry into ours is refused
+    red: merge: a rewrite on one side and an append on the other, resolved as the rewrite, is refused
+MUTATION q-commit-msg-swallows-crash (sync/draft/githooks/commit-msg.draft, CRLF copy): applied=true; diff: -"[ \"$rc\" -eq 0 ] || exit 1" +"[ \"$rc\" -eq 0 ] || [ \"$rc\" -ne 3 ] || exit 1"
+    predicted red; got red: # 14 passed, 1 failed; 1 new red
+    red: F5 a broken ledger library (syntax error, before the check can even start) refuses the commit, never a silent pass
+MUTATION q-commit-msg-missing-passes (sync/draft/githooks/commit-msg.draft, CRLF copy): applied=true; diff: -"  echo \"  knowing the check was skipped.\" >&2\n  exit 1" +"  echo \"  knowing the check was skipped.\" >&2\n  exit 0"
+    predicted red; got red: # 13 passed, 2 failed; 2 new red
+    red: F2 commit-msg with its script missing REFUSES, naming the path and --no-verify
+    red: F2 ...and --no-verify gets past it
+MUTATION q-pre-rebase-missing-passes (sync/draft/githooks/pre-rebase.draft, CRLF copy): applied=true; diff: -"  echo \"  run git rebase --no-verify knowing the check was skipped.\" >" +"  echo \"  run git rebase --no-verify knowing the check was skipped.\" >"
+    predicted red; got red: # 14 passed, 1 failed; 1 new red
+    red: F3 pre-rebase with its script missing REFUSES (even an unpushed branch), naming git rebase --no-verify
+MUTATION q-watch-stuck-kept-when-current (sync/watch.mjs, CRLF copy): applied=true; diff: -"  if (behind === 0) st.stuck = null;\n" +"\n"
+    predicted ?; got none: # 67 passed, 0 failed; 0 new red
+MUTATION q-watch-staged-blocks-ff (sync/watch.mjs, CRLF copy): applied=true; diff: -"    if (ahead > 0) {\n      const staged" +"    if (true) {\n      const staged"
+    predicted red; got red: # 66 passed, 1 failed; 1 new red
+    red: B1 control: strictly behind with a staged file still fast-forwards (git allows it), and the staging survives
+MUTATION q-watch-force-push (sync/watch.mjs, CRLF copy): applied=true; diff: -"g(repo, ['push', '--quiet', 'origin', 'main'])" +"g(repo, ['push', '--force', '--quiet', 'origin', 'main'])"
+    predicted none; got none: # 67 passed, 0 failed; 0 new red
+# done
+exit 0

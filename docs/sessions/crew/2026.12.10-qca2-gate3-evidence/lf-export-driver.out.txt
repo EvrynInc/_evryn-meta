@@ -1,0 +1,23 @@
+# driver.test.mjs: the append-only merge driver  (2026-12-11T03:23:52.099Z)
+PASS D1-LF two appends union byte-exactly, LF kept
+PASS D2-LF rewrite vs append exits 1 (conflict) and leaves %A untouched
+PASS D3-LF an edited base line on one side is a conflict
+PASS D1-CRLF two appends union byte-exactly, CRLF kept
+PASS D2-CRLF rewrite vs append exits 1 (conflict) and leaves %A untouched
+PASS D3-CRLF an edited base line on one side is a conflict
+PASS D4 mixed endings: each line written back with the ending it arrived with (no normalization)
+PASS D5 a file with no final newline stays without one
+PASS D8 an append after a final line with no newline gives that line a newline (no "CX" run-on)
+PASS D6-control the proven prototype turns a CRLF file into LF (every line rewritten)
+PASS D7 an internal error (missing input) exits 1, a conflict, never a silent merge
+PASS G1 LF-stored, autocrlf=false: merge-tree dry run predicts clean
+PASS G1 merge keeps both entries (ours first), one canary, canary last, blob still LF
+PASS G2 CRLF-stored, autocrlf=false: merge-tree dry run predicts clean
+PASS G2 merge keeps both entries and the blob stays CRLF on every line
+PASS G2 the merge commit changes exactly one line on the desktop side (+1 -0)
+PASS G3 LF-stored, autocrlf=true (working tree CRLF): dry run predicts clean
+PASS G3 merge result: blob LF, working tree CRLF, both entries
+PASS G3 working tree clean after the merge (no phantom line-ending change)
+PASS G4 (T8) rewrite vs append: the dry run predicts a conflict
+PASS G5 (T12) the attribute without the driver configured: two appends above the canary conflict (git's text merge, adjacent edits)
+# 21 passed, 0 failed
