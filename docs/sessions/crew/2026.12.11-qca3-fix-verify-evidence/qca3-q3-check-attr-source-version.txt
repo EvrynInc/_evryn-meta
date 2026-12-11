@@ -1,0 +1,18 @@
+# git 2.52.0.windows.1 release notes, /mingw64/share/doc/git-doc/RelNotes/2.40.0.adoc lines 36-40 (read, not grepped for the conclusion):
+   protects the index file from bit flipping.
+
+ * "git check-attr" learned to take an optional tree-ish to read the
+   .gitattributes file from.
+
+
+# git check-attr -h on this machine:
+usage: git check-attr [--source <tree-ish>] [-a | --all | <attr>...] [--] <pathname>...
+   or: git check-attr --stdin [-z] [--source <tree-ish>] [-a | --all | <attr>...]
+
+    -a, --[no-]all        report all attributes set on file
+    --[no-]cached         use .gitattributes only from the index
+    --[no-]stdin          read file names from stdin
+    -z                    terminate input and output records by a NUL character
+    --[no-]source <tree-ish>
+                          which tree-ish to check attributes at
+

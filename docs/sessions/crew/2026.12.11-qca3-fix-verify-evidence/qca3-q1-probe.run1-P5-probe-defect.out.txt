@@ -1,0 +1,41 @@
+# qca3-q1-probe  2026-12-11T15:55:17.721Z  git version 2.52.0.windows.1  draft: C:/Users/jbmcg/AppData/Local/Temp/tmp.Wnxl3lLMCu/scripts/sync/draft/githooks/prepare-commit-msg.draft
+     P1 args=[.git/COMMIT_EDITMSG message] GIT_DIR=[<unset>] pwd=[/tmp/tmp.xzCi947Cis/q1-6rGJuG/p1] dotgit=[dir]
+     P1 args=[.git/COMMIT_EDITMSG message] GIT_DIR=[<unset>] pwd=[/tmp/tmp.xzCi947Cis/q1-6rGJuG/p1] dotgit=[dir]
+     P1 main checkout, plain amend:
+     P1 args=[.git/COMMIT_EDITMSG commit HEAD] GIT_DIR=[<unset>] pwd=[/tmp/tmp.xzCi947Cis/q1-6rGJuG/p1] dotgit=[dir]
+     P1 main checkout, rebase -i reword:
+     P1 args=[.git/COMMIT_EDITMSG commit HEAD] GIT_DIR=[<unset>] pwd=[/tmp/tmp.xzCi947Cis/q1-6rGJuG/p1] dotgit=[dir]
+     P1 linked worktree, plain amend:
+     P1 args=[C:/Users/jbmcg/AppData/Local/Temp/tmp.xzCi947Cis/q1-6rGJuG/p1/.git/worktrees/p1-wt/COMMIT_EDITMSG commit HEAD] GIT_DIR=[C:/Users/jbmcg/AppData/Local/Temp/tmp.xzCi947Cis/q1-6rGJuG/p1/.git/worktrees/p1-wt] pwd=[/tmp/tmp.xzCi947Cis/q1-6rGJuG/p1-wt] dotgit=[file]
+     P1 linked worktree, rebase -i reword:
+     P1 args=[C:/Users/jbmcg/AppData/Local/Temp/tmp.xzCi947Cis/q1-6rGJuG/p1/.git/worktrees/p1-wt/COMMIT_EDITMSG commit HEAD] GIT_DIR=[C:/Users/jbmcg/AppData/Local/Temp/tmp.xzCi947Cis/q1-6rGJuG/p1/.git/worktrees/p1-wt] pwd=[/tmp/tmp.xzCi947Cis/q1-6rGJuG/p1-wt] dotgit=[file]
+     P2 the .git file as git wrote it: "gitdir: C:/Users/jbmcg/AppData/Local/Temp/tmp.xzCi947Cis/q1-6rGJuG/p2/.git/worktrees/p2-wt\n"
+     P2 git still reads the CRLF .git file: status exit 0
+     P2 reword in that worktree: exit 0; rebase left in progress: false; Rebasing (2/2)Successfully rebased and updated refs/heads/w2.
+PASS P2 a reword in a linked worktree whose .git file ends in CRLF completes [finding if FAIL: the hook keeps a \r]
+     P2b reword with GIT_DIR unset for the hook, CRLF .git file: exit 1; in progress: true
+FAIL P2b with GIT_DIR unset, the draft's gitdir:-file branch on a CRLF .git file still finds the rebase [finding if FAIL: the read keeps a \r]
+     detail: Rebasing (2/2)sync prepare-commit-msg: REFUSED: this is 'git commit --amend' (or -c/-C HEAD), which replaces the /   last commit and gives it a new id. Make a new commit instead: /       git commit -m "<message>" -- <path> [<path> ...] /   (--no-verify does not skip this check.) / You can amend the commit now, with / 
+PASS P2c control: with GIT_DIR unset and the .git file as git wrote it (LF), the gitdir:-file branch finds the rebase
+     P3 the .git file: "gitdir: ../p3/.git/worktrees/p3-wt\n"
+PASS P3 a reword in a worktree with a RELATIVE gitdir completes
+PASS P3 ...and a plain amend there is refused
+     P4 worktree stopped at an edit step: rebase exit 0; in progress: true
+PASS P4 a plain amend in the MAIN checkout while a LINKED worktree is mid-rebase is refused
+     P4 main checkout stopped at an edit step: exit 0; in progress: true
+PASS P4 a plain amend in a LINKED worktree while the MAIN checkout is mid-rebase is refused
+     P5 rebase stopped on a conflict: exit 1; HEAD is main's tip: true
+FAIL P5 [consequence] an amend while a rebase is stopped on a CONFLICT passes (not only at edit steps)
+     detail: U	c.txt / error: Committing is not possible because you have unmerged files. / hint: Fix them up in the work tree, and then use 'git add/rm <file>' / hint: as appropriate to mark resolution and make a commit. / fatal: Exiting because of an unresolved conflict.
+     P5 ...and what it amended: main's own tip 4edcbdaf, which HEAD pointed at (main itself is unmoved: true)
+     P6 git am on main stopped on its first patch: exit 128; rebase-apply present: true; HEAD is the pushed commit: true
+PASS P6 [consequence] an amend while `git am` is stopped on its FIRST patch passes, and REWRITES main's pushed tip
+     P6 main moved 5a225d80 -> d47ce9b1; origin/main still 5a225d80; is the pushed commit an ancestor of main now: false
+     P6 after git am --abort, main is d47ce9b1 (abort restores ORIG_HEAD: false)
+     P7 git status with an empty stale rebase-apply/:   (all conflicts fixed: run "git rebase --continue")
+PASS P7 [consequence] with a stale, empty rebase-apply/ folder, a plain amend passes
+PASS P7 control: with the stale folder removed, the same amend is refused
+PASS P8 [consequence] `git commit -C HEAD` during a stopped edit step passes too
+PASS P9 an amend with GIT_DIR=.git set by the caller and no rebase is refused
+PASS P9 an amend with GIT_DIR pointing at the real (absolute) git dir and no rebase is refused
+# 12 passed, 2 failed

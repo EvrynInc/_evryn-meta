@@ -1,0 +1,17 @@
+# qca3-old-git-sim  2026-12-11T16:04:48.674Z  applied: original gone true, new present true
+1 behind only (gate not reached):     exit 0: 2026-12-11 08:04:51 desktop: merged 1 commit(s) (fast-forward, 1 ledger lock(s)); locks held 80 ms
+2 ahead, --dry-run:                    exit 0:                           which tree-ish to check attributes at). I touched nothing.
+3 ahead, live: exit 3; the escalation spans 11 output lines; FULL stdout follows:
+  | Sync Watcher started 2026-12-11 08:04:51; repos: desktop; on-file C:/Users/jbmcg/AppData/Local/Temp/tmp.auOIeBmHhR/oldgit-m-YDlMp9/on.json
+  | desktop: Unknown state: internal error in the watcher (git check-attr failed: error: unknown option `no-such-source'
+  | usage: git check-attr [--source <tree-ish>] [-a | --all | <attr>...] [--] <pathname>...
+  |    or: git check-attr --stdin [-z] [--source <tree-ish>] [-a | --all | <attr>...]
+  | 
+  |     -a, --[no-]all        report all attributes set on file
+  |     --[no-]cached         use .gitattributes only from the index
+  |     --[no-]stdin          read file names from stdin
+  |     -z                    terminate input and output records by a NUL character
+  |     --[no-]source <tree-ish>
+  |                           which tree-ish to check attributes at). I touched nothing.
+4 ahead, live, the next cycle:         exit 3:                           which tree-ish to check attributes at). I touched nothing.
+5 the honest commit still unpushed: origin/main..HEAD = 1

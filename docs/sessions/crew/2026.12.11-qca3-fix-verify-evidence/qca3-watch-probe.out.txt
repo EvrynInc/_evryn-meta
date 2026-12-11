@@ -1,0 +1,22 @@
+# qca3-watch-probe  2026-12-11T16:29:21.044Z  sync folder: C:\Users\jbmcg\AppData\Local\Temp\tmp.Wnxl3lLMCu\scripts\sync
+     W1 merge without the driver: exit 1; MERGE_HEAD: true
+PASS W1 (Q2 via the gate) a labelled merge commit that drops the other side's entry is escalated, nothing pushed [finding if FAIL]
+     W2 cycle 1 after the shrink: exit 3: desktop: Ledger check before pushing: commit `9eb771f0` ("drop an entry") breaks the ledger rule. A ledger (a file marked merge=appendonly in .gitattributes) ma
+     W2 cycle 2 after the restoring commit: exit 3: desktop: Ledger check before pushing: commit `9eb771f0` ("drop an entry") breaks the ledger rule. A ledger (a file marked merge=appendonly in .gitattributes) may only grow, with at most 3 lines correc
+FAIL W2 (Q3) after the restore the escalation tells the seat to make, the next cycle pushes [finding if FAIL: the repair advice does not clear the escalation]
+     detail: Sync Watcher started 2026-12-11 08:29:25; repos: desktop; on-file C:/Users/jbmcg/AppData/Local/Temp/tmp.DW1Kfg0S0N/qca3-watch-pmtaPR/w2-b2m7Cf/on.json / desktop: Ledger check before pushing: commit `9eb771f0` ("drop an entry") breaks the ledger rule. A ledger (a file marked merge=appendonly in .gitattributes) may only grow, with at most 3 lines corrected in place: - shared/current-state/current-state.md: old line 3 ("- entry one") is gone: nothing in its place resembles it, so it counts as removed, not corrected I merged nothing more and pushed nothing. Restore the ledger in a NEW commit (append, never rewrite), then I push on my next cycle.
+PASS W3 (Q3) a shrink followed by a later, clean commit is still escalated, nothing pushed
+PASS W4 (Q3) a whole-file wipe made with commit-tree + update-ref (no hook runs) is escalated, nothing pushed
+PASS W5 (Q3) a lane with a --no-verify wipe, merged into main --no-ff, is escalated at the lane commit, nothing pushed
+PASS W6 (Q3) with the attribute line deleted only in the working tree, a committed wipe is still escalated
+PASS W7 (Q3) a labelled rewrite whose copy is OUTSIDE archive/ (in archive-old/) is escalated "no archive copy" [finding if FAIL]
+PASS W8 (Q3) a labelled rewrite whose archive equals an OLDER version (not HEAD's) is escalated
+     W9 [known limit] attribute removed + wipe in ONE commit: watcher exit 0; 2026-12-11 08:29:37 desktop: pushed 1 commit(s)
+PASS W11 (Q6, merge-commit shape) two waits, a hand MERGE COMMIT, a push cycle, then a new wait reads (1/5), not (3/5)
+PASS W12 (Q3) the real standup order (archive commit, then labelled rebuild) passes the gate and is pushed [finding if FAIL: a false refusal]
+     W10 round 0: started 1; on-file by A0; A: switched on by A0 until 2026-12-09T17:00:00-08:00 (C:/Users/jbmcg/AppData/Local/Temp/tmp.D | B: another Sync Watcher is already running on this machine (pidfile C:/Users/jbmcg/AppData/Lo
+     W10 round 1: started 1; on-file by A1; A: switched on by A1 until 2026-12-09T17:00:00-08:00 (C:/Users/jbmcg/AppData/Local/Temp/tmp.D | B: another Sync Watcher is already running on this machine (pidfile C:/Users/jbmcg/AppData/Lo
+     W10 round 2: started 1; on-file by A2; A: switched on by A2 until 2026-12-09T17:00:00-08:00 (C:/Users/jbmcg/AppData/Local/Temp/tmp.D | B: another Sync Watcher is already running on this machine (pidfile C:/Users/jbmcg/AppData/Lo
+     W10 20 rounds: exactly one started 20, both started 0, none started 0, on-file naming the wrong seat 0
+PASS W10 (Q4 race) two --switch-on started together: exactly one watcher starts in every one of 20 rounds, and the on-file names it [finding if FAIL]
+# 10 passed, 1 failed

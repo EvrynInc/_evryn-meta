@@ -1,0 +1,104 @@
+# Old hook main() at 28cf353c vs new checkLedgerCommit at 32861e1f, whitespace-insensitive (diff -w). Lines with < are only in the old hook; > only in the new rule.
+1,8c1,5
+< function main() {
+<   const msgFile = process.argv[2];
+<   if (!msgFile) throw new Error('no commit message file argument');
+<   if (runGit('.', ['rev-parse', '-q', '--verify', 'HEAD']).status !== 0) return; // first commit: nothing to compare
+<   const gitDir = runGit('.', ['rev-parse', '--git-dir']).stdout.trim();
+<   const mergeHeadFile = `${gitDir}/MERGE_HEAD`;
+<   const otherParents = fs.existsSync(mergeHeadFile)
+<     ? fs.readFileSync(mergeHeadFile, 'utf8').split(/\r?\n/).filter(Boolean) : [];
+---
+> export function checkLedgerCommit(src) {
+>   const { cwd } = src;
+>   const [first, ...otherParents] = src.parents;
+>   const show = (spec) => { const r = runGit(cwd, ['cat-file', 'blob', spec]); return r.status === 0 ? r.stdout : null; };
+>   const none = { refusal: null, allowed: [] };
+10,12c7,8
+<   // What this commit changes, from the commit's own index (GIT_INDEX_FILE is inherited). For a
+<   // merge, against EVERY parent: a resolution that takes HEAD's copy whole shows no change
+<   // against HEAD, yet drops whatever the other side added.
+---
+>   // What this commit changes. For a merge, against EVERY parent: a resolution that takes the first
+>   // parent's copy whole shows no change against it, yet drops whatever the other side added.
+14,15c10,11
+<     const d = runGit('.', ['diff', '--cached', '--name-status', '-z', '-M', rev]);
+<     if (d.status !== 0) throw new Error(`git diff --cached ${rev} failed: ${d.stderr.trim()}`);
+---
+>     const d = src.diffAgainst(rev);
+>     if (d.status !== 0) throw new Error(`git diff ${rev} failed: ${d.stderr.trim()}`);
+25c21
+<   const changes = diffAgainst('HEAD');
+---
+>   const changes = diffAgainst(first);
+31c27
+<   if (!changes.length) return;
+---
+>   if (!changes.length) return none;
+33,34c29,30
+<   const ledgers = new Set(ledgersAmong('.', candidates, { cached: true }));
+<   if (!ledgers.size) return;
+---
+>   const ledgers = new Set(src.ledgersAmong(candidates));
+>   if (!ledgers.size) return none;
+48,49c44,45
+<     const now = show(`:${c.path}`);
+<     if (now === null) throw new Error(`cannot read the staged ${c.path}`);
+---
+>     const now = src.showNow(c.path);
+>     if (now === null) throw new Error(`cannot read the commit's ${c.path}`);
+51,52c47,48
+<       const parents = [['HEAD', show(`HEAD:${c.old}`) ?? ''], ...otherParents.map((p) => [p.slice(0, 8), show(`${p}:${c.path}`) ?? ''])];
+<       const mb = runGit('.', ['merge-base', ...(otherParents.length > 1 ? ['--octopus'] : []), 'HEAD', ...otherParents]);
+---
+>       const parents = [[first === 'HEAD' ? 'HEAD' : first.slice(0, 8), show(`${first}:${c.old}`) ?? ''], ...otherParents.map((p) => [p.slice(0, 8), show(`${p}:${c.path}`) ?? ''])];
+>       const mb = runGit(cwd, ['merge-base', ...(otherParents.length > 1 ? ['--octopus'] : []), first, ...otherParents]);
+58c54
+<     const before = show(`HEAD:${c.old}`);
+---
+>     const before = show(`${first}:${c.old}`);
+64,66d59
+<   // Trailers: parse them the way git does.
+<   const tr = runGit('.', ['interpret-trailers', '--parse', msgFile]);
+<   if (tr.status !== 0) throw new Error(`git interpret-trailers failed: ${tr.stderr.trim()}`);
+69c62
+<   for (const line of tr.stdout.split(/\r?\n/)) {
+---
+>   for (const line of src.trailers().split(/\r?\n/)) {
+70a64,68
+>     // Q2 (Adm Soren 12.10-4): no label on a merge commit, ever. The archive rule compares with
+>     // ONE copy (HEAD's), so on a merge a labelled resolution could drop the other side's entries
+>     // with an archive of ours only. A standup rebuild is never a merge, so this is a structural
+>     // refusal rather than a per-parent check. The watcher's own merges carry no label.
+>     if (otherParents.length) { bad.push(`a merge commit may not carry a Ledger-Rewrite label ("${line}"): a standup rebuild is never a merge. Conclude the merge without it, then make the rebuild as its own commit`); continue; }
+83c81
+<   if (bad.length) refuse(['A Ledger-Rewrite trailer is wrong:', ...bad.map((b) => `- ${b}`)]);
+---
+>   if (bad.length) return { refusal: ['A Ledger-Rewrite trailer is wrong:', ...bad.map((b) => `- ${b}`)], allowed: [] };
+91,92c89,90
+<     const old = runGit('.', ['rev-parse', '-q', '--verify', `HEAD:${v.path}`]);
+<     const archived = old.status === 0 ? archiveHolding(o.proto.archiveDir, old.stdout.trim()) : null;
+---
+>     const old = runGit(cwd, ['rev-parse', '-q', '--verify', `${first}:${v.path}`]);
+>     const archived = old.status === 0 ? src.archiveHolding(o.proto.archiveDir, old.stdout.trim()) : null;
+97c95
+<     refuse([
+---
+>     return { refusal: [
+100c98
+<     ]);
+---
+>     ], allowed: [] };
+104c102
+<     refuse([
+---
+>     return { refusal: [
+110,113c108
+<     ]);
+<   }
+<   for (const o of allowed) {
+<     process.stderr.write(`sync commit-msg: ${o.protocol} rewrite of ${o.path} allowed: its archive copy is ${o.archived}; the trailer is the record (git log --grep=Ledger-Rewrite).\n`);
+---
+>     ], allowed: [] };
+114a110
+>   return { refusal: null, allowed };

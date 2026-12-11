@@ -1,0 +1,88 @@
+# qca3-mutate.mjs  2026-12-11T16:01:21.368Z  source C:\Users\jbmcg\AppData\Local\Temp\tmp.Wnxl3lLMCu\scripts  20 mutation(s)  sandbox root C:\Users\jbmcg\AppData\Local\Temp\tmp.LXF2a4NgFH\qca3-mutate-SD9EUX
+BASELINE suite hooks.test.mjs --only evryn-backend: exit 0, # 53 passed, 0 failed
+BASELINE probe qca3-q1-probe: exit 1, # 13 passed, 1 failed; red: P2b with GIT_DIR unset, the draft's gitdir:-file branch on a CRLF .git file still finds the rebase [finding if FAIL: the read keeps a \r]
+BASELINE suite hooks.test.mjs --only evryn-website: exit 0, # 53 passed, 0 failed
+BASELINE suite watch.test.mjs: exit 0, # 84 passed, 0 failed
+BASELINE probe qca3-watch-probe --only W1: exit 0, # 1 passed, 0 failed
+BASELINE probe qca3-watch-probe --only W3,W5: exit 0, # 2 passed, 0 failed
+BASELINE probe qca3-watch-probe --only W7: exit 0, # 1 passed, 0 failed
+BASELINE probe qca3-watch-probe --only W6: exit 0, # 1 passed, 0 failed
+BASELINE probe qca3-watch-probe --only W10 --race 8: exit 0, # 1 passed, 0 failed
+BASELINE probe qca3-watch-probe --only W11: exit 0, # 1 passed, 0 failed
+BASELINE suite ledger.test.mjs: exit 0, # 39 passed, 0 failed
+BASELINE probe qca3-probe-path-check: exit 0, # 3 passed, 0 failed
+MUTATION Q1-gitdir-branch-removed [Q1] (sync/draft/githooks/prepare-commit-msg.draft): applied (original gone, new text present): -"if [ -f \"$gd\" ]; then" +""
+    check suite hooks.test.mjs --only evryn-backend: predicted green; got GREEN; # 53 passed, 0 failed vs baseline # 53 passed, 0 failed -> AS PREDICTED
+    check probe qca3-q1-probe: predicted red; got RED (1); # 12 passed, 2 failed vs baseline # 13 passed, 1 failed -> AS PREDICTED
+        red: P2c control: with GIT_DIR unset and the .git file as git wrote it (LF), the gitdir:-file branch finds the rebase
+MUTATION Q1-GIT_DIR-ignored [Q1] (sync/draft/githooks/prepare-commit-msg.draft): applied (original gone, new text present): -"gd=${GIT_DIR:-.git}" +"gd=.git"
+    check suite hooks.test.mjs --only evryn-backend: predicted green; got GREEN; # 53 passed, 0 failed vs baseline # 53 passed, 0 failed -> AS PREDICTED
+MUTATION Q1-both-folder-finders-removed [Q1] (sync/draft/githooks/prepare-commit-msg.draft): applied (original gone, new text present): -"gd=${GIT_DIR:-.git}" +"gd=.git" ; -"if [ -f \"$gd\" ]; then" +""
+    check suite hooks.test.mjs --only evryn-backend: predicted red; got RED (1); # 52 passed, 1 failed vs baseline # 53 passed, 0 failed -> AS PREDICTED
+        red: worktree: Q1 a rebase -i reword completes in a linked worktree (the hook reads its "gitdir:" file)
+MUTATION Q1-rebase-apply-dropped [Q1] (sync/draft/githooks/prepare-commit-msg.draft): applied (original gone, new text present): -"|| [ -d \"$gd/rebase-apply\" ]" +""
+    check suite hooks.test.mjs --only evryn-backend: predicted green; got GREEN; # 53 passed, 0 failed vs baseline # 53 passed, 0 failed -> AS PREDICTED
+    check probe qca3-q1-probe: predicted red; got RED (1); # 12 passed, 2 failed vs baseline # 13 passed, 1 failed -> NOT AS PREDICTED
+        red: P7 [consequence] with a stale, empty rebase-apply/ folder, a plain amend passes
+MUTATION Q2-hook-adapter-drops-MERGE_HEAD [Q2] (sync/hooks/ledger-check.mjs): applied (original gone, new text present): -"parents: ['HEAD', ...otherParents]," +"parents: ['HEAD'],"
+    check suite hooks.test.mjs --only evryn-website: predicted red; got RED (2); # 49 passed, 2 failed vs baseline # 53 passed, 0 failed -> NOT AS PREDICTED
+        red: merge: M1 a merge bringing in the other side's sanctioned rewrite passes commit-msg (taken whole from one parent)
+        red: merge: the section ran to the end (a step failed part-way)
+MUTATION Q2-watcher-adapter-first-parent-only [Q2] (sync/lib/ledger.mjs): applied (original gone, new text present): -"return {" +"return {"
+    check suite watch.test.mjs: predicted red; got RED (3); # 81 passed, 3 failed vs baseline # 84 passed, 0 failed -> AS PREDICTED
+        red: Q3 the watcher's own merge of the other machine's sanctioned standup rewrite (no label on the merge) passes the gate and is pushed
+        red: R16 a watcher merge commit bringing in a sanctioned standup rewrite passes the drafted commit-msg hook, and is pushed
+        red: R16 a merge a hook refuses: the watcher aborts ITS OWN merge, escalates "Unknown state", exit 3, folder as found
+    check probe qca3-watch-probe --only W1: predicted red; got RED (1); # 0 passed, 1 failed vs baseline # 1 passed, 0 failed -> AS PREDICTED
+        red: W1 (Q2 via the gate) a labelled merge commit that drops the other side's entry is escalated, nothing pushed [finding if FAIL]
+MUTATION Q3-range-newest-commit-only [Q3] (sync/watch.mjs): applied (original gone, new text present): -"firstLedgerViolation(repo, 'origin/main..HEAD')" +"firstLedgerViolation(repo, 'HEAD~1..HEAD')"
+    check suite watch.test.mjs: predicted green; got RED (1); # 83 passed, 1 failed vs baseline # 84 passed, 0 failed -> NOT AS PREDICTED
+        red: R16 a watcher merge commit bringing in a sanctioned standup rewrite passes the drafted commit-msg hook, and is pushed
+    check probe qca3-watch-probe --only W3,W5: predicted red; got RED (1); # 1 passed, 1 failed vs baseline # 2 passed, 0 failed -> AS PREDICTED
+        red: W3 (Q3) a shrink followed by a later, clean commit is still escalated, nothing pushed
+MUTATION Q3-watcher-archive-wrong-field [Q3] (sync/lib/ledger.mjs): applied (original gone, new text present): -"if (meta.split(' ')[2] === blobId && file.startsWith(dir)) return file" +"if (meta.split(' ')[1] === blobId && file.startsWith(dir)) return file"
+    check suite watch.test.mjs: predicted red; got RED (1); # 83 passed, 1 failed vs baseline # 84 passed, 0 failed -> AS PREDICTED
+        red: Q3 a sanctioned standup rewrite (archive + label) passes the gate and is pushed
+MUTATION Q3-watcher-archive-anywhere [Q3] (sync/lib/ledger.mjs): applied (original gone, new text present): -"runGit(cwd, ['ls-tree', '-r', '-z', commit, '--', dir]);" +"runGit(cwd, ['ls-tree', '-r', '-z', commit]);" ; -"if (meta.split(' ')[2] === blobId && file.startsWith(dir)) return file" +"if (meta.split(' ')[2] === blobId) return file;"
+    check suite watch.test.mjs: predicted green; got GREEN; # 84 passed, 0 failed vs baseline # 84 passed, 0 failed -> AS PREDICTED
+    check probe qca3-watch-probe --only W7: predicted red; got RED (1); # 0 passed, 1 failed vs baseline # 1 passed, 0 failed -> AS PREDICTED
+        red: W7 (Q3) a labelled rewrite whose copy is OUTSIDE archive/ (in archive-old/) is escalated "no archive copy" [finding if FAIL]
+MUTATION Q3-watcher-attributes-from-working-tree [Q3] (sync/lib/ledger.mjs): applied (original gone, new text present): -"ledgersAmong: (paths) => ledgersAmong(cwd, paths, { source: commit })," +"ledgersAmong: (paths) => ledgersAmong(cwd, paths),"
+    check suite watch.test.mjs: predicted green; got GREEN; # 84 passed, 0 failed vs baseline # 84 passed, 0 failed -> AS PREDICTED
+    check probe qca3-watch-probe --only W6: predicted red; got RED (1); # 0 passed, 1 failed vs baseline # 1 passed, 0 failed -> AS PREDICTED
+        red: W6 (Q3) with the attribute line deleted only in the working tree, a committed wipe is still escalated
+MUTATION Q4-pidfile-check-then-write [Q4] (sync/watch.mjs): applied (original gone, new text present): -"fs.writeFileSync(file, String(process.pid), { flag: 'wx' });" +"if (fs.existsSync(file)) { const e = new Error('exists'); e.code = 'EE"
+    check suite watch.test.mjs: predicted green; got GREEN; # 84 passed, 0 failed vs baseline # 84 passed, 0 failed -> AS PREDICTED
+    check probe qca3-watch-probe --only W10 --race 8: predicted red; got RED (1); # 0 passed, 1 failed vs baseline # 1 passed, 0 failed -> AS PREDICTED
+        red: W10 (Q4 race) two --switch-on started together: exactly one watcher starts in every one of 8 rounds, and the on-file names it [finding if FAIL]
+MUTATION Q5-combined-short-flag-qf [Q5] (sync/watch.mjs): applied (original gone, new text present): -"g(repo, ['push', '--quiet', 'origin', 'main'])" +"g(repo, ['push', '-qf', 'origin', 'main'])"
+    check suite watch.test.mjs: predicted red; got RED (2); # 82 passed, 2 failed vs baseline # 84 passed, 0 failed -> AS PREDICTED
+        red: Q5 the watcher merged what it fetched, then its push was REFUSED (non-fast-forward): "push refused (1/3)", exit 0
+        red: Q5 the other machine's raced commit survives on the remote (it is still the tip)
+MUTATION Q5-mirror [Q5] (sync/watch.mjs): applied (original gone, new text present): -"g(repo, ['push', '--quiet', 'origin', 'main'])" +"g(repo, ['push', '--mirror', '--quiet', 'origin'])"
+    check suite watch.test.mjs: predicted red; got RED (2); # 82 passed, 2 failed vs baseline # 84 passed, 0 failed -> AS PREDICTED
+        red: Q5 the watcher merged what it fetched, then its push was REFUSED (non-fast-forward): "push refused (1/3)", exit 0
+        red: Q5 the other machine's raced commit survives on the remote (it is still the tip)
+MUTATION Q5-lease-through-a-constant: the break did NOT apply
+MUTATION Q5-push-moved-to-another-helper [Q5] (sync/watch.mjs): applied (original gone, new text present): -"g(repo, ['push', '--quiet', 'origin', 'main'])" +"runGit(repo, ['push', '--quiet', 'origin', 'main'])"
+    check suite watch.test.mjs: predicted red; got RED (1); # 83 passed, 1 failed vs baseline # 84 passed, 0 failed -> AS PREDICTED
+        red: Q5 static: the watcher has exactly ONE push call, and it carries no force form (--force, -f, --force-with-lease, --force-if-includes, a +refspec)
+MUTATION Q6-reset-only-when-not-ahead-either [Q6] (sync/watch.mjs): applied (original gone, new text present): -"if (behind === 0) st.stuck = null;" +"if (behind === 0 && ahead === 0) st.stuck = null;"
+    check suite watch.test.mjs: predicted green; got GREEN; # 84 passed, 0 failed vs baseline # 84 passed, 0 failed -> AS PREDICTED
+    check probe qca3-watch-probe --only W11: predicted red; got RED (1); # 0 passed, 1 failed vs baseline # 1 passed, 0 failed -> AS PREDICTED
+        red: W11 (Q6, merge-commit shape) two waits, a hand MERGE COMMIT, a push cycle, then a new wait reads (1/5), not (3/5)
+MUTATION Q7-changed-count-max-not-sum [Q7] (sync/lib/ledger.mjs): applied (original gone, new text present): -"const changed = (a.length - p - s) + (b.length - p - s);" +"const changed = Math.max(a.length - p - s, b.length - p - s);"
+    check suite ledger.test.mjs: predicted red; got RED (3); # 36 passed, 3 failed vs baseline # 39 passed, 0 failed -> AS PREDICTED
+        red: B2 a correction may change 3 characters, or 10% of a long line, and no more
+        red: Q7 a long entry overwritten by one differing in ~15% of its characters (another commit id) does not resemble it
+        red: Q7 ...and the ledger rule refuses that overwrite as a removed entry
+MUTATION Q7-fraction-0.14 [Q7] (sync/lib/ledger.mjs): applied (original gone, new text present): -"export const MAX_CHANGED_FRACTION = 0.1;" +"export const MAX_CHANGED_FRACTION = 0.14;"
+    check suite ledger.test.mjs: predicted green; got GREEN; # 39 passed, 0 failed vs baseline # 39 passed, 0 failed -> AS PREDICTED
+MUTATION Q7-fraction-0.04 [Q7] (sync/lib/ledger.mjs): applied (original gone, new text present): -"export const MAX_CHANGED_FRACTION = 0.1;" +"export const MAX_CHANGED_FRACTION = 0.04;"
+    check suite ledger.test.mjs: predicted red; got RED (1); # 38 passed, 1 failed vs baseline # 39 passed, 0 failed -> AS PREDICTED
+        red: B2 a correction may change 3 characters, or 10% of a long line, and no more
+MUTATION P8-one-path-left-behind [probe path] (sync/test/session-death-probe.md): applied (original gone, new text present): -"cat \"C:/Users/jbmcg/AppData/Local/Temp/session-death-probe/heartbeat.j" +"cat \"C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/session-death-probe/hear"
+    check probe qca3-probe-path-check: predicted red; got RED (2); # 1 passed, 2 failed vs baseline # 3 passed, 0 failed -> AS PREDICTED
+        red: every one is the ruled path
+        red: no job-tmp (.claude/jobs) path remains
+# 24 check(s) as predicted, 3 not, 1 mutation(s) not applied

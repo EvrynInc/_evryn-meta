@@ -1,0 +1,6 @@
+2026-12-11T07:53:29-0800
+git version 2.52.0.windows.1
+v25.3.0
+commit 32861e1f68f2998edaab73c26d26c106b5e50c01
+branch accs3/sync-verify
+LF export dir: /tmp/tmp.Wnxl3lLMCu

@@ -1,0 +1,12 @@
+# qca3-mutate.mjs  2026-12-11T16:29:20.936Z  source C:\Users\jbmcg\AppData\Local\Temp\tmp.Wnxl3lLMCu\scripts  2 mutation(s)  sandbox root C:\Users\jbmcg\AppData\Local\Temp\tmp.TfM81DBFYI\qca3-mutate-PNVUo4
+BASELINE suite hooks.test.mjs --only evryn-backend: exit 0, # 53 passed, 0 failed
+BASELINE probe qca3-q1-probe: exit 1, # 13 passed, 1 failed; red: P2b with GIT_DIR unset, the draft's gitdir:-file branch on a CRLF .git file still finds the rebase [finding if FAIL: the read keeps a \r]
+BASELINE suite watch.test.mjs: exit 0, # 84 passed, 0 failed
+MUTATION Q1-rebase-apply-dropped [Q1] (sync/draft/githooks/prepare-commit-msg.draft): applied (original gone, new text present): -"|| [ -d \"$gd/rebase-apply\" ]" +""
+    check suite hooks.test.mjs --only evryn-backend: predicted green; got GREEN; # 53 passed, 0 failed vs baseline # 53 passed, 0 failed -> AS PREDICTED
+    check probe qca3-q1-probe: predicted red; got RED (2); # 11 passed, 3 failed vs baseline # 13 passed, 1 failed -> AS PREDICTED
+        red: P6 [consequence] an amend while `git am` is stopped on its FIRST patch passes, and REWRITES main's pushed tip
+        red: P7 [consequence] with a stale, empty rebase-apply/ folder, a plain amend passes
+MUTATION Q5-lease-through-a-constant [Q5] (sync/watch.mjs): applied (original gone, new text present): -"g(repo, ['push', '--quiet', 'origin', 'main'])" +"g(repo, ['push', PUSH_FLAG, '--quiet', 'origin', 'main'])" ; -"export const HOLD_LIMIT_MS = 20 * 1000;" +"export const HOLD_LIMIT_MS = 20000; // same value; the anchor must cha"
+    check suite watch.test.mjs: predicted green; got GREEN; # 84 passed, 0 failed vs baseline # 84 passed, 0 failed -> AS PREDICTED
+# 3 check(s) as predicted, 0 not, 0 mutation(s) not applied

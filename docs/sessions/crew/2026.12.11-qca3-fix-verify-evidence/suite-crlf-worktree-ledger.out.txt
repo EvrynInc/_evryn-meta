@@ -1,0 +1,41 @@
+# ledger.test.mjs: the ledger rule  (2026-12-11T15:53:44.974Z)
+PASS T13 an append passes
+PASS T13-control (proven shape) the 2-line "# L" -> "# rebuilt" is refused: "# rebuilt" is not a correction of "# L"
+PASS T13-control a rewrite (lines lost) is refused
+PASS T13-control2 a half-written file is refused
+PASS T15 a one-line in-place correction is allowed
+PASS T15 a correction plus an append is allowed
+PASS T15-control a rewrite is refused
+PASS T15-control a deleted entry is refused
+PASS F2 exactly 3 in-place corrections pass
+PASS F2 4 in-place corrections are refused, and say so
+PASS F2 2 in-place corrections pass (pins the limit from below too)
+PASS B2 QCA1's own P6 line shape: "- DESKTOP entry line 1" is not a correction of "- LAPTOP entry line 1"
+PASS B2 a correction may change 3 characters, or 10% of a long line, and no more
+PASS Q7 a long entry overwritten by one differing in ~15% of its characters (another commit id) does not resemble it
+PASS Q7 ...and the ledger rule refuses that overwrite as a removed entry
+PASS B2 shape 1/1: 1 incoming entry overwritten by 1 of the writer's is refused
+PASS B2 shape 2/2: 2 incoming entries overwritten by 2 of the writer's is refused
+PASS B2 shape 3/3: 3 incoming entries overwritten by 3 of the writer's is refused
+PASS B2 shape 1/2: 1 incoming entry overwritten by 2 of the writer's is refused
+PASS B2 control: 2/1 (a plain deletion) is refused
+PASS B2 the real typo fixes still pass: "- a $1,012" -> "- a ,012" and "- b" -> "- b (count fixed: 4)"
+PASS B2 a blank line replaced by text is not a correction (it is a deletion of the blank)
+PASS B2 resembles(): a long entry overwritten by a different entry with the same timestamp prefix does not resemble it
+PASS N2 a 2,100-line ledger with one correction near the top plus an append passes (3 ms)
+PASS N2 a whole-file rewrite of it is refused quickly (0 ms)
+PASS N2 three corrections spread across 2,100 lines plus appends at top and bottom pass
+PASS C5 an append that drops the final newline is refused, and the reason names the newline
+PASS F2 corrections spread apart, 3 in all, pass
+PASS F2 a line replaced by two (correction plus insertion) passes
+PASS F2 two lines replaced by one (a deletion) is refused
+PASS line endings: a CRLF copy of the same text passes (endings are not content)
+PASS an insertion at the top AND the bottom passes
+PASS the canary removed is refused
+PASS merge: a union of both sides' appends passes
+PASS merge: taking ours whole (dropping theirs) is refused and names the entry
+PASS merge: "correcting" theirs' entry into ours is refused
+PASS merge: the other side's rewrite, with ours unchanged, passes (taken whole)
+PASS merge: a rewrite on one side and an append on the other, resolved as the rewrite, is refused
+PASS merge: a new file on both sides (no base) unioned passes
+# 39 passed, 0 failed

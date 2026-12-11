@@ -1,0 +1,10 @@
+# qca3-gate-cost  2026-12-11T16:06:05.682Z  git version 2.52.0.windows.1  sizes 10, 50, 200
+| N ahead | kind | firstLedgerViolation median ms (3 runs) | per commit ms | one --dry-run watcher cycle ms |
+|---|---|---|---|---|
+| 10 | ledger | 1589 | 158.9 | 2106 (exit 0; WOULD PUSH) |
+| 10 | other | 716 | 71.6 | 1528 (exit 0; WOULD PUSH) |
+| 50 | ledger | 9806 | 196.1 | 10193 (exit 0; WOULD PUSH) |
+| 50 | other | 4304 | 86.1 | 4676 (exit 0; WOULD PUSH) |
+| 200 | ledger | 38443 | 192.2 | 40952 (exit 0; WOULD PUSH) |
+| 200 | other | 16562 | 82.8 | 18227 (exit 0; WOULD PUSH) |
+# done

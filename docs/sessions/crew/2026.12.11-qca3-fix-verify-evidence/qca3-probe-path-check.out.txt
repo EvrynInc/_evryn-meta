@@ -1,0 +1,17 @@
+# qca3-probe-path-check  scripts/sync/test/session-death-probe.md
+     found: C:/Users/jbmcg/AppData/Local/Temp/session-death-probe/heartbeat.json
+     found: C:/Users/jbmcg/AppData/Local/Temp/session-death-probe/heartbeat.json
+     found: C:/Users/jbmcg/AppData/Local/Temp/session-death-probe/heartbeat.json
+PASS the file names the heartbeat path exactly three times
+PASS every one is the ruled path
+PASS no job-tmp (.claude/jobs) path remains
+# 3 passed, 0 failed
+# item 8 controls, 2026-12-11T08:35:14-0800
+## git grep -n -I '.claude/jobs' at 32861e1f -- scripts/ (expect no hit):
+exit 1
+## CONTROL: the same grep at 28cf353c (expect 3 hits, proving the search can find it):
+28cf353c:scripts/sync/test/session-death-probe.md:12:node -e "const fs=require('fs'),path=require('path'),f=process.argv
+28cf353c:scripts/sync/test/session-death-probe.md:19:`C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/session-death-probe/heart
+28cf353c:scripts/sync/test/session-death-probe.md:33:   cat "C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/session-death-prob
+## git diff --numstat 28cf353c 32861e1f -- scripts/sync/test/session-death-probe.md:
+3	3	scripts/sync/test/session-death-probe.md

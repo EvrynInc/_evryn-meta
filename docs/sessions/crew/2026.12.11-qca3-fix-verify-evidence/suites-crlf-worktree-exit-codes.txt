@@ -1,0 +1,9 @@
+ledger exit=0 secs=1 scratch=/tmp/tmp.uy74NSaJ5a summary: # 39 passed, 0 failed
+driver exit=0 secs=8 scratch=/tmp/tmp.C8BLZV1eu6 summary: # 21 passed, 0 failed
+setup exit=0 secs=9 scratch=/tmp/tmp.N0jdxlZi1e summary: # 15 passed, 0 failed
+hooks exit=0 secs=275 scratch=/tmp/tmp.qyGeA9zb10 summary: # 229 passed, 0 failed
+hooks-failsafe exit=0 secs=10 scratch=/tmp/tmp.vjgXRpAcmc summary: # 17 passed, 0 failed
+watch exit=0 secs=108 scratch=/tmp/tmp.yxIrgpD2Kd summary: # 84 passed, 0 failed
+t7-control exit=0 secs=5 scratch=/tmp/tmp.6StXqYlSiN summary: # 6 passed, 0 failed
+hooks-crlf exit=0 secs=313 scratch=/tmp/tmp.cLVasMAQEk summary: # 229 passed, 0 failed
+finished 2026-12-11T08:05:54-0800

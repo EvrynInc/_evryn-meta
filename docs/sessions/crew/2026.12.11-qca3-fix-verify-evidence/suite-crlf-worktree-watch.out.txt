@@ -1,0 +1,89 @@
+# watch.test.mjs: the Sync Watcher  (2026-12-11T15:58:48.209Z)
+PASS R1 strictly behind: a fast-forward (no new commit), exit 0
+PASS R1 diverged: a merge commit with two parents, both ids kept, then pushed
+PASS R1 the merge commit carries no content of its own (its tree is exactly the dry run's predicted tree)
+PASS R1 the ledger unioned: all three entries, one canary, canary last
+PASS R1 no ledger lock left behind
+PASS R1 a cycle with nothing to do says "up to date"
+PASS R2 cycles 1-4 wait (exit 0, "waiting ... (n/5)")
+PASS R2 cycle 5 escalates with the table's words, exit 3
+PASS R2 the folder is exactly as found (refs, status, tree, no MERGE_HEAD)
+PASS R3 a predicted conflict escalates with the table's words, exit 3
+PASS R3 the folder is exactly as found, and no ledger lock is left
+PASS R3 a ledger rewrite vs an append is a predicted conflict (the driver refuses), exit 3
+PASS R4 a merge in progress escalates with the table's words, exit 3
+PASS R4 ...and the folder is exactly as found
+PASS R4 a rebase in progress escalates with the same words (checked before the detached-HEAD branch check)
+PASS R4 ...and the folder is exactly as found
+PASS R5 a fresh index.lock (a seat committing now) is skipped this cycle, exit 0
+PASS R5 an index.lock older than 2 minutes escalates, exit 3, naming its age, the git.exe count as context, and the clear command
+PASS R5 the watcher did NOT delete the lock
+PASS R6 off main escalates with the table's words, exit 3
+PASS R7 cycles 1-2: "push refused (n/3)", exit 0
+PASS R7 cycle 3 escalates with the table's words, exit 3
+     Q5 hook log: raced push exit 0
+PASS Q5 the race happened: the laptop's push ran from inside the watcher's fetch (control)
+PASS Q5 the watcher merged what it fetched, then its push was REFUSED (non-fast-forward): "push refused (1/3)", exit 0
+PASS Q5 the other machine's raced commit survives on the remote (it is still the tip)
+PASS Q5 static: the watcher has exactly ONE push call, and it carries no force form (--force, -f, --force-with-lease, --force-if-includes, a +refspec)
+PASS R8 fetch failures 1-2: "fetch failed (n/3)", exit 0
+PASS R8 the 3rd failed fetch escalates with the table's words, exit 3
+PASS R8 ahead of GitHub for more than 30 minutes escalates with the fetch row's words, exit 3
+PASS R9 a lane worktree with an unpushed commit: notice printed, counted in the status line, exit 0
+PASS R9 the next cycle the same day: still in the status line, the notice not repeated
+PASS R10 past "until" (a forgotten switch): exits 0 with "switched off at"
+PASS R10 a weekend: exits 0, switched off
+PASS R10 an on-file with no "until": switched off (fails closed)
+PASS R10 no on-file: switched off
+PASS R11 a cherry-pick in progress is "Unknown state: ... I touched nothing.", exit 3
+PASS R11 unmerged files with no operation in progress: "Unknown state", exit 3
+PASS R12 dry run (behind and ahead): logs WOULD MERGE as a merge commit with the ledger lock it would hold, exit 0
+PASS R12 dry run changed nothing: refs, status, working tree, no MERGE_HEAD, no lock file, remote untouched
+PASS R12 dry run (only ahead): logs WOULD PUSH 2 commit(s), pushes nothing
+PASS R12 dry run on an escalation: prints WOULD ESCALATE and carries on (exit 0)
+PASS R13 a held ledger lock: the watcher waits ("locked by an appender"), exit 0, merges nothing, and leaves the lock
+PASS R13 next cycle, lock gone: merges
+PASS B1 staged (P2.1 shape): cycles 1-4 wait and say why, exit 0
+PASS B1 staged: cycle 5 escalates naming the staged file, exit 3
+PASS B1 staged: the seat's staging is untouched
+PASS B1 --dry-run checks the index: "WOULD BE REFUSED: staged changes"
+PASS B1 control: strictly behind with a staged file still fast-forwards (git allows it), and the staging survives
+PASS B1 a ledger lock older than append-entry's 2-minute stale rule (P8.1 shape) escalates at once, exit 3
+PASS B1 ...and the lock was NOT broken
+PASS B1 a ledger lock held at every attempt: cycles 1-4 wait (counted), cycle 5 escalates, exit 3
+PASS B1 hold limit reached before the merge: released, no merge, lock gone, counted (1/5)
+PASS B1 hold limit: cycle 5 escalates, exit 3
+PASS B1 a different cause continues the SAME counter (overlap 2 cycles, then staged is 3/5)
+PASS B1 a successful merge resets the counter
+PASS Q6 two waits, a hand merge, a cycle with nothing incoming, then a NEW wait reads (1/5), not (3/5)
+PASS C2 with --interval 60 the overlap escalation says 5 minutes, not 10
+PASS N5 a dry-run cycle leaves .git/index byte-identical and unrewritten
+PASS switch-on: writes the on-file ({by, until}) and runs a cycle, exit 0
+PASS switch-on refuses a weekend: exit 2, nothing written
+PASS switch-on refuses an until in the past: exit 2, nothing written
+PASS switch-on refuses an until after 23:59 today: exit 2, nothing written
+PASS switch-on refuses an until that is not a time: exit 2, nothing written
+PASS Q3 a ledger shrink committed with --no-verify: escalates (exit 3) naming the commit and the ledger, and pushes nothing
+PASS Q3 ...and in --dry-run the same shrink is "WOULD ESCALATE", nothing pushed
+PASS Q3 a clean git revert that removes an entry: escalates (exit 3) naming the commit and the ledger, and pushes nothing
+PASS Q3 a git cherry-pick of a whole-file wipe: escalates (exit 3) naming the commit and the ledger, and pushes nothing
+PASS Q3 a git am of a rewrite: escalates (exit 3) naming the commit and the ledger, and pushes nothing
+PASS Q3 behind and carrying a shrink: escalates (exit 3) naming the commit and the ledger, and pushes nothing
+PASS Q3 ...and merged nothing (HEAD unchanged, no merge state)
+PASS Q3 a sanctioned standup rewrite (archive + label) passes the gate and is pushed
+PASS Q3 control: the same labelled rewrite with NO archive copy is refused by the gate
+PASS Q3 a clean merge of both machines' appends passes the gate: merged, pushed, both entries kept
+PASS Q3 the watcher's own merge of the other machine's sanctioned standup rewrite (no label on the merge) passes the gate and is pushed
+     R14 watcher exit 0; appender exit 0 after 3115 ms; lock seen before the append started: true
+     R14 watcher output: 2026-12-11 08:00:24 desktop: merged 1 commit(s) (merge commit, 1 ledger lock(s)); locks held 3103 ms; pushed 2 commit(s)
+PASS R14 the watcher held the ledger lock while merging (the lock existed when the appender started)
+PASS R14 the appender WAITED for the lock (took > 1.5 s) and did NOT fail (exit 0)
+PASS R14 the watcher merged (a merge commit) and exited 0
+PASS R14 no entry lost: the incoming entry is in the merge, and the appended entry is in the file after it, above the canary
+PASS R14 the appended entry is an ordinary uncommitted change (nothing reverted it)
+PASS R15 a second watcher on the same machine refuses to start (exit 2) while the first runs
+PASS R15 a pidfile left by a dead watcher does not block a new one, and is removed on exit
+PASS Q4 a second --switch-on while a watcher runs: exit 2, the running watcher's on-file untouched, and it says so
+PASS R16 a watcher merge commit bringing in a sanctioned standup rewrite passes the drafted commit-msg hook, and is pushed
+PASS R16 a merge a hook refuses: the watcher aborts ITS OWN merge, escalates "Unknown state", exit 3, folder as found
+# 84 passed, 0 failed
