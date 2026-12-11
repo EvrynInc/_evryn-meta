@@ -40,5 +40,7 @@
 - **Measure your context** with `node C:/Users/jbmcg/Evryn/Code/_evryn-meta/scripts/context-size.mjs --agent a137bd61ba4dea2b8` (your own agent id; with no argument it reports my session, not yours). Follow your manual's lines: at ~750K bring the step in hand to a clean stop and hand back; by ~900K stop.
 - Run every command from inside your worktree; pull the time with Bash `date`. `rm -rf` is refused here: use fresh `mktemp -d` folders. Every sync test needs `SYNC_SCRATCH` pointing outside any repo.
 - **Before you trust an absence** (a grep or `find` that returns nothing), pair it with a control you know should hit.
+- **Build hours end at midnight:** by 23:55 PT, bring the step in hand to a committed, clean stop and hand back with what's done and what's left; the rest resumes on the next build day under a fresh host.
+- **Your host is near its own packout:** keep your handback to the report path, the commit SHAs, your context figure and ten lines, as the Deliverables say; everything else lives in the report.
 
 **If anything here is wrong, internally inconsistent, or can't be verified, stop and tell me before acting.** A contradiction you surface costs one message; one you resolve quietly costs a false record nobody knows is false. Finish the whole task; if something genuinely can't be finished, do the rest and say plainly what is missing and why.
