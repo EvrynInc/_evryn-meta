@@ -1,0 +1,22 @@
+# Dev smoke, Thu Dec 10 19:24:17 PST 2026. Folder C:/Users/jbmcg/AppData/Local/Temp/dcs3-pgdump-smoke exists before: no (so --out's folder creation is exercised live)
+## node scripts/pg-dump.mjs --dev --schema-only --out C:/Users/jbmcg/AppData/Local/Temp/dcs3-pgdump-smoke
+  tool:   C:\Program Files\PostgreSQL\17\bin\pg_dump.exe (pg_dump (PostgreSQL) 17.10)
+  target: dev  [SUPABASE_DB_URL_DEV from evryn-backend/.env, value not printed]
+  mode:   SCHEMA ONLY — DDL + grants, zero data rows
+  out:    C:\Users\jbmcg\AppData\Local\Temp\dcs3-pgdump-smoke\schema-public-2026-12-10-dev.sql
+  host:   aws-1-us-west-2.pooler.supabase.com  (names the dev project, maqkdesopsskptpxjbqs)
+  OK: 61,896 bytes · 8 CREATE TABLE · 8/8 granted to service_role · 0 COPY blocks
+  Verified: DDL + grants, zero data rows.
+exit 0
+## folder contents
+total 15424
+drwxr-xr-x 1 jbmcg 197609     0 Dec 10 19:24 .
+drwxr-xr-x 1 jbmcg 197609     0 Dec 10 19:24 ..
+-rw-r--r-- 1 jbmcg 197609 61896 Dec 10 19:24 schema-public-2026-12-10-dev.sql
+## counts on C:/Users/jbmcg/AppData/Local/Temp/dcs3-pgdump-smoke/schema-public-2026-12-10-dev.sql
+lines: 1594
+COPY lines: 0
+INSERT lines: 0
+CREATE TABLE public.: 8
+GRANT ... TO service_role on tables: 8
+postgres:// URIs in file: 0

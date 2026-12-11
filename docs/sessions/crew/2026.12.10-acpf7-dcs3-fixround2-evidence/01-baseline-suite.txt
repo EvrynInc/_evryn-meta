@@ -1,0 +1,68 @@
+# Baseline suite on the real worktree _evryn-meta-pgdump @ 8d56f33a, Thu Dec 10 19:23:51 PST 2026. git status: ''
+## node --test --test-timeout=5000 scripts/pg-dump.test.mjs
+✔ parseArgs: no target is an error — the tool never defaults to production (1.9864ms)
+✔ parseArgs: each target, and the flags compose (0.6739ms)
+✔ parseArgs: two targets, unknown flags, and a bare --out are all fatal (0.257ms)
+✔ parseArgs: --out with a FULL dump is refused — PII goes only where .gitignore covers it (0.1766ms)
+✔ the prod target is the only one that prompts; the file targets are dev and staging (0.1648ms)
+✔ guardUri: a file target holding production's address is refused (pooler and direct) (0.4968ms)
+✔ guardUri: each target accepts its own project and refuses another's (0.2306ms)
+✔ guardUri: an address naming two projects (user one, host another) is refused for every target (0.2644ms)
+✔ guardUri: refs are compared in any letter case — an upper-case ref still names its project (0.2857ms)
+✔ guardUri: the host must be ONE Supabase host, for every target (0.49ms)
+✔ guardUri: quoted values are accepted; junk is refused without echoing it (0.2062ms)
+✔ buildDumpInvocation: exact argv (grants kept, no secret), secret only in env, inherited PG* removed (0.4088ms)
+✔ verifyDump (schema-only): DDL + service_role grants + no COPY passes (0.3334ms)
+✔ verifyDump (schema-only): a dump with NO grants (the --no-privileges shape) is fatal (0.0995ms)
+✔ verifyDump (schema-only): one table missing its service_role grant is named (0.0961ms)
+✔ verifyDump (schema-only): a COPY block is fatal even with grants (0.0956ms)
+✔ verifyDump (full): missing grants WARN but do not void the backup; missing data is fatal (0.0944ms)
+✔ verifyDump: no CREATE TABLE at all is fatal in both modes (0.0801ms)
+✔ localDateStamp: the local date wins over UTC's, on both sides of UTC, on any machine (0.6491ms)
+✔ readHiddenLine: returns the typed line, applies backspace, and echoes none of it (0.3483ms)
+✔ readHiddenLine: Ctrl+C cancels (0.2306ms)
+✔ readHiddenLine: a non-terminal input (a pipe or a file) is refused before anything is read (0.1211ms)
+✔ runDump --dev --schema-only: lands the verified file under its final name, pg_dump handed no secret (19.0736ms)
+✔ runDump --dev (full): grants kept in argv, the file lands, the PII reminder prints (4.6771ms)
+✔ runDump --schema-only: a failed verification exits 1 and leaves NO file under any name (9.1645ms)
+✔ runDump (full): missing grants WARN and the backup still lands; missing rows keep it only as .partial.sql (7.6742ms)
+✔ runDump: pg_dump failing, killed, or writing under 1 KB leaves nothing under any name (both modes) (15.1146ms)
+✔ runDump: an unexpected throw after pg_dump (a refused rename) still removes the partial (both modes) (8.4969ms)
+✔ runDump: a failed re-run the same day does not touch the good file an earlier run left (2.6475ms)
+✔ runDump: pg_dump's stderr is scrubbed of anything URI-shaped before it prints (1.7774ms)
+✔ runDump --prod: never reads .env, asks at the prompt, and lands an unsuffixed file (2.9436ms)
+✔ runDump --prod: a non-terminal is refused BEFORE any prompt or dump; --check never prompts (2.8815ms)
+✔ runDump --prod: a pasted dev address is refused and nothing is dumped (1.4427ms)
+✔ runDump: a missing default folder is refused and NOT created, before any prompt, .env read or dump (8.2992ms)
+✔ runDump (full): refused unless evryn-backend/.gitignore carries the full-public rule; schema-only does not need it (12.6705ms)
+✔ runDump --schema-only --out: a missing --out folder IS created, and the file lands there (3.9363ms)
+✔ realDeps: the prompt is readHiddenLine itself, and the .env reader really reaches .env (the instrument sees it) (2.0709ms)
+✔ realDeps: --prod with the REAL prompt and REAL .env reader never touches a .env file, by any route (both modes) (3.7873ms)
+✔ realDeps: the run's own terminal check reads the real stdin and refuses --prod before the prompt (1.6683ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 198.7756
+exit 0
+## same, TZ=UTC
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.1162
+## same, NO --test-timeout
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 199.2074

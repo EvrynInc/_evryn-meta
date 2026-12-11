@@ -1,0 +1,72 @@
+# CLI refusal paths, Thu Dec 10 19:24:03 PST 2026. None of these contacts a database; each runs only pg_dump --version.
+
+## real tree: node scripts/pg-dump.mjs   (stdin </dev/null)
+DUMP FAILED: name the database: --dev, --staging or --prod. There is no default target.
+exit 1
+
+## real tree: node scripts/pg-dump.mjs --prod --schema-only --check  (stdin </dev/null)
+  tool:   C:\Program Files\PostgreSQL\17\bin\pg_dump.exe (pg_dump (PostgreSQL) 17.10)
+  target: prod  [address asked for at a hidden prompt, never read from a file]
+  mode:   SCHEMA ONLY — DDL + grants, zero data rows
+  out:    C:\Users\jbmcg\Evryn\Code\evryn-backend\backups\schema-public-2026-12-10.sql
+DUMP FAILED: --prod needs an interactive terminal: the address is pasted at a hidden prompt, never piped in or read from a file.
+exit 1
+
+## real tree: node scripts/pg-dump.mjs --prod --schema-only  (stdin </dev/null)
+  tool:   C:\Program Files\PostgreSQL\17\bin\pg_dump.exe (pg_dump (PostgreSQL) 17.10)
+  target: prod  [address asked for at a hidden prompt, never read from a file]
+  mode:   SCHEMA ONLY — DDL + grants, zero data rows
+  out:    C:\Users\jbmcg\Evryn\Code\evryn-backend\backups\schema-public-2026-12-10.sql
+DUMP FAILED: --prod needs an interactive terminal: the address is pasted at a hidden prompt, never piped in or read from a file.
+exit 1
+
+## real tree: node scripts/pg-dump.mjs --prod --check  (stdin </dev/null)
+  tool:   C:\Program Files\PostgreSQL\17\bin\pg_dump.exe (pg_dump (PostgreSQL) 17.10)
+  target: prod  [address asked for at a hidden prompt, never read from a file]
+  mode:   full — schema + grants + data
+  out:    C:\Users\jbmcg\Evryn\Code\evryn-backend\backups\full-public-2026-12-10.sql
+DUMP FAILED: --prod needs an interactive terminal: the address is pasted at a hidden prompt, never piped in or read from a file.
+exit 1
+
+## real tree: node scripts/pg-dump.mjs --dev --out C:/Users/jbmcg/AppData/Local/Temp/x  (stdin </dev/null)
+DUMP FAILED: --out is for --schema-only. A full dump holds PII (every row), so it is written only to evryn-backend/backups/, where .gitignore covers it — never to a folder git may not ignore.
+exit 1
+
+## N2 live: the same script run from the %TEMP% sandbox checkout (C:/Users/jbmcg/AppData/Local/Temp/dcs3-mut-sandbox), where evryn-backend/ is not a sibling
+phantom C:/Users/jbmcg/AppData/Local/Temp/evryn-backend exists before: no
+### node <sandbox>/scripts/pg-dump.mjs --prod --check  (stdin </dev/null)
+  tool:   C:\Program Files\PostgreSQL\17\bin\pg_dump.exe (pg_dump (PostgreSQL) 17.10)
+  target: prod  [address asked for at a hidden prompt, never read from a file]
+  mode:   full — schema + grants + data
+  out:    C:\Users\jbmcg\AppData\Local\Temp\evryn-backend\backups\full-public-2026-12-10.sql
+DUMP FAILED: the default output folder C:\Users\jbmcg\AppData\Local\Temp\evryn-backend\backups does not exist, and it is never created. Run this script from <shared parent>/_evryn-meta/scripts/, where evryn-backend/ is a sibling.
+exit 1
+### node <sandbox>/scripts/pg-dump.mjs --prod --schema-only  (stdin </dev/null)
+  tool:   C:\Program Files\PostgreSQL\17\bin\pg_dump.exe (pg_dump (PostgreSQL) 17.10)
+  target: prod  [address asked for at a hidden prompt, never read from a file]
+  mode:   SCHEMA ONLY — DDL + grants, zero data rows
+  out:    C:\Users\jbmcg\AppData\Local\Temp\evryn-backend\backups\schema-public-2026-12-10.sql
+DUMP FAILED: the default output folder C:\Users\jbmcg\AppData\Local\Temp\evryn-backend\backups does not exist, and it is never created. Run this script from <shared parent>/_evryn-meta/scripts/, where evryn-backend/ is a sibling, or name a folder with --out <dir>.
+exit 1
+### node <sandbox>/scripts/pg-dump.mjs --prod  (stdin </dev/null)
+  tool:   C:\Program Files\PostgreSQL\17\bin\pg_dump.exe (pg_dump (PostgreSQL) 17.10)
+  target: prod  [address asked for at a hidden prompt, never read from a file]
+  mode:   full — schema + grants + data
+  out:    C:\Users\jbmcg\AppData\Local\Temp\evryn-backend\backups\full-public-2026-12-10.sql
+DUMP FAILED: the default output folder C:\Users\jbmcg\AppData\Local\Temp\evryn-backend\backups does not exist, and it is never created. Run this script from <shared parent>/_evryn-meta/scripts/, where evryn-backend/ is a sibling.
+exit 1
+### node <sandbox>/scripts/pg-dump.mjs --dev --schema-only  (stdin </dev/null)
+  tool:   C:\Program Files\PostgreSQL\17\bin\pg_dump.exe (pg_dump (PostgreSQL) 17.10)
+  target: dev  [SUPABASE_DB_URL_DEV from evryn-backend/.env, value not printed]
+  mode:   SCHEMA ONLY — DDL + grants, zero data rows
+  out:    C:\Users\jbmcg\AppData\Local\Temp\evryn-backend\backups\schema-public-2026-12-10-dev.sql
+DUMP FAILED: the default output folder C:\Users\jbmcg\AppData\Local\Temp\evryn-backend\backups does not exist, and it is never created. Run this script from <shared parent>/_evryn-meta/scripts/, where evryn-backend/ is a sibling, or name a folder with --out <dir>.
+exit 1
+### node <sandbox>/scripts/pg-dump.mjs --staging  (stdin </dev/null)
+  tool:   C:\Program Files\PostgreSQL\17\bin\pg_dump.exe (pg_dump (PostgreSQL) 17.10)
+  target: staging  [SUPABASE_DB_URL_STAGING from evryn-backend/.env, value not printed]
+  mode:   full — schema + grants + data
+  out:    C:\Users\jbmcg\AppData\Local\Temp\evryn-backend\backups\full-public-2026-12-10-staging.sql
+DUMP FAILED: the default output folder C:\Users\jbmcg\AppData\Local\Temp\evryn-backend\backups does not exist, and it is never created. Run this script from <shared parent>/_evryn-meta/scripts/, where evryn-backend/ is a sibling.
+exit 1
+phantom C:/Users/jbmcg/AppData/Local/Temp/evryn-backend exists after: no
