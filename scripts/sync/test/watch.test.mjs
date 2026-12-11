@@ -490,6 +490,108 @@ function diverged(label) {
   }
 }
 
+// ---- Q3 (QCA2; Adm Soren 12.10-4): the ledger gate before every push. Each commit the watcher
+// would push must keep the commit-msg hook's ledger rule, by the same code. These scratch clones
+// have NO hooks, which is exactly the case the gate is for. ----
+function q3machines(label) {
+  const dir = fs.mkdtempSync(path.join(base, `${label}-`));
+  const m = remoteWithClones(dir, ['laptop', 'desktop'], (d) => {
+    write(path.join(d, TEAM_LEDGER), `# Current state\n\n- entry one\n- entry two\n\n${CANARY}\n`);
+    write(path.join(d, '.gitattributes'), `${TEAM_LEDGER} merge=appendonly\n`);
+    write(path.join(d, 'f.txt'), 'f\n');
+    gitOk(d, ['add', '-A']); gitOk(d, ['commit', '-q', '-m', 'init']);
+  });
+  for (const d of [m.laptop, m.desktop]) gitOk(d, ['config', 'merge.appendonly.driver', `node ${fwd(DRIVER)} %O %A %B`]);
+  const onFile = path.join(dir, 'on.json');
+  write(onFile, JSON.stringify({ by: 'test seat', until: '2026-12-09T18:00:00-08:00' }));
+  return { dir, ...m, remote: path.join(dir, 'remote.git'), onFile, state: path.join(dir, 'state.json'), pid: path.join(dir, 'w.pid') };
+}
+const ledgerOf3 = (d) => path.join(d, TEAM_LEDGER);
+function gateRefused(label, m, r, remoteBefore, when = 'before pushing') {
+  const re = new RegExp(`^desktop: Ledger check ${when}: commit \`[0-9a-f]{8}\` \\(".*"\\) breaks the ledger rule\\. .*shared/current-state/current-state\\.md.* I merged nothing more and pushed nothing\\.`);
+  R.t(`Q3 ${label}: escalates (exit 3) naming the commit and the ledger, and pushes nothing`,
+    r.status === 3 && re.test(r.last) && gitOk(m.remote, ['rev-parse', 'main']) === remoteBefore, `${r.out}\nremote ${gitOk(m.remote, ['rev-parse', 'main'])} vs before ${remoteBefore}`);
+}
+{ // a ledger shrink committed with --no-verify
+  const m = q3machines('q3-shrink');
+  const rb = gitOk(m.remote, ['rev-parse', 'main']);
+  write(ledgerOf3(m.desktop), fs.readFileSync(ledgerOf3(m.desktop), 'utf8').replace(/- entry one\r?\n/, '')); // the checkout may be CRLF (core.autocrlf=true)
+  gitOk(m.desktop, ['commit', '-q', '--no-verify', '-m', 'drop an entry', '--', TEAM_LEDGER]);
+  gateRefused('a ledger shrink committed with --no-verify', m, watch(m, m.desktop), rb);
+  const d = watch(m, m.desktop, ['--dry-run']);
+  R.t('Q3 ...and in --dry-run the same shrink is "WOULD ESCALATE", nothing pushed', d.status === 0 && /WOULD ESCALATE \(dry run; carrying on\): Ledger check before pushing/.test(d.stdout) && gitOk(m.remote, ['rev-parse', 'main']) === rb, d.out);
+}
+{ // a clean `git revert` that removes an entry (the sequencer runs no commit-msg)
+  const m = q3machines('q3-revert');
+  appendAboveCanary(ledgerOf3(m.desktop), '- a desktop entry'); gitOk(m.desktop, ['commit', '-q', '-m', 'append', '--', TEAM_LEDGER]); gitOk(m.desktop, ['push', '-q', 'origin', 'main']);
+  const rb = gitOk(m.remote, ['rev-parse', 'main']);
+  gitOk(m.desktop, ['revert', '--no-edit', 'HEAD']);
+  gateRefused('a clean git revert that removes an entry', m, watch(m, m.desktop), rb);
+}
+{ // a `git cherry-pick` of a whole-file wipe made on a lane
+  const m = q3machines('q3-pick');
+  const rb = gitOk(m.remote, ['rev-parse', 'main']);
+  gitOk(m.desktop, ['checkout', '-q', '-b', 'lane']); write(ledgerOf3(m.desktop), `# wiped\n${CANARY}\n`); gitOk(m.desktop, ['commit', '-q', '--no-verify', '-m', 'wipe', '--', TEAM_LEDGER]);
+  gitOk(m.desktop, ['checkout', '-q', 'main']); gitOk(m.desktop, ['cherry-pick', 'lane']);
+  gateRefused('a git cherry-pick of a whole-file wipe', m, watch(m, m.desktop), rb);
+}
+{ // a `git am` of a rewrite
+  const m = q3machines('q3-am');
+  const rb = gitOk(m.remote, ['rev-parse', 'main']);
+  gitOk(m.desktop, ['checkout', '-q', '-b', 'lane']); write(ledgerOf3(m.desktop), `# Current state (rebuilt)\n\n- a summary\n\n${CANARY}\n`); gitOk(m.desktop, ['commit', '-q', '--no-verify', '-m', 'rewrite', '--', TEAM_LEDGER]);
+  const patch = path.join(m.dir, 'rewrite.patch'); fs.writeFileSync(patch, gitOk(m.desktop, ['format-patch', '-1', '--stdout', 'lane']) + '\n');
+  gitOk(m.desktop, ['checkout', '-q', 'main']); gitOk(m.desktop, ['am', '-q', patch]);
+  gateRefused('a git am of a rewrite', m, watch(m, m.desktop), rb);
+}
+{ // behind AND carrying a shrink: the gate runs before the merge, so nothing is merged either
+  const m = q3machines('q3-behind');
+  appendAboveCanary(ledgerOf3(m.laptop), '- laptop entry'); gitOk(m.laptop, ['commit', '-q', '-m', 'l', '--', TEAM_LEDGER]); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  const rb = gitOk(m.remote, ['rev-parse', 'main']);
+  write(ledgerOf3(m.desktop), fs.readFileSync(ledgerOf3(m.desktop), 'utf8').replace(/- entry two\r?\n/, ''));
+  gitOk(m.desktop, ['commit', '-q', '--no-verify', '-m', 'drop', '--', TEAM_LEDGER]);
+  const head = gitOk(m.desktop, ['rev-parse', 'HEAD']);
+  const r = watch(m, m.desktop);
+  gateRefused('behind and carrying a shrink', m, r, rb, 'before merging');
+  R.t('Q3 ...and merged nothing (HEAD unchanged, no merge state)', gitOk(m.desktop, ['rev-parse', 'HEAD']) === head && !fs.existsSync(path.join(m.desktop, '.git', 'MERGE_HEAD')));
+}
+{ // a sanctioned standup rewrite (archive of HEAD's copy + the label) pushes
+  const m = q3machines('q3-standup');
+  const arch = 'shared/current-state/archive/2026.12.09T09.00-08.00.md';
+  write(path.join(m.desktop, arch), git(m.desktop, ['show', `HEAD:${TEAM_LEDGER}`]).stdout);
+  write(ledgerOf3(m.desktop), `# Current state (rebuilt by the standup)\n\n- new summary\n\n${CANARY}\n`);
+  gitOk(m.desktop, ['add', arch]);
+  gitOk(m.desktop, ['commit', '-q', '-m', 'standup', '-m', `Ledger-Rewrite: ${TEAM_LEDGER} (standup-protocol)`, '--', TEAM_LEDGER, arch]);
+  const r = watch(m, m.desktop);
+  R.t('Q3 a sanctioned standup rewrite (archive + label) passes the gate and is pushed', r.status === 0 && /pushed 1 commit\(s\)/.test(r.stdout) && gitOk(m.remote, ['rev-parse', 'main']) === gitOk(m.desktop, ['rev-parse', 'HEAD']), r.out);
+  // control: the same rewrite WITHOUT the archive is refused (the gate reads the archive rule too)
+  const m2 = q3machines('q3-standup-noarch');
+  const rb2 = gitOk(m2.remote, ['rev-parse', 'main']);
+  write(ledgerOf3(m2.desktop), `# Current state (rebuilt by the standup)\n\n- new summary\n\n${CANARY}\n`);
+  gitOk(m2.desktop, ['commit', '-q', '--no-verify', '-m', 'standup', '-m', `Ledger-Rewrite: ${TEAM_LEDGER} (standup-protocol)`, '--', TEAM_LEDGER]);
+  const r2 = watch(m2, m2.desktop);
+  R.t('Q3 control: the same labelled rewrite with NO archive copy is refused by the gate', r2.status === 3 && /no archive copy of what it replaces/.test(r2.last) && gitOk(m2.remote, ['rev-parse', 'main']) === rb2, r2.out);
+}
+{ // a clean merge (both machines append) is merged and pushed; the other machine's sanctioned rewrite arrives and is pushed past
+  const m = q3machines('q3-merge');
+  appendAboveCanary(ledgerOf3(m.laptop), '- laptop entry'); gitOk(m.laptop, ['commit', '-q', '-m', 'l', '--', TEAM_LEDGER]); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  appendAboveCanary(ledgerOf3(m.desktop), '- desktop entry'); gitOk(m.desktop, ['commit', '-q', '-m', 'd', '--', TEAM_LEDGER]);
+  const r = watch(m, m.desktop);
+  const t = fs.readFileSync(ledgerOf3(m.desktop), 'utf8');
+  R.t('Q3 a clean merge of both machines\' appends passes the gate: merged, pushed, both entries kept',
+    r.status === 0 && /merged 1 commit\(s\) \(merge commit/.test(r.stdout) && /pushed 2 commit\(s\)/.test(r.stdout) && t.includes('- laptop entry') && t.includes('- desktop entry') && gitOk(m.remote, ['rev-parse', 'main']) === gitOk(m.desktop, ['rev-parse', 'HEAD']), r.out);
+  // the laptop rebuilds at a standup and pushes; the desktop has a local commit, so the watcher's merge commit takes it whole
+  const arch = 'shared/current-state/archive/2026.12.09T10.00-08.00.md';
+  gitOk(m.laptop, ['pull', '-q', '--no-rebase', 'origin', 'main']);
+  write(path.join(m.laptop, arch), git(m.laptop, ['show', `HEAD:${TEAM_LEDGER}`]).stdout);
+  write(ledgerOf3(m.laptop), `# Current state (rebuilt on the laptop)\n\n- summary\n\n${CANARY}\n`);
+  gitOk(m.laptop, ['add', arch]);
+  gitOk(m.laptop, ['commit', '-q', '-m', 'standup', '-m', `Ledger-Rewrite: ${TEAM_LEDGER} (standup-protocol)`, '--', TEAM_LEDGER, arch]); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  commitFile(m.desktop, 'f.txt', 'unrelated desktop work\n');
+  const r2 = watch(m, m.desktop);
+  R.t('Q3 the watcher\'s own merge of the other machine\'s sanctioned standup rewrite (no label on the merge) passes the gate and is pushed',
+    r2.status === 0 && /merged 1 commit\(s\) \(merge commit/.test(r2.stdout) && /pushed 2 commit\(s\)/.test(r2.stdout) && gitOk(m.remote, ['rev-parse', 'main']) === gitOk(m.desktop, ['rev-parse', 'HEAD']), r2.out);
+}
+
 // ---- Q4: a --switch-on refused because a watcher is already running leaves its on-file untouched ----
 async function q4() {
   const m = machines('q4');

@@ -2,7 +2,10 @@
 //
 // ledger.mjs: what a ledger is, and the rule a ledger change must keep. Shared by the commit-msg
 // hook (scripts/sync/hooks/ledger-check.mjs) and the watcher (scripts/sync/watch.mjs), so there
-// is one definition of each.
+// is one definition of each. Since the DCA3 fix trip (QCA2's Q3) that includes the WHOLE
+// per-commit rule (checkLedgerCommit: grows-only, merges, archive plus label, no label on a
+// merge): the hook runs it on the commit being made (its index), the watcher on every commit it
+// is about to push (their trees).
 //
 // WHAT A LEDGER IS: a tracked file whose `merge` attribute is `appendonly`, as `git check-attr`
 // reports it. There is deliberately no second list anywhere: .gitattributes is the one source.
@@ -170,10 +173,193 @@ export function runGit(cwd, args, input) {
   return { status: r.status, stdout: r.stdout || '', stderr: r.stderr || '' };
 }
 
+// ---------- the whole per-commit rule (moved here from hooks/ledger-check.mjs for QCA2's Q3) ----------
+// protocol -> the ledgers it may rewrite whole, and where its archive copy must be
+export const PROTOCOLS = {
+  'standup-protocol': { paths: ['shared/current-state/current-state.md'], archiveDir: 'shared/current-state/archive/' },
+};
+const TRAILER = /^Ledger-Rewrite:\s*(.+?)\s+\(([^)]+)\)\s*$/;
+
+// Check one commit's ledger changes: the grows-only rule, the merge rule, the archive-plus-label
+// rule and Q2's no-label-on-a-merge rule, exactly as the commit-msg hook applies them. The caller
+// says where "the commit" comes from, so the same code serves two readers:
+//   - the hook (hooks/ledger-check.mjs): the commit being made, read from the INDEX;
+//   - the watcher (commitSource below): a commit already made, read from its TREE.
+// src = {
+//   cwd,
+//   parents: [first parent, ...other parents]   (revs; the hook passes 'HEAD' and MERGE_HEAD),
+//   diffAgainst(rev) -> runGit result of `diff --name-status -z -M` from rev to the commit,
+//   showNow(path) -> the commit's text of path, or null,
+//   ledgersAmong(paths) -> which of paths are ledgers, by the commit's own attributes,
+//   archiveHolding(dir, blobId) -> a path under dir in the commit whose blob is blobId, or null,
+//   trailers() -> the message's trailers, as `git interpret-trailers --parse` prints them,
+// }
+// Returns { refusal: null | [lines], allowed: [{ path, protocol, proto, archived }] }.
+export function checkLedgerCommit(src) {
+  const { cwd } = src;
+  const [first, ...otherParents] = src.parents;
+  const show = (spec) => { const r = runGit(cwd, ['cat-file', 'blob', spec]); return r.status === 0 ? r.stdout : null; };
+  const none = { refusal: null, allowed: [] };
+
+  // What this commit changes. For a merge, against EVERY parent: a resolution that takes the first
+  // parent's copy whole shows no change against it, yet drops whatever the other side added.
+  const diffAgainst = (rev) => {
+    const d = src.diffAgainst(rev);
+    if (d.status !== 0) throw new Error(`git diff ${rev} failed: ${d.stderr.trim()}`);
+    const f = d.stdout.split('\0').filter((x, k, arr) => !(x === '' && k === arr.length - 1));
+    const out = [];
+    for (let k = 0; k < f.length;) {
+      const st = f[k++];
+      if (st[0] === 'R' || st[0] === 'C') { out.push({ st, old: f[k++], path: f[k++] }); }
+      else out.push({ st, old: f[k], path: f[k++] });
+    }
+    return out;
+  };
+  const changes = diffAgainst(first);
+  for (const p of otherParents) {
+    for (const c of diffAgainst(p)) {
+      if (c.st[0] === 'M' && !changes.some((x) => x.path === c.path)) changes.push(c);
+    }
+  }
+  if (!changes.length) return none;
+  const candidates = [...new Set(changes.flatMap((c) => [c.old, c.path]))];
+  const ledgers = new Set(src.ledgersAmong(candidates));
+  if (!ledgers.size) return none;
+
+  const violations = []; // { path, reason }
+  const changedLedgers = new Set();
+  for (const c of changes) {
+    if (ledgers.has(c.old) || ledgers.has(c.path)) { changedLedgers.add(c.path); changedLedgers.add(c.old); }
+  }
+  for (const c of changes) {
+    const isLedger = ledgers.has(c.old) || ledgers.has(c.path);
+    if (!isLedger) continue;
+    const kind = c.st[0];
+    if (kind === 'A' || kind === 'C') continue;
+    if (kind === 'D') { violations.push({ path: c.old, reason: 'the ledger is deleted' }); continue; }
+    if (kind === 'R' && c.st === 'R100') continue;
+    const now = src.showNow(c.path);
+    if (now === null) throw new Error(`cannot read the commit's ${c.path}`);
+    if (otherParents.length) {
+      const parents = [[first === 'HEAD' ? 'HEAD' : first.slice(0, 8), show(`${first}:${c.old}`) ?? ''], ...otherParents.map((p) => [p.slice(0, 8), show(`${p}:${c.path}`) ?? ''])];
+      const mb = runGit(cwd, ['merge-base', ...(otherParents.length > 1 ? ['--octopus'] : []), first, ...otherParents]);
+      if (mb.status !== 0) throw new Error(`git merge-base failed: ${mb.stderr.trim()}`);
+      const g = checkMerge(show(`${mb.stdout.trim()}:${c.path}`) ?? '', parents, now);
+      if (!g.ok) violations.push({ path: c.path, reason: g.reason });
+      continue;
+    }
+    const before = show(`${first}:${c.old}`);
+    if (before === null) continue; // new in this commit
+    const g = checkGrows(before, now);
+    if (!g.ok) violations.push({ path: c.path, reason: g.reason });
+  }
+
+  const overrides = [];
+  const bad = [];
+  for (const line of src.trailers().split(/\r?\n/)) {
+    if (!/^Ledger-Rewrite:/i.test(line)) continue;
+    // Q2 (Adm Soren 12.10-4): no label on a merge commit, ever. The archive rule compares with
+    // ONE copy (HEAD's), so on a merge a labelled resolution could drop the other side's entries
+    // with an archive of ours only. A standup rebuild is never a merge, so this is a structural
+    // refusal rather than a per-parent check. The watcher's own merges carry no label.
+    if (otherParents.length) { bad.push(`a merge commit may not carry a Ledger-Rewrite label ("${line}"): a standup rebuild is never a merge. Conclude the merge without it, then make the rebuild as its own commit`); continue; }
+    const m = line.match(TRAILER);
+    if (!m) { bad.push(`malformed trailer "${line}" (the form is: Ledger-Rewrite: <path> (<protocol>))`); continue; }
+    const [, path, protocol] = m;
+    const proto = PROTOCOLS[protocol];
+    if (!proto) { bad.push(`"${protocol}" is not a protocol that may rewrite a ledger`); continue; }
+    if (!proto.paths.includes(path)) { bad.push(`${protocol} may not rewrite ${path} (it rewrites only ${proto.paths.join(', ')})`); continue; }
+    // The path must be a ledger this commit changes. A label on a change that turns out to keep
+    // the rule anyway (a quiet-day standup that altered 2 lines) is allowed: refusing it would trap
+    // the seat, and it grants nothing the change needed.
+    if (!changedLedgers.has(path)) { bad.push(`the trailer names ${path}, which is not a ledger this commit changes`); continue; }
+    overrides.push({ path, protocol, proto });
+  }
+  if (bad.length) return { refusal: ['A Ledger-Rewrite trailer is wrong:', ...bad.map((b) => `- ${b}`)], allowed: [] };
+
+  // A labelled rewrite passes only with its archive copy in the tree (the evidence, not the label).
+  const allowed = [];
+  const missingArchive = [];
+  for (const v of violations) {
+    const o = overrides.find((x) => x.path === v.path);
+    if (!o) continue;
+    const old = runGit(cwd, ['rev-parse', '-q', '--verify', `${first}:${v.path}`]);
+    const archived = old.status === 0 ? src.archiveHolding(o.proto.archiveDir, old.stdout.trim()) : null;
+    if (archived) allowed.push({ ...o, archived });
+    else missingArchive.push(o);
+  }
+  if (missingArchive.length) {
+    return { refusal: [
+      'A labelled ledger rewrite has no archive copy of what it replaces:',
+      ...missingArchive.map((o) => `- ${o.path}: no file under ${o.proto.archiveDir} in this commit's tree is byte-equal to the version being replaced (HEAD's). ${o.protocol} archives the old copy there before (or in the same commit as) the rebuild.`),
+    ], allowed: [] };
+  }
+  const unexcused = violations.filter((v) => !allowed.some((o) => o.path === v.path));
+  if (unexcused.length) {
+    return { refusal: [
+      'A ledger (a file marked merge=appendonly in .gitattributes) may only grow, with at most 3 lines corrected in place:',
+      ...unexcused.map((v) => `- ${v.path}: ${v.reason}`),
+      'Append your entry instead of rewriting. If the file was rewritten by accident (a stale copy written back,',
+      'a whole-file Write), restore it and append:  git checkout -- <path>',
+      `Only a protocol may rewrite a ledger whole, and only with its archive copy: ${Object.entries(PROTOCOLS).map(([k, p]) => `${k} for ${p.paths.join(', ')}`).join('; ')}.`,
+    ], allowed: [] };
+  }
+  return { refusal: null, allowed };
+}
+
+// The source for checkLedgerCommit when the commit already EXISTS (the watcher, QCA2's Q3): its
+// parents, its tree, its own .gitattributes (`check-attr --source`, git 2.40+), its message.
+export function commitSource(cwd, commit) {
+  const pr = runGit(cwd, ['rev-list', '--parents', '-n', '1', commit]);
+  if (pr.status !== 0) throw new Error(`git rev-list --parents ${commit} failed: ${pr.stderr.trim()}`);
+  const [, ...parents] = pr.stdout.trim().split(/\s+/);
+  return {
+    cwd,
+    parents,
+    diffAgainst: (rev) => runGit(cwd, ['diff', '--name-status', '-z', '-M', rev, commit]),
+    showNow: (p) => { const r = runGit(cwd, ['cat-file', 'blob', `${commit}:${p}`]); return r.status === 0 ? r.stdout : null; },
+    ledgersAmong: (paths) => ledgersAmong(cwd, paths, { source: commit }),
+    archiveHolding: (dir, blobId) => {
+      const r = runGit(cwd, ['ls-tree', '-r', '-z', commit, '--', dir]);
+      if (r.status !== 0) throw new Error(`git ls-tree ${commit} ${dir} failed: ${r.stderr.trim()}`);
+      for (const e of r.stdout.split('\0').filter(Boolean)) {
+        const [meta, file] = e.split('\t');
+        if (meta.split(' ')[2] === blobId && file.startsWith(dir)) return file;
+      }
+      return null;
+    },
+    trailers: () => {
+      const msg = runGit(cwd, ['log', '-1', '--format=%B', commit]);
+      if (msg.status !== 0) throw new Error(`git log ${commit} failed: ${msg.stderr.trim()}`);
+      const tr = runGit(cwd, ['interpret-trailers', '--parse'], msg.stdout);
+      if (tr.status !== 0) throw new Error(`git interpret-trailers failed: ${tr.stderr.trim()}`);
+      return tr.stdout;
+    },
+  };
+}
+
+// Every commit in `range` (oldest first) checked by the same rule. Returns null when all pass,
+// else { commit, subject, refusal } for the first that fails. A root commit (no parent) is skipped.
+export function firstLedgerViolation(cwd, range) {
+  const r = runGit(cwd, ['rev-list', '--reverse', range]);
+  if (r.status !== 0) throw new Error(`git rev-list ${range} failed: ${r.stderr.trim()}`);
+  for (const commit of r.stdout.split(/\r?\n/).filter(Boolean)) {
+    const src = commitSource(cwd, commit);
+    if (!src.parents.length) continue;
+    const res = checkLedgerCommit(src);
+    if (res.refusal) {
+      const subject = runGit(cwd, ['log', '-1', '--format=%s', commit]).stdout.trim();
+      return { commit, subject, refusal: res.refusal };
+    }
+  }
+  return null;
+}
+
 // Which of `paths` are ledgers (merge=appendonly)? Reads attributes the way git does for a merge.
-export function ledgersAmong(cwd, paths, { cached = false } = {}) {
+// cached: from the index; source: from that tree-ish (a commit already made).
+export function ledgersAmong(cwd, paths, { cached = false, source = null } = {}) {
   if (!paths.length) return [];
-  const args = ['check-attr', '-z', '--stdin', ...(cached ? ['--cached'] : []), 'merge'];
+  const args = ['check-attr', '-z', '--stdin', ...(cached ? ['--cached'] : []), ...(source ? ['--source', source] : []), 'merge'];
   const r = runGit(cwd, args, paths.join('\0') + '\0');
   if (r.status !== 0) throw new Error(`git check-attr failed: ${r.stderr.trim()}`);
   const f = r.stdout.split('\0');

@@ -36,6 +36,9 @@
 //      append-entry.mjs's 2-minute stale rule escalates at once; it is never broken.
 //   4. release the locks (in a finally)
 //   5. push `main` if ahead: plain `git push origin main`, never forced
+// THE LEDGER GATE runs before 3 (when ahead and behind) and before 5: every commit in
+// origin/main..HEAD must keep the commit-msg hook's ledger rule, by the same code; a failure
+// escalates, merging nothing more and pushing nothing (QCA2's Q3; see ledgerGate below).
 // plus a status line per repo, and once a day a notice for lane worktrees with unpushed commits
 // or idle 3+ days (a notice, never an exit).
 //
@@ -64,7 +67,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ledgersAmong, runGit } from './lib/ledger.mjs';
+import { firstLedgerViolation, ledgersAmong, runGit } from './lib/ledger.mjs';
 
 export const STALE_INDEX_LOCK_MS = 2 * 60 * 1000;
 export const HOLD_LIMIT_MS = 20 * 1000;
@@ -197,6 +200,19 @@ export function cycleRepo(repo, st, opts) {
   let ahead = count('origin/main..HEAD');
   const parts = [];
 
+  // THE LEDGER GATE (QCA2's Q3, Adm Soren 12.10-4): every commit this machine would push
+  // (origin/main..HEAD) must keep the same ledger rule the commit-msg hook applies, checked against
+  // its own parent(s) by the same code (checkLedgerCommit in lib/ledger.mjs). It catches what no
+  // hook sees: `git am`, a clean revert or cherry-pick (the sequencer runs no commit-msg), and
+  // `--no-verify`. On a failure: merge nothing more, push nothing, escalate. Read-only.
+  const ledgerGate = (when) => {
+    const v = firstLedgerViolation(repo, 'origin/main..HEAD');
+    if (!v) return;
+    const why = [v.refusal[0], ...v.refusal.filter((l) => l.startsWith('- '))].join(' ');
+    throw new Escalation(`Ledger check ${when}: commit \`${v.commit.slice(0, 8)}\` ("${v.subject}") breaks the ledger rule. ${why} I merged nothing more and pushed nothing. Restore the ledger in a NEW commit (append, never rewrite), then I push on my next cycle.`);
+  };
+  if (ahead > 0 && behind > 0) ledgerGate('before merging');
+
   // 3. behind: every reason not to merge counts on ONE counter (QCA1 Gate 2, B1), reset only by
   // a successful merge (or by no longer being behind). At STUCK_CYCLES it escalates, naming why.
   if (behind === 0) st.stuck = null;
@@ -304,6 +320,7 @@ export function cycleRepo(repo, st, opts) {
 
   // 5. push main if ahead (and no longer behind: a push while behind is refused by GitHub anyway)
   if (ahead > 0 && behind === 0) {
+    ledgerGate('before pushing');
     if (opts.dryRun) {
       parts.push(`WOULD PUSH ${ahead} commit(s)`);
     } else {
