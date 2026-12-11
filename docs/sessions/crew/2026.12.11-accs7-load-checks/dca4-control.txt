@@ -1,0 +1,8 @@
+_evryn-meta/.claude/agents/qc.md
+_evryn-meta-accs3-dc/scripts/sync/test/proven/t1-5.sh
+2026.12.10-sync-watcher-build-brief.md
+2026.12.11-qca3-fix-verify-report.md
+2026.12.11-accs6-accs7-handoff.md
+2026.12.10-dca3-fix-report.md
+2026.12.11-accs7-dca4-work-trip.md
+dca4-task.md
