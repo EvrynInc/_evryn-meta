@@ -1,0 +1,48 @@
+# qca2-hooks-probe.mjs: the drafted hooks, shapes the builder's suite does not reach  (2026-12-11T15:06:47.870Z)
+PASS A1 (Admiral 1) an archive equal to an OLDER version, with the trailer, is refused
+     A1 output: sync commit-msg: REFUSED.
+PASS A2 (Admiral 2) a byte-equal copy beside current-state.md (shared/current-state/old-copy.md), with the trailer, is refused
+PASS A2 (Admiral 2) a byte-equal copy in a sibling folder whose name starts "archive" (shared/current-state/archive-old/x.md), with the trailer, is refused
+PASS A2 (Admiral 2) a byte-equal copy in a top-level archive/ folder (archive/x.md), with the trailer, is refused
+PASS B1 an archive byte-equal to a DIFFERENT file (test-ledger.md's HEAD copy) is refused
+PASS B2 an archive equal to current-state.md at the tip of ANOTHER branch (not this HEAD) is refused
+PASS B3 git mv current-state.md into archive/ + a rebuild in its place, WITHOUT the trailer, is refused
+PASS B3 ...and WITH the trailer it passes (the renamed file IS a byte-equal archive of HEAD's copy: honest)
+PASS B4 an archive committed earlier and then DELETED in a later commit: the rewrite is refused
+PASS B4b an archive committed earlier and deleted IN the rewrite commit: refused
+PASS B4c control: an archive committed earlier and KEPT (early2.md still in HEAD's tree) passes
+PASS B5(i) archive written with CRLF bytes, core.autocrlf=true: stored LF, equals HEAD's blob, passes
+PASS B5(ii) archive written with CRLF bytes, core.autocrlf=false: refused (repository bytes differ; fails closed)
+     B5(iii) setup: converting current-state.md to CRLF in the repository: exit 0 ([main 7fd8ddd] store CRLF); ls-files --eol: i/crlf w/crlf
+     B5(iii) archive blob equals HEAD's blob after git add: false; standup commit exit 1: sync commit-msg: REFUSED.
+PASS B5(iii) a CRLF-STORED current-state.md archived by plain copy (autocrlf=true) cannot pass: an honest standup is refused [finding if this is PASS]
+PASS B6 an archive staged but left out of the commit (by-path commit of current-state.md only) is refused: the rule reads the COMMIT's tree
+PASS B7 a valid current-state rebuild in the same commit as a wipe of test-ledger.md: refused, naming test-ledger.md
+     C1 git revert --no-edit HEAD (the append ): exit 0; the entry is GONE from HEAD
+PASS C1 a clean revert that REMOVES a ledger entry goes through no ledger check (a sibling of N9) [finding if PASS]
+     C2 setup exit 0; git cherry-pick of the wipe onto main: exit 0
+PASS C2 a clean cherry-pick of a whole-file ledger rewrite onto main goes through no ledger check [finding if PASS]
+     C3 rebase -i (fixup) of an unpushed lane: exit 0; rebase left in progress: false; Rebasing (2/2)Successfully rebased and updated refs/heads/rb-fixup.
+PASS C3 rebase -i with a fixup step on an UNPUSHED lane completes (prepare-commit-msg must not read it as an amend)
+     C3 rebase -i (squash) of an unpushed lane: exit 0; rebase left in progress: false; [detached HEAD 975a3ee] rb-squash 1
+PASS C3 rebase -i with a squash step on an UNPUSHED lane completes (prepare-commit-msg must not read it as an amend)
+     C3 rebase -i (reword) of an unpushed lane: exit 0; rebase left in progress: false; [detached HEAD fef1690] rb-reword 1
+PASS C3 rebase -i with a reword step on an UNPUSHED lane completes (prepare-commit-msg must not read it as an amend)
+     C4 git revert --continue after a resolved conflict: exit 1; REVERT_HEAD left: true; sync pre-commit: REFUSED: a bare 'git commit' commits the WHOLE index, including files another seat staged.
+     C4 ...then by path: exit 0; REVERT_HEAD left: false
+PASS C4 `git revert --continue` is refused (REVERT_HEAD is not exempt) and the by-path commit the message names concludes it
+     C5 plain git merge (no --no-verify): exit 1; MERGE_HEAD left: true; commit-msg: CANNOT FIND THE SYNC LEDGER CHECK
+PASS C5 with scripts/sync/hooks gone, a plain git merge is refused LOUDLY by commit-msg (skippable) and git says how to finish
+PASS C5 ...and that refusal LEAVES THE FOLDER MID-MERGE (MERGE_HEAD) [the state a seat's `git pull --no-rebase` would be left in]
+PASS C5 a clean cherry-pick goes through (prepare-commit-msg is inline; nothing else runs)
+PASS C5 a clean revert goes through
+     C5 rebase -i fixup with pre-rebase.sh gone (no --no-verify): exit 1; pre-rebase: CANNOT FIND THE SYNC PRE-REBASE CHECK /   This guard did NOT run, so the rebase is refused. Fix the path, or
+PASS C5 ...with --no-verify the rebase steps run, and the inline prepare-commit-msg alone does not stop them
+     C6 commit by path with node off PATH: exit 1; output: warning: in the working copy of 'n6.txt', LF will be replaced by CRLF the next time Git touches it / warning: in the working copy of 'n6.txt', LF will be replaced by CRLF the next time Git touches it / ../_evryn-meta/.githooks/pre-commit: line 60: node: command not found
+FAIL C6 with node off PATH the refusal names the real cause (not "stray control character") [finding if FAIL]
+     detail: warning: in the working copy of 'n6.txt', LF will be replaced by CRLF the next time Git touches it / warning: in the working copy of 'n6.txt', LF will be replaced by CRLF the next time Git touches it / ../_evryn-meta/.githooks/pre-commit: line 60: node: command not found
+PASS D0 a cherry-pick with an unrelated file already staged: git itself refuses to start (so no sweep from before the pick)
+     D1 cherry-pick stops: exit 1; CHERRY_PICK_HEAD true
+     D1 bare conclusion: exit 0; HEAD:a6.txt = "ANOTHER SEAT's edit, staged while the pick was stopped"
+PASS D1 the narrowed exemption still lets another seat's staged edit to a PICKED file ride the conclusion (residual, by name only) [finding if PASS]
+# 29 passed, 1 failed
