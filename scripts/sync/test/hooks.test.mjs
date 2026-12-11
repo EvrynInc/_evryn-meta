@@ -29,7 +29,9 @@ const refusedBy = (r, re) => r.status !== 0 && re.test(r.out);
 // the merge and worktree sections always run.
 const onlyAt = process.argv.indexOf('--only');
 const only = onlyAt > 0 ? process.argv[onlyAt + 1] : null;
-for (const name of REPOS.filter((n) => !only || n === only)) {
+// Each repo's flow runs inside a try: a step that fails part-way (as a mutation makes it do) is
+// recorded as a FAIL and the run goes on, rather than crashing and hiding every later check.
+function flow(name) {
   const d = dirs[name];
   const L = ledgerOf(name);
   const hp = gitOk(d, ['config', '--get', 'core.hooksPath']);
@@ -242,9 +244,12 @@ for (const name of REPOS.filter((n) => !only || n === only)) {
   R.t(`${name}: N3 git rebase --root of a pushed branch is refused as pushed (not an INTERNAL ERROR)`, refusedBy(r, /already pushed/) && !/INTERNAL ERROR/.test(r.out), r.out);
   gitOk(d, ['checkout', '-q', '-f', 'main']); git(d, ['clean', '-fdq']);
 }
+for (const name of REPOS.filter((n) => !only || n === only)) {
+  try { flow(name); } catch (e) { R.t(`${name}: the flow ran to the end (a step failed part-way)`, false, e.message); }
+}
 
 // ---- merge commits of ledgers (the watcher's merges run commit-msg) ----
-{
+try {
   const d = dirs['evryn-team-workspace'];
   const L = ledgerOf('evryn-team-workspace');
   const fwd = (p) => p.replace(/\\/g, '/');
@@ -273,10 +278,10 @@ for (const name of REPOS.filter((n) => !only || n === only)) {
   r = git(d, ['commit', '--no-edit']);
   R.t('merge: M3 a hand resolution that drops the other side\'s entry is refused, naming the missing entry', refusedBy(r, /may only grow/) && /added is missing from the merge result: "- from b3"/.test(r.out), r.out);
   git(d, ['merge', '--abort']);
-}
+} catch (e) { R.t('merge: the section ran to the end (a step failed part-way)', false, e.message); }
 
 // ---- worktrees ----
-{
+try {
   const meta = dirs['_evryn-meta'];
   const tryCommit = (wt, label) => {
     write(path.join(wt, 'wt.txt'), `wt ${counter.n++}\n`); gitOk(wt, ['add', 'wt.txt']);
@@ -303,7 +308,7 @@ for (const name of REPOS.filter((n) => !only || n === only)) {
   const r2 = git(outside, ['commit', '-m', 'nul outside', '--', 'bad.md']);
   R.note(`W3 worktree OUTSIDE Code/: a NUL-byte commit by path exit ${r2.status}; output: ${r2.out.trim().split('\n')[0] || '(none)'}`);
   R.t('worktree: W3 the inference "a worktree outside Code/ runs NO hook at all" — CONFIRMED if both commits above succeeded', r.status === 0 && r2.status === 0, `bare=${r.status} nul=${r2.status}`);
-}
+} catch (e) { R.t('worktree: the section ran to the end (a step failed part-way)', false, e.message); }
 R.done();
 
 // Truncation canary — DO NOT REMOVE: FULL FILE LOADED
