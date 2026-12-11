@@ -1,0 +1,17 @@
+# setup.test.mjs: the setup script  (2026-12-11T03:04:56.624Z)
+PASS S1 --dry-run reports what it would set and changes nothing
+PASS S2 setup sets merge.appendonly.driver to node "<scratch _evryn-meta main>/scripts/sync/appendonly-driver.mjs" %O %A %B
+PASS S2 ...and merge.appendonly.name
+PASS S2 nothing else in the config changed (only the [merge "appendonly"] section and its two keys were added)
+PASS S2 core.hooksPath untouched, no .gitattributes written by setup
+PASS S3 it reports core.hooksPath and finds all four expected hooks (the drafts, in scratch)
+PASS S4 with setup run, two machines' appends to a ledger merge clean through the configured driver
+PASS S5 running setup again changes nothing ("already set")
+PASS S6 a key already holding a different value is LEFT ALONE by setup (exit 1)
+PASS S6 ...and by --undo: it removes only the key it set (name), never the foreign driver
+PASS S7 --undo --dry-run changes nothing
+PASS S7 --undo removes both keys
+PASS S7 after --undo the config holds nothing setup added except, at most, the now-empty section header git leaves behind
+PASS S8 a clone whose relative core.hooksPath resolves to nothing is reported ("DOES NOT EXIST: no hook runs here at all"), exit 1
+PASS S9 if the driver file is not where the config points, setup warns (a ledger merge would then fail closed), exit 1
+# 15 passed, 0 failed

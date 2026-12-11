@@ -1,0 +1,18 @@
+# hooks-failsafe.test.mjs: missing scripts, internal errors, bypasses  (2026-12-11T03:05:02.885Z)
+PASS F1 pre-commit with its sync script missing REFUSES, naming the path and --no-verify
+PASS F1 ...and git commit --no-verify gets past it (the named bypass works)
+PASS F2 commit-msg with its script missing REFUSES, naming the path and --no-verify
+PASS F2 ...and --no-verify gets past it
+PASS F3 pre-rebase with its script missing REFUSES (even an unpushed branch), naming git rebase --no-verify
+PASS F3 ...and git rebase --no-verify gets past it
+PASS F4 (B4) with scripts/sync/hooks missing, a commit is refused LOUDLY by pre-commit (skippable)
+PASS F4 (B4) ...and --no-verify now gets through: prepare-commit-msg no longer depends on any other file
+PASS F4 (B4) ...a merge (git merge --no-verify) goes through
+PASS F4 (B4) ...a clean cherry-pick goes through (it runs only prepare-commit-msg)
+PASS F4 (B4) ...a rebase of an unpushed lane completes, nothing left in progress
+PASS F4 (B4) ...and the inline amend check still refuses --amend --no-edit, even with --no-verify
+PASS F5 a broken ledger library (syntax error, before the check can even start) refuses the commit, never a silent pass
+PASS F5 (C6) ...and the seat is told it CRASHED and given the bypass, not just a stack trace
+     F5 what the seat sees: SyntaxError: Unexpected identifier 'is'
+PASS W4 a worktree of evryn-team-workspace OUTSIDE Code/ runs the hooks (absolute hooksPath): a bare commit is refused
+# 15 passed, 0 failed

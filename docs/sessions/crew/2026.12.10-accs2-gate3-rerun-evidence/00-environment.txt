@@ -1,0 +1,13 @@
+Thu Dec 10 19:04:48 PST 2026
+git version 2.52.0.windows.1
+v25.3.0
+branch: accs1/sync-build at 28cf353c
+SYNC_SCRATCH in no repo: fatal: not a git repository (or any of the parent directories): .git
+ledger exit 0
+driver exit 0
+setup exit 0
+hooks-failsafe exit 0
+watch exit 0
+t7-control exit 0
+hooks exit 0
+hooks --crlf exit 0
