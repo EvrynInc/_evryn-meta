@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Truncation check: the last line of this file should read FULL FILE LOADED.
 //
-// build-qca3-load-trip.mjs (ACCS3, Thu 2026-12-10; adapted from ACCS2s build-qca2-load-trip.mjs): builds QCA2's load trip from the verbatim blocks in
+// build-qca3-load-trip.mjs (ACCS3, Thu 2026-12-10; adapted from ACCS2s build-qca2-load-trip.mjs; run by ACCS5, Fri 2026-12-11): builds QCA3's load trip from the verbatim blocks in
 // _evryn-meta/docs/protocols/ac-orchestration-protocol.md ("The exact words"), filling only the brackets,
 // then proves it: every block line in the output must equal the protocol's line except the filled ones.
 //
