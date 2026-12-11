@@ -1,0 +1,188 @@
+# mutate.mjs  2026-12-11T01:49:18.965Z  35 mutation(s); sandbox root C:\Users\jbmcg\.claude\jobs\5bd1606e\tmp\dca1-scratch\mutate-ogKktg
+BASELINE driver.test.mjs : exit 0, 0 red
+BASELINE ledger.test.mjs : exit 0, 0 red
+BASELINE hooks.test.mjs --only evryn-website: exit 0, 0 red
+BASELINE hooks.test.mjs --only evryn-backend: exit 0, 0 red
+BASELINE hooks.test.mjs --only evryn-team-runtime: exit 0, 0 red
+BASELINE hooks.test.mjs --only _evryn-meta: exit 0, 0 red
+BASELINE hooks.test.mjs --only evryn-team-workspace: exit 0, 0 red
+BASELINE watch.test.mjs : exit 0, 0 red
+BASELINE setup.test.mjs : exit 0, 0 red
+MUTATION driver-eol (sync/appendonly-driver.mjs): break applied (original gone); 4 check(s) went red
+    red: D1-CRLF two appends union byte-exactly, CRLF kept
+    red: D4 mixed endings: each line written back with the ending it arrived with (no normalization)
+    red: G2 merge keeps both entries and the blob stays CRLF on every line
+    red: G2 the merge commit changes exactly one line on the desktop side (+1 -0)
+MUTATION driver-pure-insertion (sync/appendonly-driver.mjs): break applied (original gone); 5 check(s) went red
+    red: D2-LF rewrite vs append exits 1 (conflict) and leaves %A untouched
+    red: D3-LF an edited base line on one side is a conflict
+    red: D2-CRLF rewrite vs append exits 1 (conflict) and leaves %A untouched
+    red: D3-CRLF an edited base line on one side is a conflict
+    red: G4 (T8) rewrite vs append: the dry run predicts a conflict
+MUTATION ledger-max-corrections (sync/lib/ledger.mjs): break applied (original gone); 1 check(s) went red
+    red: F2 4 in-place corrections are refused, and say so
+MUTATION ledger-deletion (sync/lib/ledger.mjs): break applied (original gone); 13 check(s) went red
+    red: T13-control (proven shape) the 2-line "# L" -> "# rebuilt" is refused: "# rebuilt" is not a correction of "# L"
+    red: T13-control a rewrite (lines lost) is refused
+    red: T13-control2 a half-written file is refused
+    red: T15-control a deleted entry is refused
+    red: B2 shape 1/1: 1 incoming entry overwritten by 1 of the writer's is refused
+    red: B2 shape 2/2: 2 incoming entries overwritten by 2 of the writer's is refused
+    red: B2 shape 3/3: 3 incoming entries overwritten by 3 of the writer's is refused
+    red: B2 shape 1/2: 1 incoming entry overwritten by 2 of the writer's is refused
+    red: B2 control: 2/1 (a plain deletion) is refused
+    red: B2 a blank line replaced by text is not a correction (it is a deletion of the blank)
+    red: C5 an append that drops the final newline is refused, and the reason names the newline
+    red: F2 two lines replaced by one (a deletion) is refused
+    red: the canary removed is refused
+MUTATION B2-any-line-is-a-correction (sync/lib/ledger.mjs): break applied (original gone); 8 check(s) went red
+    red: T13-control (proven shape) the 2-line "# L" -> "# rebuilt" is refused: "# rebuilt" is not a correction of "# L"
+    red: B2 QCA1's own P6 line shape: "- DESKTOP entry line 1" is not a correction of "- LAPTOP entry line 1"
+    red: B2 a correction may change 3 characters, or 10% of a long line, and no more
+    red: B2 shape 1/1: 1 incoming entry overwritten by 1 of the writer's is refused
+    red: B2 shape 2/2: 2 incoming entries overwritten by 2 of the writer's is refused
+    red: B2 shape 3/3: 3 incoming entries overwritten by 3 of the writer's is refused
+    red: B2 shape 1/2: 1 incoming entry overwritten by 2 of the writer's is refused
+    red: B2 resembles(): a long entry overwritten by a different entry with the same timestamp prefix does not resemble it
+MUTATION ledger-merge-added-lines (sync/lib/ledger.mjs): break applied (original gone); 2 check(s) went red
+    red: merge: taking ours whole (dropping theirs) is refused and names the entry
+    red: merge: "correcting" theirs' entry into ours is refused
+MUTATION hook-merge-added-lines (sync/lib/ledger.mjs): break applied (original gone); 1 check(s) went red
+    red: merge: M3 a hand resolution that drops the other side's entry is refused, naming the missing entry
+MUTATION hook-bare-allows-a (sync/hooks/refuse-bare-commit.sh): break applied (original gone); 7 check(s) went red
+    red: evryn-backend: H3 git commit -a is refused
+    red: evryn-backend: H3 git commit -i -- <path> is refused
+    red: evryn-backend: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+    red: evryn-backend: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+    red: evryn-backend: H13 rebasing an unpushed branch is allowed (and the rebase completes with the hooks on)
+    red: evryn-backend: N6 a bare commit while a rebase is stopped passes (rebase-merge/ exemption)
+    red: evryn-backend: the flow ran to the end (a step failed part-way)
+MUTATION hook-bare-allows-bare (sync/hooks/refuse-bare-commit.sh): break applied (original gone); 8 check(s) went red
+    red: evryn-team-runtime: H2 a bare commit is refused
+    red: evryn-team-runtime: H4 git commit --amend -m <msg> (bare) is refused (by the bare-commit check)
+    red: evryn-team-runtime: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+    red: evryn-team-runtime: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+    red: evryn-team-runtime: H13 rebasing an unpushed branch is allowed (and the rebase completes with the hooks on)
+    red: evryn-team-runtime: N6 a bare commit after git revert -n is refused (REVERT_HEAD is not exempt)
+    red: evryn-team-runtime: N6 ...and the same revert committed by path passes
+    red: worktree: W1 a sibling worktree in Code/ runs the hooks (a bare commit is refused)
+MUTATION hook-amend (sync/draft/githooks/prepare-commit-msg.draft): break applied (original gone); 4 check(s) went red
+    red: _evryn-meta: H4 git commit --amend --no-edit -- <path> is refused ("make a new commit")
+    red: _evryn-meta: H4 ...and --no-verify does not get it through
+    red: _evryn-meta: C4 git commit -C @ -- <path> is refused like -C HEAD
+    red: _evryn-meta: the flow ran to the end (a step failed part-way)
+MUTATION hook-rebase-pushed (sync/hooks/pre-rebase.sh): break applied (original gone); 2 check(s) went red
+    red: evryn-team-workspace: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+    red: evryn-team-workspace: N3 git rebase --root of a pushed branch is refused as pushed (not an INTERNAL ERROR)
+MUTATION hook-rebase-main (sync/hooks/pre-rebase.sh): break applied (original gone); 1 check(s) went red
+    red: evryn-website: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+MUTATION hook-ledger-rule-off (sync/hooks/ledger-check.mjs): break applied (original gone); 17 check(s) went red
+    red: evryn-team-workspace: H8 a ledger rewrite is refused
+    red: evryn-team-workspace: H8 (B3 i) the refusal prints NO ready-to-paste trailer, and says how to restore
+    red: evryn-team-workspace: H9 a trailer naming an unknown protocol is refused
+    red: evryn-team-workspace: H9 a trailer naming a path the protocol may not rewrite is refused
+    red: evryn-team-workspace: H10 (c3) the trailer WITHOUT the archive copy is refused
+    red: evryn-team-workspace: H10 (c1) an archive equal to an OLDER version, with the trailer, is refused
+    red: evryn-team-workspace: H10 (c2) a byte-equal copy OUTSIDE shared/current-state/archive/, with the trailer, is refused
+    red: evryn-team-workspace: H10 (c4) the archive copy WITHOUT the trailer is refused
+    red: evryn-team-workspace: H10 (c5) archive + rebuild + trailer in ONE commit passes, naming the archive copy
+    red: evryn-team-workspace: H11 deleting an entry is refused
+    red: evryn-team-workspace: H11 changing 4 lines in place is refused (at most 3)
+    red: evryn-team-workspace: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+    red: evryn-team-workspace: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+    red: evryn-team-workspace: the flow ran to the end (a step failed part-way)
+    red: merge: M1 a merge bringing in the other side's sanctioned rewrite passes commit-msg (taken whole from one parent)
+    red: merge: M2 both sides append, the driver unions, the merge commit passes commit-msg
+    red: merge: M3 a hand resolution that drops the other side's entry is refused, naming the missing entry
+MUTATION B3ii-protocol-not-path-scoped (sync/hooks/ledger-check.mjs): break applied (original gone); 8 check(s) went red
+    red: evryn-team-workspace: H9 a trailer naming a path the protocol may not rewrite is refused
+    red: evryn-team-workspace: H10b (B3 ii) standup-protocol may not rewrite another ledger, even with an archive copy
+    red: evryn-team-workspace: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+    red: evryn-team-workspace: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+    red: evryn-team-workspace: the flow ran to the end (a step failed part-way)
+    red: merge: M1 a merge bringing in the other side's sanctioned rewrite passes commit-msg (taken whole from one parent)
+    red: merge: M2 both sides append, the driver unions, the merge commit passes commit-msg
+    red: merge: M3 a hand resolution that drops the other side's entry is refused, naming the missing entry
+MUTATION archive-any-version (sync/hooks/ledger-check.mjs): break applied (original gone); 7 check(s) went red
+    red: evryn-website: H10 (c1) an archive equal to an OLDER version, with the trailer, is refused
+    red: evryn-website: H10 (c2) a byte-equal copy OUTSIDE shared/current-state/archive/, with the trailer, is refused
+    red: evryn-website: H10 (c4) the archive copy WITHOUT the trailer is refused
+    red: evryn-website: H10 (c5) archive + rebuild + trailer in ONE commit passes, naming the archive copy
+    red: evryn-website: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+    red: evryn-website: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+    red: evryn-website: the flow ran to the end (a step failed part-way)
+MUTATION archive-anywhere (sync/hooks/ledger-check.mjs): break applied (original gone); 6 check(s) went red
+    red: evryn-backend: H10 (c2) a byte-equal copy OUTSIDE shared/current-state/archive/, with the trailer, is refused
+    red: evryn-backend: H10 (c4) the archive copy WITHOUT the trailer is refused
+    red: evryn-backend: H10 (c5) archive + rebuild + trailer in ONE commit passes, naming the archive copy
+    red: evryn-backend: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+    red: evryn-backend: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+    red: evryn-backend: the flow ran to the end (a step failed part-way)
+MUTATION N1-attributes-from-working-tree (sync/hooks/ledger-check.mjs): break applied (original gone); 1 check(s) went red
+    red: evryn-team-runtime: N1 with the attribute line deleted locally (never committed), a wipe of the ledger is still refused
+MUTATION N3-root-not-handled (sync/hooks/pre-rebase.sh): break applied (original gone); 2 check(s) went red
+    red: evryn-website: N3 git rebase --root of a never-pushed branch is allowed
+    red: evryn-website: N3 git rebase --root of a pushed branch is refused as pushed (not an INTERNAL ERROR)
+MUTATION N6-cherry-pick-sweep (sync/hooks/refuse-bare-commit.sh): break applied (original gone); 4 check(s) went red
+    red: evryn-backend: N6 concluding a cherry-pick while another file is staged is refused, naming it
+    red: evryn-backend: N6 concluding a cherry-pick (bare, as git requires) passes
+    red: evryn-backend: N6 a bare commit while a rebase is stopped passes (rebase-merge/ exemption)
+    red: evryn-backend: the flow ran to the end (a step failed part-way)
+MUTATION hook-scan-skipped (sync/draft/githooks/pre-commit.draft): break applied (original gone); 6 check(s) went red
+    red: evryn-backend: H14 the control-character scan still fires (a NUL byte blocks the commit)
+    red: evryn-backend: N6 concluding a cherry-pick while another file is staged is refused, naming it
+    red: evryn-backend: N6 concluding a cherry-pick (bare, as git requires) passes
+    red: evryn-backend: N6 a bare commit after git revert -n is refused (REVERT_HEAD is not exempt)
+    red: evryn-backend: N6 a bare commit while a rebase is stopped passes (rebase-merge/ exemption)
+    red: evryn-backend: the flow ran to the end (a step failed part-way)
+MUTATION watch-no-ledger-locks (sync/watch.mjs): break applied (original gone); 8 check(s) went red
+    red: R13 a held ledger lock: the watcher waits ("locked by an appender"), exit 0, merges nothing, and leaves the lock
+    red: R13 next cycle, lock gone: merges
+    red: B1 a ledger lock older than append-entry's 2-minute stale rule (P8.1 shape) escalates at once, exit 3
+    red: B1 a ledger lock held at every attempt: cycles 1-4 wait (counted), cycle 5 escalates, exit 3
+    red: B1 hold limit reached before the merge: released, no merge, lock gone, counted (1/5)
+    red: B1 hold limit: cycle 5 escalates, exit 3
+    red: R14 the watcher held the ledger lock while merging (the lock existed when the appender started)
+    red: R14 the appender WAITED for the lock (took > 1.5 s) and did NOT fail (exit 0)
+MUTATION B1-counter-resets-every-cycle (sync/watch.mjs): break applied (original gone); 8 check(s) went red
+    red: R2 cycles 1-4 wait (exit 0, "waiting ... (n/5)")
+    red: R2 cycle 5 escalates with the table's words, exit 3
+    red: B1 staged (P2.1 shape): cycles 1-4 wait and say why, exit 0
+    red: B1 staged: cycle 5 escalates naming the staged file, exit 3
+    red: B1 a ledger lock held at every attempt: cycles 1-4 wait (counted), cycle 5 escalates, exit 3
+    red: B1 hold limit: cycle 5 escalates, exit 3
+    red: B1 a different cause continues the SAME counter (overlap 2 cycles, then staged is 3/5)
+    red: C2 with --interval 60 the overlap escalation says 5 minutes, not 10
+MUTATION B1-stale-ledger-lock-waits (sync/watch.mjs): break applied (original gone); 1 check(s) went red
+    red: B1 a ledger lock older than append-entry's 2-minute stale rule (P8.1 shape) escalates at once, exit 3
+MUTATION B1-hold-limit-ignored (sync/watch.mjs): break applied (original gone); 2 check(s) went red
+    red: B1 hold limit reached before the merge: released, no merge, lock gone, counted (1/5)
+    red: B1 hold limit: cycle 5 escalates, exit 3
+MUTATION N5-optional-locks (sync/watch.mjs): break applied (original gone); 1 check(s) went red
+    red: N5 a dry-run cycle leaves .git/index byte-identical and unrewritten
+MUTATION watch-no-overlap-check (sync/watch.mjs): break applied (original gone); 2 check(s) went red
+    red: R2 cycle 5 escalates with the table's words, exit 3
+    red: C2 with --interval 60 the overlap escalation says 5 minutes, not 10
+MUTATION watch-stale-lock-never (sync/watch.mjs): break applied (original gone); 1 check(s) went red
+    red: R5 an index.lock older than 2 minutes escalates, exit 3, naming its age, the git.exe count as context, and the clear command
+MUTATION watch-dryrun-merges (sync/watch.mjs): break applied (original gone); 3 check(s) went red
+    red: R12 dry run (behind and ahead): logs WOULD MERGE as a merge commit with the ledger lock it would hold, exit 0
+    red: R12 dry run changed nothing: refs, status, working tree, no MERGE_HEAD, no lock file, remote untouched
+    red: N5 a dry-run cycle leaves .git/index byte-identical and unrewritten
+MUTATION watch-push-count (sync/watch.mjs): break applied (original gone); 2 check(s) went red
+    red: R7 cycles 1-2: "push refused (n/3)", exit 0
+    red: R7 cycle 3 escalates with the table's words, exit 3
+MUTATION watch-weekend (sync/watch.mjs): break applied (original gone); 1 check(s) went red
+    red: R10 a weekend: exits 0, switched off
+MUTATION watch-pidfile (sync/watch.mjs): break applied (original gone); 1 check(s) went red
+    red: R15 a second watcher on the same machine refuses to start (exit 2) while the first runs
+MUTATION watch-off-main (sync/watch.mjs): break applied (original gone); 2 check(s) went red
+    red: R6 off main escalates with the table's words, exit 3
+    red: R12 dry run on an escalation: prints WOULD ESCALATE and carries on (exit 0)
+MUTATION watch-no-abort (sync/watch.mjs): break applied (original gone); 1 check(s) went red
+    red: R16 a merge a hook refuses: the watcher aborts ITS OWN merge, escalates "Unknown state", exit 3, folder as found
+MUTATION setup-undo-guard (sync/setup.mjs): break applied (original gone); 1 check(s) went red
+    red: S6 ...and by --undo: it removes only the key it set (name), never the foreign driver
+MUTATION setup-dry-run-writes (sync/setup.mjs): break applied (original gone); 1 check(s) went red
+    red: S1 --dry-run reports what it would set and changes nothing
+# 35 mutation(s) caught by their tests, 0 not

@@ -1,0 +1,17 @@
+date: Thu Dec 10 17:07:07 PST 2026
+git: git version 2.52.0.windows.1
+node: v25.3.0
+branch: accs1/sync-build at 03a0deec
+ledger exit 0
+driver exit 0
+setup exit 0
+hooks-failsafe exit 0
+watch exit 0
+t7-control exit 0
+hooks exit 0
+hooks --crlf exit 0
+probe exit 0
+mutate exit 1
+hooks (at dba330ee) exit 0
+hooks --crlf (at dba330ee) exit 0
+mutate (at dba330ee) exit 0

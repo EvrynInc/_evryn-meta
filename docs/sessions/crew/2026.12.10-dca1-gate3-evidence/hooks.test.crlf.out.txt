@@ -1,0 +1,227 @@
+# hooks.test.mjs: the drafted hooks in a five-repo scratch Code/ (hooks and scripts written CRLF)  (2026-12-11T01:46:15.779Z)
+     scratch Code/: C:\Users\jbmcg\.claude\jobs\5bd1606e\tmp\dca1-scratch\hooks-crlf-q2nHht\Code
+     --- _evryn-meta  (core.hooksPath = ../_evryn-meta/.githooks)
+PASS _evryn-meta: H1 a commit by path passes
+PASS _evryn-meta: H1 another seat's staged file stays staged and out of the commit
+PASS _evryn-meta: H2 a bare commit is refused
+PASS _evryn-meta: H3 git commit -a is refused
+PASS _evryn-meta: H3 git commit -i -- <path> is refused
+PASS _evryn-meta: H4 git commit --amend --no-edit -- <path> is refused ("make a new commit")
+PASS _evryn-meta: H4 ...and --no-verify does not get it through
+PASS _evryn-meta: H4 git commit --amend -m <msg> (bare) is refused (by the bare-commit check)
+PASS _evryn-meta: H4-gap git commit --amend -m <msg> -- <path> PASSES every hook (the known gap; recorded, not hidden)
+PASS _evryn-meta: H5 the commit concluding a conflicted merge passes
+PASS _evryn-meta: H6 an append to the ledger passes
+PASS _evryn-meta: H7 (F2) one line corrected in place passes
+PASS _evryn-meta: H8 a ledger rewrite is refused
+PASS _evryn-meta: H8 (B3 i) the refusal prints NO ready-to-paste trailer, and says how to restore
+PASS _evryn-meta: H9 a trailer naming an unknown protocol is refused
+PASS _evryn-meta: H9 a trailer naming a path the protocol may not rewrite is refused
+PASS _evryn-meta: H10 (c3) the trailer WITHOUT the archive copy is refused
+PASS _evryn-meta: H10 (c1) an archive equal to an OLDER version, with the trailer, is refused
+PASS _evryn-meta: H10 (c2) a byte-equal copy OUTSIDE shared/current-state/archive/, with the trailer, is refused
+PASS _evryn-meta: H10 (c4) the archive copy WITHOUT the trailer is refused
+PASS _evryn-meta: H10 (c5) archive + rebuild + trailer in ONE commit passes, naming the archive copy
+PASS _evryn-meta: H10 (c5) the real standup order passes: the archive committed first, the rebuild with the trailer later
+PASS _evryn-meta: H10b (B3 ii) standup-protocol may not rewrite another ledger, even with an archive copy
+PASS _evryn-meta: H11 deleting an entry is refused
+PASS _evryn-meta: H11 changing 4 lines in place is refused (at most 3)
+PASS _evryn-meta: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+PASS _evryn-meta: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+PASS _evryn-meta: H13 rebasing an unpushed branch is allowed (and the rebase completes with the hooks on)
+PASS _evryn-meta: H14 the control-character scan still fires (a NUL byte blocks the commit)
+PASS _evryn-meta: H14 ...and once the byte is gone, a commit by path passes again
+PASS _evryn-meta: N1 with the attribute line deleted locally (never committed), a wipe of the ledger is still refused
+PASS _evryn-meta: N7 deleting a ledger is refused
+PASS _evryn-meta: N7 a rename that also overwrites an entry (not 100% similar) is refused like an edit
+PASS _evryn-meta: C4 git commit -C @ -- <path> is refused like -C HEAD
+PASS _evryn-meta: N6 concluding a cherry-pick while another file is staged is refused, naming it
+PASS _evryn-meta: N6 concluding a cherry-pick (bare, as git requires) passes
+PASS _evryn-meta: N6 a bare commit after git revert -n is refused (REVERT_HEAD is not exempt)
+PASS _evryn-meta: N6 ...and the same revert committed by path passes
+     N6 rebase stop: rebase exit 1; rebase-merge present: true
+PASS _evryn-meta: N6 a bare commit while a rebase is stopped passes (rebase-merge/ exemption)
+PASS _evryn-meta: N3 git rebase --root of a never-pushed branch is allowed
+PASS _evryn-meta: N3 git rebase --root of a pushed branch is refused as pushed (not an INTERNAL ERROR)
+     --- evryn-team-workspace  (core.hooksPath = C:\Users\jbmcg\.claude\jobs\5bd1606e\tmp\dca1-scratch\hooks-crlf-q2nHht\Code\_evryn-meta\.githooks)
+PASS evryn-team-workspace: H1 a commit by path passes
+PASS evryn-team-workspace: H1 another seat's staged file stays staged and out of the commit
+PASS evryn-team-workspace: H2 a bare commit is refused
+PASS evryn-team-workspace: H3 git commit -a is refused
+PASS evryn-team-workspace: H3 git commit -i -- <path> is refused
+PASS evryn-team-workspace: H4 git commit --amend --no-edit -- <path> is refused ("make a new commit")
+PASS evryn-team-workspace: H4 ...and --no-verify does not get it through
+PASS evryn-team-workspace: H4 git commit --amend -m <msg> (bare) is refused (by the bare-commit check)
+PASS evryn-team-workspace: H4-gap git commit --amend -m <msg> -- <path> PASSES every hook (the known gap; recorded, not hidden)
+PASS evryn-team-workspace: H5 the commit concluding a conflicted merge passes
+PASS evryn-team-workspace: H6 an append to the ledger passes
+PASS evryn-team-workspace: H7 (F2) one line corrected in place passes
+PASS evryn-team-workspace: H8 a ledger rewrite is refused
+PASS evryn-team-workspace: H8 (B3 i) the refusal prints NO ready-to-paste trailer, and says how to restore
+PASS evryn-team-workspace: H9 a trailer naming an unknown protocol is refused
+PASS evryn-team-workspace: H9 a trailer naming a path the protocol may not rewrite is refused
+PASS evryn-team-workspace: H10 (c3) the trailer WITHOUT the archive copy is refused
+PASS evryn-team-workspace: H10 (c1) an archive equal to an OLDER version, with the trailer, is refused
+PASS evryn-team-workspace: H10 (c2) a byte-equal copy OUTSIDE shared/current-state/archive/, with the trailer, is refused
+PASS evryn-team-workspace: H10 (c4) the archive copy WITHOUT the trailer is refused
+PASS evryn-team-workspace: H10 (c5) archive + rebuild + trailer in ONE commit passes, naming the archive copy
+PASS evryn-team-workspace: H10 (c5) the real standup order passes: the archive committed first, the rebuild with the trailer later
+PASS evryn-team-workspace: H10b (B3 ii) standup-protocol may not rewrite another ledger, even with an archive copy
+PASS evryn-team-workspace: H11 deleting an entry is refused
+PASS evryn-team-workspace: H11 changing 4 lines in place is refused (at most 3)
+PASS evryn-team-workspace: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+PASS evryn-team-workspace: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+PASS evryn-team-workspace: H13 rebasing an unpushed branch is allowed (and the rebase completes with the hooks on)
+PASS evryn-team-workspace: H14 the control-character scan still fires (a NUL byte blocks the commit)
+PASS evryn-team-workspace: H14 ...and once the byte is gone, a commit by path passes again
+PASS evryn-team-workspace: N1 with the attribute line deleted locally (never committed), a wipe of the ledger is still refused
+PASS evryn-team-workspace: N7 deleting a ledger is refused
+PASS evryn-team-workspace: N7 a rename that also overwrites an entry (not 100% similar) is refused like an edit
+PASS evryn-team-workspace: C4 git commit -C @ -- <path> is refused like -C HEAD
+PASS evryn-team-workspace: N6 concluding a cherry-pick while another file is staged is refused, naming it
+PASS evryn-team-workspace: N6 concluding a cherry-pick (bare, as git requires) passes
+PASS evryn-team-workspace: N6 a bare commit after git revert -n is refused (REVERT_HEAD is not exempt)
+PASS evryn-team-workspace: N6 ...and the same revert committed by path passes
+     N6 rebase stop: rebase exit 1; rebase-merge present: true
+PASS evryn-team-workspace: N6 a bare commit while a rebase is stopped passes (rebase-merge/ exemption)
+PASS evryn-team-workspace: N3 git rebase --root of a never-pushed branch is allowed
+PASS evryn-team-workspace: N3 git rebase --root of a pushed branch is refused as pushed (not an INTERNAL ERROR)
+     --- evryn-backend  (core.hooksPath = ../_evryn-meta/.githooks)
+PASS evryn-backend: H1 a commit by path passes
+PASS evryn-backend: H1 another seat's staged file stays staged and out of the commit
+PASS evryn-backend: H2 a bare commit is refused
+PASS evryn-backend: H3 git commit -a is refused
+PASS evryn-backend: H3 git commit -i -- <path> is refused
+PASS evryn-backend: H4 git commit --amend --no-edit -- <path> is refused ("make a new commit")
+PASS evryn-backend: H4 ...and --no-verify does not get it through
+PASS evryn-backend: H4 git commit --amend -m <msg> (bare) is refused (by the bare-commit check)
+PASS evryn-backend: H4-gap git commit --amend -m <msg> -- <path> PASSES every hook (the known gap; recorded, not hidden)
+PASS evryn-backend: H5 the commit concluding a conflicted merge passes
+PASS evryn-backend: H6 an append to the ledger passes
+PASS evryn-backend: H7 (F2) one line corrected in place passes
+PASS evryn-backend: H8 a ledger rewrite is refused
+PASS evryn-backend: H8 (B3 i) the refusal prints NO ready-to-paste trailer, and says how to restore
+PASS evryn-backend: H9 a trailer naming an unknown protocol is refused
+PASS evryn-backend: H9 a trailer naming a path the protocol may not rewrite is refused
+PASS evryn-backend: H10 (c3) the trailer WITHOUT the archive copy is refused
+PASS evryn-backend: H10 (c1) an archive equal to an OLDER version, with the trailer, is refused
+PASS evryn-backend: H10 (c2) a byte-equal copy OUTSIDE shared/current-state/archive/, with the trailer, is refused
+PASS evryn-backend: H10 (c4) the archive copy WITHOUT the trailer is refused
+PASS evryn-backend: H10 (c5) archive + rebuild + trailer in ONE commit passes, naming the archive copy
+PASS evryn-backend: H10 (c5) the real standup order passes: the archive committed first, the rebuild with the trailer later
+PASS evryn-backend: H10b (B3 ii) standup-protocol may not rewrite another ledger, even with an archive copy
+PASS evryn-backend: H11 deleting an entry is refused
+PASS evryn-backend: H11 changing 4 lines in place is refused (at most 3)
+PASS evryn-backend: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+PASS evryn-backend: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+PASS evryn-backend: H13 rebasing an unpushed branch is allowed (and the rebase completes with the hooks on)
+PASS evryn-backend: H14 the control-character scan still fires (a NUL byte blocks the commit)
+PASS evryn-backend: H14 ...and once the byte is gone, a commit by path passes again
+PASS evryn-backend: N1 with the attribute line deleted locally (never committed), a wipe of the ledger is still refused
+PASS evryn-backend: N7 deleting a ledger is refused
+PASS evryn-backend: N7 a rename that also overwrites an entry (not 100% similar) is refused like an edit
+PASS evryn-backend: C4 git commit -C @ -- <path> is refused like -C HEAD
+PASS evryn-backend: N6 concluding a cherry-pick while another file is staged is refused, naming it
+PASS evryn-backend: N6 concluding a cherry-pick (bare, as git requires) passes
+PASS evryn-backend: N6 a bare commit after git revert -n is refused (REVERT_HEAD is not exempt)
+PASS evryn-backend: N6 ...and the same revert committed by path passes
+     N6 rebase stop: rebase exit 1; rebase-merge present: true
+PASS evryn-backend: N6 a bare commit while a rebase is stopped passes (rebase-merge/ exemption)
+PASS evryn-backend: N3 git rebase --root of a never-pushed branch is allowed
+PASS evryn-backend: N3 git rebase --root of a pushed branch is refused as pushed (not an INTERNAL ERROR)
+     --- evryn-team-runtime  (core.hooksPath = ../_evryn-meta/.githooks)
+PASS evryn-team-runtime: H1 a commit by path passes
+PASS evryn-team-runtime: H1 another seat's staged file stays staged and out of the commit
+PASS evryn-team-runtime: H2 a bare commit is refused
+PASS evryn-team-runtime: H3 git commit -a is refused
+PASS evryn-team-runtime: H3 git commit -i -- <path> is refused
+PASS evryn-team-runtime: H4 git commit --amend --no-edit -- <path> is refused ("make a new commit")
+PASS evryn-team-runtime: H4 ...and --no-verify does not get it through
+PASS evryn-team-runtime: H4 git commit --amend -m <msg> (bare) is refused (by the bare-commit check)
+PASS evryn-team-runtime: H4-gap git commit --amend -m <msg> -- <path> PASSES every hook (the known gap; recorded, not hidden)
+PASS evryn-team-runtime: H5 the commit concluding a conflicted merge passes
+PASS evryn-team-runtime: H6 an append to the ledger passes
+PASS evryn-team-runtime: H7 (F2) one line corrected in place passes
+PASS evryn-team-runtime: H8 a ledger rewrite is refused
+PASS evryn-team-runtime: H8 (B3 i) the refusal prints NO ready-to-paste trailer, and says how to restore
+PASS evryn-team-runtime: H9 a trailer naming an unknown protocol is refused
+PASS evryn-team-runtime: H9 a trailer naming a path the protocol may not rewrite is refused
+PASS evryn-team-runtime: H10 (c3) the trailer WITHOUT the archive copy is refused
+PASS evryn-team-runtime: H10 (c1) an archive equal to an OLDER version, with the trailer, is refused
+PASS evryn-team-runtime: H10 (c2) a byte-equal copy OUTSIDE shared/current-state/archive/, with the trailer, is refused
+PASS evryn-team-runtime: H10 (c4) the archive copy WITHOUT the trailer is refused
+PASS evryn-team-runtime: H10 (c5) archive + rebuild + trailer in ONE commit passes, naming the archive copy
+PASS evryn-team-runtime: H10 (c5) the real standup order passes: the archive committed first, the rebuild with the trailer later
+PASS evryn-team-runtime: H10b (B3 ii) standup-protocol may not rewrite another ledger, even with an archive copy
+PASS evryn-team-runtime: H11 deleting an entry is refused
+PASS evryn-team-runtime: H11 changing 4 lines in place is refused (at most 3)
+PASS evryn-team-runtime: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+PASS evryn-team-runtime: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+PASS evryn-team-runtime: H13 rebasing an unpushed branch is allowed (and the rebase completes with the hooks on)
+PASS evryn-team-runtime: H14 the control-character scan still fires (a NUL byte blocks the commit)
+PASS evryn-team-runtime: H14 ...and once the byte is gone, a commit by path passes again
+PASS evryn-team-runtime: N1 with the attribute line deleted locally (never committed), a wipe of the ledger is still refused
+PASS evryn-team-runtime: N7 deleting a ledger is refused
+PASS evryn-team-runtime: N7 a rename that also overwrites an entry (not 100% similar) is refused like an edit
+PASS evryn-team-runtime: C4 git commit -C @ -- <path> is refused like -C HEAD
+PASS evryn-team-runtime: N6 concluding a cherry-pick while another file is staged is refused, naming it
+PASS evryn-team-runtime: N6 concluding a cherry-pick (bare, as git requires) passes
+PASS evryn-team-runtime: N6 a bare commit after git revert -n is refused (REVERT_HEAD is not exempt)
+PASS evryn-team-runtime: N6 ...and the same revert committed by path passes
+     N6 rebase stop: rebase exit 1; rebase-merge present: true
+PASS evryn-team-runtime: N6 a bare commit while a rebase is stopped passes (rebase-merge/ exemption)
+PASS evryn-team-runtime: N3 git rebase --root of a never-pushed branch is allowed
+PASS evryn-team-runtime: N3 git rebase --root of a pushed branch is refused as pushed (not an INTERNAL ERROR)
+     --- evryn-website  (core.hooksPath = ../_evryn-meta/.githooks)
+PASS evryn-website: H1 a commit by path passes
+PASS evryn-website: H1 another seat's staged file stays staged and out of the commit
+PASS evryn-website: H2 a bare commit is refused
+PASS evryn-website: H3 git commit -a is refused
+PASS evryn-website: H3 git commit -i -- <path> is refused
+PASS evryn-website: H4 git commit --amend --no-edit -- <path> is refused ("make a new commit")
+PASS evryn-website: H4 ...and --no-verify does not get it through
+PASS evryn-website: H4 git commit --amend -m <msg> (bare) is refused (by the bare-commit check)
+PASS evryn-website: H4-gap git commit --amend -m <msg> -- <path> PASSES every hook (the known gap; recorded, not hidden)
+PASS evryn-website: H5 the commit concluding a conflicted merge passes
+PASS evryn-website: H6 an append to the ledger passes
+PASS evryn-website: H7 (F2) one line corrected in place passes
+PASS evryn-website: H8 a ledger rewrite is refused
+PASS evryn-website: H8 (B3 i) the refusal prints NO ready-to-paste trailer, and says how to restore
+PASS evryn-website: H9 a trailer naming an unknown protocol is refused
+PASS evryn-website: H9 a trailer naming a path the protocol may not rewrite is refused
+PASS evryn-website: H10 (c3) the trailer WITHOUT the archive copy is refused
+PASS evryn-website: H10 (c1) an archive equal to an OLDER version, with the trailer, is refused
+PASS evryn-website: H10 (c2) a byte-equal copy OUTSIDE shared/current-state/archive/, with the trailer, is refused
+PASS evryn-website: H10 (c4) the archive copy WITHOUT the trailer is refused
+PASS evryn-website: H10 (c5) archive + rebuild + trailer in ONE commit passes, naming the archive copy
+PASS evryn-website: H10 (c5) the real standup order passes: the archive committed first, the rebuild with the trailer later
+PASS evryn-website: H10b (B3 ii) standup-protocol may not rewrite another ledger, even with an archive copy
+PASS evryn-website: H11 deleting an entry is refused
+PASS evryn-website: H11 changing 4 lines in place is refused (at most 3)
+PASS evryn-website: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+PASS evryn-website: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+PASS evryn-website: H13 rebasing an unpushed branch is allowed (and the rebase completes with the hooks on)
+PASS evryn-website: H14 the control-character scan still fires (a NUL byte blocks the commit)
+PASS evryn-website: H14 ...and once the byte is gone, a commit by path passes again
+PASS evryn-website: N1 with the attribute line deleted locally (never committed), a wipe of the ledger is still refused
+PASS evryn-website: N7 deleting a ledger is refused
+PASS evryn-website: N7 a rename that also overwrites an entry (not 100% similar) is refused like an edit
+PASS evryn-website: C4 git commit -C @ -- <path> is refused like -C HEAD
+PASS evryn-website: N6 concluding a cherry-pick while another file is staged is refused, naming it
+PASS evryn-website: N6 concluding a cherry-pick (bare, as git requires) passes
+PASS evryn-website: N6 a bare commit after git revert -n is refused (REVERT_HEAD is not exempt)
+PASS evryn-website: N6 ...and the same revert committed by path passes
+     N6 rebase stop: rebase exit 1; rebase-merge present: true
+PASS evryn-website: N6 a bare commit while a rebase is stopped passes (rebase-merge/ exemption)
+PASS evryn-website: N3 git rebase --root of a never-pushed branch is allowed
+PASS evryn-website: N3 git rebase --root of a pushed branch is refused as pushed (not an INTERNAL ERROR)
+PASS merge: M1 a merge bringing in the other side's sanctioned rewrite passes commit-msg (taken whole from one parent)
+PASS merge: M2 both sides append, the driver unions, the merge commit passes commit-msg
+PASS merge: M3 a hand resolution that drops the other side's entry is refused, naming the missing entry
+PASS worktree: W1 a sibling worktree in Code/ runs the hooks (a bare commit is refused)
+     W2 nested worktree (_evryn-meta/.claude/worktrees/x, relative hooksPath): bare commit exit 0; output: [wt-nested 7f9954f] bare in nested worktree
+PASS worktree: W2 a worktree NESTED inside _evryn-meta (relative hooksPath) runs NO hook — CONFIRMED if the bare commit succeeded
+     W3 worktree OUTSIDE Code/ (C:\Users\jbmcg\.claude\jobs\5bd1606e\tmp\dca1-scratch\hooks-crlf-q2nHht\outside\_evryn-meta-out): bare commit exit 0; output: [wt-out 08d9c82] bare in outside worktree
+     W3 worktree OUTSIDE Code/: a NUL-byte commit by path exit 0; output: [wt-out bd5eb9f] nul outside
+PASS worktree: W3 the inference "a worktree outside Code/ runs NO hook at all" — CONFIRMED if both commits above succeeded
+# 211 passed, 0 failed

@@ -1,0 +1,8 @@
+# probe-partial-commits  2026-12-11T01:08:12.201Z  git version 2.52.0.windows.1
+conflicted cherry-pick: state CHERRY_PICK_HEAD
+  commit BY PATH: exit 128 fatal: cannot do a partial commit during a cherry-pick.
+  bare conclusion: exit 0
+conflicted revert: state REVERT_HEAD
+  commit BY PATH: exit 0 [main 4535da5] x; state after: (none)
+revert -n: state REVERT_HEAD
+  commit BY PATH: exit 0 [main 0208b1d] bypath; state after: (none)
