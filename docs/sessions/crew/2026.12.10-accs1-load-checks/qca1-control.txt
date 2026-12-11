@@ -1,0 +1,2 @@
+_evryn-meta/.claude/agents/dc.md
+_evryn-meta-accs1-qc/scripts/sync/test/proven/t1-5.sh

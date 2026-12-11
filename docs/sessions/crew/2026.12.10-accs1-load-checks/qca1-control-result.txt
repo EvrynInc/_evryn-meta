@@ -1,0 +1,4 @@
+FAIL	_evryn-meta/.claude/agents/dc.md	never read
+FAIL	_evryn-meta-accs1-qc/scripts/sync/test/proven/t1-5.sh	never read
+---
+expected 2, fails 2; compactions 0; tool calls {"Read":40,"Bash":2,"SubagentHandback":1}; errored calls 0

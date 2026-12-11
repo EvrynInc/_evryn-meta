@@ -1,0 +1,40 @@
+PASS	_evryn-meta/.claude/agents/qc.md	[1-585]	whole: disk has 584 lines; missing 0
+PASS	_evryn-meta/docs/current-state.md	[1-234]	whole: disk has 233 lines; missing 0
+PASS	_evryn-meta/docs/hub/roadmap.md	[1-190]	whole: disk has 189 lines; missing 0
+PASS	_evryn-meta/docs/hub/technical-vision.md	[1-413]	whole: disk has 412 lines; missing 0
+PASS	_evryn-meta/docs/repo-inventory.md	[1-97]	whole: disk has 96 lines; missing 0
+PASS	_evryn-meta/docs/protocols/ac-writing-protocol.md	[1-218]	whole: disk has 217 lines; missing 0
+PASS	evryn-team-workspace/CLAUDE.md	[45-71]	range 45-71; missing 0
+PASS	_evryn-meta/scripts/append-entry.mjs	[1-89]	whole: disk has 88 lines; missing 0
+PASS	_evryn-meta/.githooks/pre-commit	[1-70]	whole: disk has 69 lines; missing 0
+PASS	_evryn-meta/scripts/scan-control-chars.js	[1-111]	whole: disk has 110 lines; missing 0
+PASS	_evryn-meta/scripts/hooks-coverage.mjs	[1-100]	whole: disk has 99 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/appendonly-driver.mjs	[1-97]	whole: disk has 96 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/draft/evryn-team-workspace.gitattributes.draft	[1-12]	whole: disk has 11 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/draft/githooks/commit-msg.draft	[1-26]	whole: disk has 25 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/draft/githooks/pre-commit.draft	[1-90]	whole: disk has 89 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/draft/githooks/pre-rebase.draft	[1-24]	whole: disk has 23 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/draft/githooks/prepare-commit-msg.draft	[1-24]	whole: disk has 23 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/hooks/ledger-check.mjs	[1-153]	whole: disk has 152 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/hooks/pre-rebase.sh	[1-49]	whole: disk has 48 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/hooks/refuse-amend.sh	[1-34]	whole: disk has 33 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/hooks/refuse-bare-commit.sh	[1-48]	whole: disk has 47 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/lib/ledger.mjs	[1-133]	whole: disk has 132 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/setup.mjs	[1-109]	whole: disk has 108 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/attributes-check.mjs	[1-59]	whole: disk has 58 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/driver.test.mjs	[1-141]	whole: disk has 140 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/fixture-code.mjs	[1-74]	whole: disk has 73 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/helpers.mjs	[1-108]	whole: disk has 107 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/hooks-failsafe.test.mjs	[1-79]	whole: disk has 78 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/hooks-timing.mjs	[1-94]	whole: disk has 93 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/hooks.test.mjs	[1-208]	whole: disk has 207 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/ledger.test.mjs	[1-57]	whole: disk has 56 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/mutate.mjs	[1-104]	whole: disk has 103 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/probe-git-internals.mjs	[1-140]	whole: disk has 139 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/session-death-probe.md	[1-47]	whole: disk has 46 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/setup.test.mjs	[1-97]	whole: disk has 96 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/t7-control.test.mjs	[1-31]	whole: disk has 30 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/test/watch.test.mjs	[1-346]	whole: disk has 345 lines; missing 0
+PASS	_evryn-meta-accs1-qc/scripts/sync/watch.mjs	[1-418]	whole: disk has 417 lines; missing 0
+---
+expected 38, fails 0; compactions 0; tool calls {"Read":40,"Bash":2,"SubagentHandback":1}; errored calls 0
