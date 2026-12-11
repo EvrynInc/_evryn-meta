@@ -1,0 +1,77 @@
+// QC-S5 second mutation pass. Usage: node qcs5-mut2.mjs <sandboxDir>
+// (1) PROOF OF PLACEMENT for the two multi-step moves in run 1 (R1m, R5), whose set-based
+//     diff could not show a reordering: applies each to an in-memory copy and prints the
+//     line numbers of the statements whose ORDER is the property. Nothing is run for these.
+// (2) P2b: a --prod .env read through node:fs/promises placed in dumpOrThrow before the
+//     prompt (the interceptor-blind relocation DC-S3 disclosed), run against the suite.
+// Same apply/prove/restore machinery and same-run baselines as qcs5-mut.mjs.
+import { readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+
+const SANDBOX = process.argv[2];
+const CODE = join(SANDBOX, "scripts", "pg-dump.mjs");
+const FOLDER = "  if (!outArg) checkDefaultFolder(outDir, { schemaOnly });\n";
+const FILEBLOCK =
+  "  let conn;\n  if (target.source === \"file\") {\n    conn = guardUri(d.readEnvValue(target.key), target);\n" +
+  "    d.log(`  host:   ${conn.hostname}  (names the ${target.label} project, ${target.ref})`);\n  }\n";
+const count = (s, a) => s.split(a).length - 1;
+const apply = (text, steps) => {
+  let now = text;
+  const eol = text.includes("\r\n") ? "\r\n" : "\n"; // the sandbox checkout is CRLF
+  for (let [a, b] of steps) {
+    a = a.replace(/\r?\n/g, eol);
+    b = b.replace(/\r?\n/g, eol);
+    if (count(now, a) !== 1) return { err: `anchor found ${count(now, a)}x` };
+    now = now.replace(a, () => b);
+  }
+  return { now };
+};
+const where = (text, needles) =>
+  needles.map((n) => `${n}: line(s) ${text.split("\n").map((l, i) => (l.includes(n) ? i + 1 : 0)).filter(Boolean).join(",") || "none"}`).join(" | ");
+
+const orig = readFileSync(CODE, "utf8");
+const KEYS = ["checkDefaultFolder(outDir", "d.readEnvValue(target.key)", "!d.stdinIsTTY()", "await d.readHiddenLine({"];
+const rows = [];
+rows.push("## Placement proof (no suite run)");
+rows.push(`- ORIGINAL: ${where(orig, KEYS)}`);
+const R1m = apply(orig, [
+  [FOLDER + "\n  if (target.source === \"prompt\" && !d.stdinIsTTY()) {", "@@EARLY@@\n  if (target.source === \"prompt\" && !d.stdinIsTTY()) {"],
+  [FILEBLOCK, "  /* late file block moved up */\n"],
+  ["@@EARLY@@", FILEBLOCK + FOLDER.replace(/\n$/, "")],
+]);
+rows.push(`- R1m (true move): ${R1m.err || where(R1m.now, KEYS)}`);
+const R5 = apply(orig, [
+  [FOLDER, "  if (!outArg) checkDefaultFolder(outDir, { schemaOnly: true });\n"],
+  ["  }\n\n  if (checkOnly) {", "  }\n  if (!outArg) checkDefaultFolder(outDir, { schemaOnly });\n\n  if (checkOnly) {"],
+]);
+rows.push(`- R5 (rule check after the .env read): ${R5.err || where(R5.now, KEYS)}`);
+
+function suite() {
+  const r = spawnSync(process.execPath, ["--test", "--test-timeout=5000", "scripts/pg-dump.test.mjs"], { cwd: SANDBOX, encoding: "utf8", timeout: 120000 });
+  const out = (r.stdout || "") + (r.stderr || "");
+  const num = (k) => { const m = out.match(new RegExp(`ℹ ${k} (\\d+)`)); return m ? Number(m[1]) : NaN; };
+  const failing = [...out.matchAll(/^✖ (.+?) \(\d/gm)].map((m) => m[1]).filter((t, i, a) => a.indexOf(t) === i);
+  const s = { tests: num("tests"), pass: num("pass"), fail: num("fail"), cancelled: num("cancelled"), skipped: num("skipped"), exit: r.status, failing };
+  s.verdict = s.fail > 0 || s.cancelled > 0 || s.exit !== 0 || !(s.pass > 0) ? "RED" : "GREEN";
+  return s;
+}
+const fmt = (s) => `tests ${s.tests} pass ${s.pass} fail ${s.fail} cancelled ${s.cancelled} skipped ${s.skipped} exit ${s.exit} | **${s.verdict}** | ${s.failing.join("; ")}`;
+
+rows.push("", "## P2b run", "| id | mutation | proof | result | verdict | failing |", "|---|---|---|---|---|---|");
+rows.push(`| BASE0 | baseline | n/a | ${fmt(suite())} |`);
+const A = "    const pasted = await d.readHiddenLine({\n";
+const B = "    try { await (await import(\"node:fs/promises\")).readFile(ENV_PATH, \"utf8\"); } catch {}\n" + A;
+const P2b = apply(orig, [[A, B]]);
+if (P2b.err) rows.push(`| P2b | ... | ${P2b.err} | - | - | - |`);
+else {
+  writeFileSync(CODE, P2b.now);
+  const on = readFileSync(CODE, "utf8");
+  const proof = on !== orig && on.includes("node:fs/promises") ? `applied; ${where(on, ["node:fs/promises", "await d.readHiddenLine({"])}` : "**APPLY CHECK FAILED**";
+  const s = suite();
+  writeFileSync(CODE, orig);
+  const restored = readFileSync(CODE, "utf8") === orig;
+  rows.push(`| P2b | --prod reads .env via fs/promises in dumpOrThrow, before the prompt${restored ? "" : " **RESTORE FAILED**"} | ${proof} | ${fmt(s)} |`);
+}
+rows.push(`| BASE1 | baseline after restore | n/a | ${fmt(suite())} |`);
+console.log(rows.join("\n"));

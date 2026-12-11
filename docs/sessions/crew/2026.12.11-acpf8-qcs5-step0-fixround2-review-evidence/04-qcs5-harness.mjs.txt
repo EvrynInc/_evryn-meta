@@ -1,0 +1,124 @@
+// QC-S5 mutation harness (scratch, outside every repo). Usage: node qcs5-mut.mjs <sandboxDir>
+// Machinery copied from DC-S3's harness (its ev/03): per mutation every anchor must occur
+// exactly once; apply; prove applied (file differs, each replacement present, each anchor's
+// count dropped unless the replacement contains it); run the suite; restore the original
+// bytes; prove byte-identical. Baselines run before and after, in the same run.
+// The mutations here are QC-S5's own: the Admiral's required ordering item (R*), shapes of
+// the T-108 property (P*), sibling paths of N2's .gitignore check (G*), and controls.
+// SAFETY: the sandbox lives under %TEMP%, so CODE_ROOT/evryn-backend/.env does not exist;
+// a mutant that reads .env there reads nothing.
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+
+const SANDBOX = process.argv[2];
+const CODE = join(SANDBOX, "scripts", "pg-dump.mjs");
+const R = String.raw;
+const one = (id, what, a, b, extra = {}) => ({ id, what, steps: [[a, b]], ...extra });
+
+const FOLDER = "  if (!outArg) checkDefaultFolder(outDir, { schemaOnly });\n";
+const FILEBLOCK =
+  "  let conn;\n  if (target.source === \"file\") {\n    conn = guardUri(d.readEnvValue(target.key), target);\n" +
+  "    d.log(`  host:   ${conn.hostname}  (names the ${target.label} project, ${target.ref})`);\n  }\n";
+
+const M = [
+  // ---- The Admiral's required item: move the .env read ahead of the checks ----
+  {
+    id: "R1m",
+    what: "REQUIRED: same move, done as a true MOVE (early block inserted, late block removed)",
+    steps: [
+      [FOLDER + "\n  if (target.source === \"prompt\" && !d.stdinIsTTY()) {", "@@EARLY@@\n  if (target.source === \"prompt\" && !d.stdinIsTTY()) {"],
+      [FILEBLOCK, "  /* late file block moved up */\n"],
+      ["@@EARLY@@", FILEBLOCK + FOLDER.replace(/\n$/, "")],
+    ],
+  },
+  one("R2", "REQUIRED/sibling: early .env read for --staging only (every mode)", FOLDER, "  if (target.label === \"staging\") d.readEnvValue(target.key);\n" + FOLDER),
+  one("R3", "REQUIRED/sibling: early .env read for FULL dumps only (file targets)", FOLDER, "  if (target.source === \"file\" && !schemaOnly) d.readEnvValue(target.key);\n" + FOLDER),
+  one("R3s", "REQUIRED/sibling: early .env read for --staging FULL only", FOLDER, "  if (target.label === \"staging\" && !schemaOnly) d.readEnvValue(target.key);\n" + FOLDER),
+  one("R4", "REQUIRED/sibling: early .env read on the --check path only (file targets)", FOLDER, "  if (target.source === \"file\" && checkOnly) d.readEnvValue(target.key);\n" + FOLDER),
+  {
+    id: "R5",
+    what: "REQUIRED/split: folder EXISTENCE checked first, the .gitignore RULE check moved after the file-target .env read",
+    steps: [
+      [FOLDER, "  if (!outArg) checkDefaultFolder(outDir, { schemaOnly: true });\n"],
+      ["  }\n\n  if (checkOnly) {", "  }\n  if (!outArg) checkDefaultFolder(outDir, { schemaOnly });\n\n  if (checkOnly) {"],
+    ],
+  },
+  one("R6", "control: --prod prompt called BEFORE the folder check", FOLDER, "  if (target.source === \"prompt\") await d.readHiddenLine({ prompt: \"early: \" });\n" + FOLDER),
+  one("R7", "SHAPE: run's --prod terminal check skipped when --out is given", R`if (target.source === "prompt" && !d.stdinIsTTY()) {`, R`if (target.source === "prompt" && !outArg && !d.stdinIsTTY()) {`),
+  one("R8", "control: folder check skipped on --check", FOLDER, "  if (!outArg && !checkOnly) checkDefaultFolder(outDir, { schemaOnly });\n"),
+  one("R9", "control: folder check skipped for --staging", FOLDER, "  if (!outArg && target.label !== \"staging\") checkDefaultFolder(outDir, { schemaOnly });\n"),
+  one("R10", "SIBLING: .gitignore rule check skipped for --staging (full)", FOLDER, "  if (!outArg) checkDefaultFolder(outDir, { schemaOnly: schemaOnly || target.label === \"staging\" });\n"),
+  one("R10d", "SIBLING: .gitignore rule check skipped for every FILE target (dev + staging full)", FOLDER, "  if (!outArg) checkDefaultFolder(outDir, { schemaOnly: schemaOnly || target.source === \"file\" });\n"),
+
+  // ---- T-108: --prod must never read a file ----
+  one("P1", "T-108 SHAPE: an empty paste falls back to d.readEnvValue (prod from a FILE)", R`conn = guardUri(pasted, target);`, R`conn = guardUri(pasted || d.readEnvValue("SUPABASE_DB_URL_PROD"), target);`),
+  one("P1b", "T-108 SHAPE: an empty paste falls back to readFromEnvFile directly (bypasses d)", R`conn = guardUri(pasted, target);`, R`conn = guardUri(pasted || readFromEnvFile("SUPABASE_DB_URL_PROD"), target);`),
+  one("P2", "T-108 SHAPE: realDeps prompt first reads .env through fs/promises (outside the interceptor), then prompts", "    readHiddenLine,\n", "    readHiddenLine: async (o) => { try { await (await import(\"node:fs/promises\")).readFile(ENV_PATH, \"utf8\"); } catch {} return readHiddenLine(o); },\n"),
+
+  // ---- N2 constants and paths ----
+  one("G1", "CONSTANT: FULL_DUMP_IGNORE_RULE -> backups/*.sql", R`const FULL_DUMP_IGNORE_RULE = "backups/full-public-*.sql";`, R`const FULL_DUMP_IGNORE_RULE = "backups/*.sql";`),
+  one("G2", "PATH: .gitignore read from inside backups/ instead of evryn-backend/", R`const ignoreFile = join(dir, "..", ".gitignore");`, R`const ignoreFile = join(dir, ".gitignore");`),
+  one("G3", "SHAPE: missing .gitignore treated as passing", R`const rules = existsSync(ignoreFile) ? readFileSync(ignoreFile, "utf8").split(/\r?\n/).map((l) => l.trim()) : [];`, R`const rules = existsSync(ignoreFile) ? readFileSync(ignoreFile, "utf8").split(/\r?\n/).map((l) => l.trim()) : [FULL_DUMP_IGNORE_RULE];`),
+  one("G4", "SHAPE: a FILE named backups (not a folder) accepted", R`if (!existsSync(dir) || !statSync(dir).isDirectory()) {`, R`if (!existsSync(dir)) {`),
+
+  // ---- N3 / N4 controls ----
+  one("H1", "N3 SHAPE: suffix check by substring", R`if (!host.endsWith(".supabase.co") && !host.endsWith(".supabase.com")) {`, R`if (!host.includes("supabase.co")) {`),
+  one("C1", "N4 SHAPE: keepForInspection = !schemaOnly set up front (every full-dump failure kept)", R`let keepForInspection = false;`, R`let keepForInspection = !schemaOnly;`),
+];
+
+const count = (s, a) => s.split(a).length - 1;
+
+function suite(extraEnv = {}, noTimeout = false) {
+  const args = ["--test"];
+  if (!noTimeout) args.push("--test-timeout=5000");
+  args.push("scripts/pg-dump.test.mjs");
+  const r = spawnSync(process.execPath, args, { cwd: SANDBOX, encoding: "utf8", env: { ...process.env, ...extraEnv }, timeout: 120000 });
+  const out = (r.stdout || "") + (r.stderr || "");
+  const num = (k) => { const m = out.match(new RegExp(`ℹ ${k} (\\d+)`)); return m ? Number(m[1]) : NaN; };
+  const failing = [...out.matchAll(/^✖ (.+?) \(\d/gm)].map((m) => m[1]).filter((t, i, a) => a.indexOf(t) === i);
+  return { tests: num("tests"), pass: num("pass"), fail: num("fail"), cancelled: num("cancelled"), skipped: num("skipped"), exit: r.status, failing };
+}
+const verdict = (s) => (s.fail > 0 || s.cancelled > 0 || s.exit !== 0 || !(s.pass > 0) ? "RED" : "GREEN");
+const line = (id, what, s, proof) =>
+  `| ${id} | ${what} | ${proof} | tests ${s.tests} pass ${s.pass} fail ${s.fail} cancelled ${s.cancelled} skipped ${s.skipped} exit ${s.exit} | **${verdict(s)}** | ${s.failing.slice(0, 4).join("; ")} |`;
+
+const rows = [];
+rows.push(`# CODE_ROOT/evryn-backend exists for this sandbox (must be false): ${existsSync(join(SANDBOX, "..", "evryn-backend"))}`);
+rows.push("| id | mutation | proof applied | result | verdict | failing tests (first 4) |", "|---|---|---|---|---|---|");
+rows.push(line("BASE0", "baseline, unmutated", suite(), "n/a"));
+
+for (const m of M) {
+  const orig = readFileSync(CODE);
+  const text = orig.toString("utf8");
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const steps = m.steps.map(([a, b]) => [a.replace(/\r?\n/g, eol), b.replace(/\r?\n/g, eol)]);
+  let now = text;
+  let bad = null;
+  for (const [a, b] of steps) {
+    const n = count(now, a);
+    if (n !== 1) { bad = `**ANCHOR FOUND ${n}x, NOT APPLIED**`; break; }
+    now = now.replace(a, () => b);
+  }
+  if (bad) { rows.push(`| ${m.id} | ${m.what} | ${bad} | - | - | - |`); continue; }
+  if (now === text) { rows.push(`| ${m.id} | ${m.what} | **NO CHANGE, NOT RUN** | - | - | - |`); continue; }
+  writeFileSync(CODE, now);
+  const onDisk = readFileSync(CODE, "utf8");
+  const applied = onDisk !== text && steps.every(([a, b]) => a === b || (onDisk.includes(b) || b.includes("@@")) );
+  const s = suite(m.env || {}, m.noTimeout);
+  const proof = (applied ? `${steps.length} step(s) applied, file differs` : "**APPLY CHECK FAILED**") + `; diff lines: ${diffCount(text, onDisk)}`;
+  writeFileSync(CODE, orig);
+  const restored = Buffer.compare(readFileSync(CODE), orig) === 0;
+  rows.push(line(m.id, m.what + (restored ? "" : " **RESTORE FAILED**"), s, proof));
+}
+rows.push(line("BASE1", "baseline after restore", suite(), "n/a"));
+console.log(rows.join("\n"));
+
+function diffCount(a, b) {
+  const x = a.split(/\r?\n/), y = b.split(/\r?\n/);
+  const sx = new Set(x), sy = new Set(y);
+  const added = y.filter((l) => !sx.has(l));
+  const removed = x.filter((l) => !sy.has(l));
+  const show = (ls) => ls.map((l) => l.trim().slice(0, 90).replace(/\|/g, "\\|")).join(" ⏎ ");
+  return `-${removed.length}/+${added.length}; removed: \`${show(removed)}\`; added: \`${show(added)}\``;
+}

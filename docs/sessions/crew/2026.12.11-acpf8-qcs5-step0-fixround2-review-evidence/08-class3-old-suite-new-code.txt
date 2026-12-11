@@ -1,0 +1,33 @@
+# QC-S5 class-3 check: the PREVIOUS round's test file (0e56a464) run against THIS round's script (8d56f33a), in the sandbox. Fri Dec 11 10:33:04 PST 2026
+# %TEMP%/.gitignore exists (the old world()'s .gitignore lookup lands there): no
+warning: in the working copy of 'scripts/pg-dump.test.mjs', LF will be replaced by CRLF the next time Git touches it
+# swapped in:  1 file changed, 7 insertions(+), 254 deletions(-)
+  ✖ runDump --dev (full): grants kept in argv, the file lands, the PII reminder prints (1.7171ms)
+  ✖ runDump --schema-only: a failed verification exits 1 and leaves NO file under any name (2.7521ms)
+  ✖ runDump (full): missing grants WARN and the backup still lands; missing rows keep it only as .partial.sql (0.9574ms)
+  ✖ runDump: pg_dump failing, killed, or writing under 1 KB leaves nothing under any name (both modes) (2.4965ms)
+  ℹ tests 30
+  ℹ suites 0
+  ℹ pass 26
+  ℹ fail 4
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 231.8285
+  ✖ failing tests:
+  ✖ runDump --dev (full): grants kept in argv, the file lands, the PII reminder prints (1.7171ms)
+    AssertionError [ERR_ASSERTION]:   tool:   fake-pg_dump (pg_dump (PostgreSQL) 17.6)
+    DUMP FAILED: C:\Users\jbmcg\AppData\Local\Temp\.gitignore has no "backups/full-public-*.sql" line, so git would not ignore a full dump (every row, PII) written to C:\Users\jbmcg\AppData\Local\Temp\pgdump-test-QByo95. Refusing before anything is dumped.
+  ✖ runDump --schema-only: a failed verification exits 1 and leaves NO file under any name (2.7521ms)
+    AssertionError [ERR_ASSERTION]: The input did not match the regular expression /DUMP FAILED:[\s\S]*was DELETED/. Input:
+    'DUMP FAILED: 2 of 2 public table(s) have no GRANT … TO service_role: public.users, public.messages\n' +
+      actual: 'DUMP FAILED: 2 of 2 public table(s) have no GRANT … TO service_role: public.users, public.messages\nNothing was left behind: no partial file remains.',
+      expected: /DUMP FAILED:[\s\S]*was DELETED/,
+  ✖ runDump (full): missing grants WARN and the backup still lands; missing rows keep it only as .partial.sql (0.9574ms)
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  ✖ runDump: pg_dump failing, killed, or writing under 1 KB leaves nothing under any name (both modes) (2.4965ms)
+    AssertionError [ERR_ASSERTION]: The input did not match the regular expression /pg_dump exited 1/. Input:
+    'DUMP FAILED: C:\\Users\\jbmcg\\AppData\\Local\\Temp\\.gitignore has no "backups/full-public-*.sql" line, so git would not ignore a full dump (every row, PII) written to C:\\Users\\jbmcg\\AppData\\Local\\Temp\\pgdump-test-RrQZlH. Refusing before anything is dumped.'
+      actual: 'DUMP FAILED: C:\\Users\\jbmcg\\AppData\\Local\\Temp\\.gitignore has no "backups/full-public-*.sql" line, so git would not ignore a full dump (every row, PII) written to C:\\Users\\jbmcg\\AppData\\Local\\Temp\\pgdump-test-RrQZlH. Refusing before anything is dumped.',
+# restored; sandbox changed files: 0
+Fri Dec 11 10:33:05 PST 2026

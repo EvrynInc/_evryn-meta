@@ -1,0 +1,62 @@
+# QC-S5 baseline suite runs, Fri Dec 11 10:28:03 PST 2026
+
+## tree=C:/Users/jbmcg/Evryn/Code/_evryn-meta-pgdump TZ=machine cmd: node --test --test-timeout=5000 scripts/pg-dump.test.mjs
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 211.1654
+exit 0
+
+## tree=C:/Users/jbmcg/Evryn/Code/_evryn-meta-pgdump TZ=UTC cmd: node --test --test-timeout=5000 scripts/pg-dump.test.mjs
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.5256
+exit 0
+
+## tree=C:/Users/jbmcg/AppData/Local/Temp/qcs5-sandbox TZ=machine cmd: node --test --test-timeout=5000 scripts/pg-dump.test.mjs
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.7949
+exit 0
+
+## tree=C:/Users/jbmcg/AppData/Local/Temp/qcs5-sandbox TZ=UTC cmd: node --test --test-timeout=5000 scripts/pg-dump.test.mjs
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 342.9268
+exit 0
+
+## reviewed tree, no --test-timeout
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 210.125
+
+## test() counts by commit (git show | grep -c '^test(')
+0e56a464 30
+8d56f33a 39
+
+## reviewed tree status after runs
+(empty = clean)

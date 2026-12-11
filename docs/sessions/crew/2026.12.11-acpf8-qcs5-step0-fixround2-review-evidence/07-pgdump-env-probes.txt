@@ -1,0 +1,12 @@
+# QC-S5: what the local pg_dump 17 does with the two ACCEPTED odd shapes from Q1. Fake password, every PG* var set explicitly, no other PG* inherited; nothing reachable is named (127.0.0.1 port 1 refuses). Fri Dec 11 10:31:54 PST 2026
+pg_dump (PostgreSQL) 17.10
+
+## A. PGHOST carrying a percent-encoded comma (the env guardUri accepted for host 'evil.example%2C…supabase.com'), shape reproduced as localhost%2C127.0.0.1
+pg_dump: error: could not translate host name "localhost%2C127.0.0.1" to address: Name or service not known
+exit 1
+
+## B. PGDATABASE carrying conninfo (the env guardUri accepted for dbname 'host=evil.example port=1'), reproduced as 'host=localhost port=2'
+pg_dump: error: connection to server at "127.0.0.1", port 1 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+exit 1
+Fri Dec 11 10:31:56 PST 2026
