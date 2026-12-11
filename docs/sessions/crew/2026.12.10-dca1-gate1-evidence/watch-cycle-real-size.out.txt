@@ -1,0 +1,13 @@
+# one dry-run watcher cycle on scratch clones of the real _evryn-meta and evryn-team-workspace (origin = the real repo, fetched read-only); Thu Dec 10 15:43:51 PST 2026
+Sync Watcher started 2026-12-10 15:43:51 (DRY RUN: fetches, then only logs what it would merge and push); repos: _evryn-meta, evryn-team-workspace; on-file C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/dca1-scratch/realsize-dTH3/on.json
+2026-12-10 15:43:51 _evryn-meta: WOULD PUSH 25 commit(s)
+2026-12-10 15:43:52 evryn-team-workspace: WOULD MERGE 8 commit(s) from origin/main as a merge commit, holding 1 ledger lock(s)
+cycle 1 wall: 1504 ms
+Sync Watcher started 2026-12-10 15:43:53 (DRY RUN: fetches, then only logs what it would merge and push); repos: _evryn-meta, evryn-team-workspace; on-file C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/dca1-scratch/realsize-dTH3/on.json
+2026-12-10 15:43:53 _evryn-meta: WOULD PUSH 25 commit(s)
+2026-12-10 15:43:53 evryn-team-workspace: WOULD MERGE 8 commit(s) from origin/main as a merge commit, holding 1 ledger lock(s)
+cycle 2 wall: 1057 ms
+Sync Watcher started 2026-12-10 15:43:54 (DRY RUN: fetches, then only logs what it would merge and push); repos: _evryn-meta, evryn-team-workspace; on-file C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/dca1-scratch/realsize-dTH3/on.json
+2026-12-10 15:43:54 _evryn-meta: WOULD PUSH 25 commit(s)
+2026-12-10 15:43:54 evryn-team-workspace: WOULD MERGE 8 commit(s) from origin/main as a merge commit, holding 1 ledger lock(s)
+cycle 3 wall: 929 ms

@@ -1,0 +1,15 @@
+date: Thu Dec 10 15:43:10 PST 2026
+git: git version 2.52.0.windows.1
+node: v25.3.0
+branch: accs1/sync-build at 89bcbba3
+SYNC_SCRATCH: C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/dca1-scratch
+core.autocrlf (system): true
+global core.hooksPath: (unset)
+ledger exit 0
+driver exit 0
+setup exit 0
+watch exit 0
+t7-control exit 0
+t7-control --no-refresh exit 0
+hooks exit 0
+hooks --crlf exit 0

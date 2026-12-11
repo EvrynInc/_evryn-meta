@@ -1,0 +1,45 @@
+# attributes-check.mjs: the drafted ledger list against the real evryn-team-workspace  (2026-12-10T23:38:54.627Z)
+     real repo: C:\Users\jbmcg\Evryn\Code\evryn-team-workspace (HEAD 7f1ce190), 2405 tracked files
+     pattern shared/current-state/current-state.md: 1 file(s)
+         shared/current-state/current-state.md
+PASS pattern "shared/current-state/current-state.md" matches at least one real file
+     pattern shared/projects/helm/2026/check-in-logs/2026.*-check-in-log.md: 11 file(s)
+         shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md
+         shared/projects/helm/2026/check-in-logs/2026.11.23-check-in-log.md
+         shared/projects/helm/2026/check-in-logs/2026.11.24-check-in-log.md
+         shared/projects/helm/2026/check-in-logs/2026.11.30-check-in-log.md
+         shared/projects/helm/2026/check-in-logs/2026.12.01-check-in-log.md
+         shared/projects/helm/2026/check-in-logs/2026.12.02-check-in-log.md
+         shared/projects/helm/2026/check-in-logs/2026.12.03-check-in-log.md
+         shared/projects/helm/2026/check-in-logs/2026.12.04-check-in-log.md
+         shared/projects/helm/2026/check-in-logs/2026.12.07-check-in-log.md
+         shared/projects/helm/2026/check-in-logs/2026.12.08-check-in-log.md
+         shared/projects/helm/2026/check-in-logs/2026.12.09-check-in-log.md
+PASS pattern "shared/projects/helm/2026/check-in-logs/2026.*-check-in-log.md" matches at least one real file
+     pattern shared/projects/helm/2026/check-in-logs/evidence/*-check-in-log-evidence.md: 5 file(s)
+         shared/projects/helm/2026/check-in-logs/evidence/2026.12.03-check-in-log-evidence.md
+         shared/projects/helm/2026/check-in-logs/evidence/2026.12.04-check-in-log-evidence.md
+         shared/projects/helm/2026/check-in-logs/evidence/2026.12.07-check-in-log-evidence.md
+         shared/projects/helm/2026/check-in-logs/evidence/2026.12.08-check-in-log-evidence.md
+         shared/projects/helm/2026/check-in-logs/evidence/2026.12.09-check-in-log-evidence.md
+PASS pattern "shared/projects/helm/2026/check-in-logs/evidence/*-check-in-log-evidence.md" matches at least one real file
+     pattern shared/projects/helm/2026/justin-time/*.md: 11 file(s)
+         shared/projects/helm/2026/justin-time/2026.11.23-justin-time.md
+         shared/projects/helm/2026/justin-time/2026.11.24-justin-time.md
+         shared/projects/helm/2026/justin-time/2026.11.25-justin-time.md
+         shared/projects/helm/2026/justin-time/2026.11.30-justin-time.md
+         shared/projects/helm/2026/justin-time/2026.12.01-justin-time.md
+         shared/projects/helm/2026/justin-time/2026.12.02-justin-time.md
+         shared/projects/helm/2026/justin-time/2026.12.03-justin-time.md
+         shared/projects/helm/2026/justin-time/2026.12.04-justin-time.md
+         shared/projects/helm/2026/justin-time/2026.12.07-justin-time.md
+         shared/projects/helm/2026/justin-time/2026.12.08-justin-time.md
+         shared/projects/helm/2026/justin-time/2026.12.09-justin-time.md
+PASS pattern "shared/projects/helm/2026/justin-time/*.md" matches at least one real file
+     all patterns together: 28 file(s); sum of per-pattern counts 28
+PASS no file outside the Admiral's list is matched
+PASS no file is matched by two patterns (the per-pattern counts sum to the total)
+     look-alike files NOT matched (for a reader to confirm each is meant to stay out): 2
+         shared/projects/helm/2026/2026.12.02-log-redesign/2026.12.02-check-in-logs-README-proposed.md
+         shared/projects/helm/2026/check-in-logs/README.md
+# 6 passed, 0 failed

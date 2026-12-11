@@ -1,0 +1,81 @@
+# mutate.mjs  2026-12-10T23:42:29.086Z  25 mutation(s); sandbox root C:\Users\jbmcg\.claude\jobs\5bd1606e\tmp\dca1-scratch\mutate-muozm9
+BASELINE driver.test.mjs : exit 0, 0 red
+BASELINE ledger.test.mjs : exit 0, 0 red
+BASELINE hooks.test.mjs --only evryn-website: exit 0, 0 red
+BASELINE hooks.test.mjs --only evryn-backend: exit 0, 0 red
+BASELINE hooks.test.mjs --only evryn-team-runtime: exit 0, 0 red
+BASELINE hooks.test.mjs --only _evryn-meta: exit 0, 0 red
+BASELINE hooks.test.mjs --only evryn-team-workspace: exit 0, 0 red
+BASELINE watch.test.mjs : exit 13, 37 red: R1 strictly behind: a fast-forward (no new commit), exit 0 | R1 diverged: a merge commit with two parents, both ids kept, then pushed | R1 the merge commit carries no content of its own (its tree is exactly the dry run's predicted tree) | R1 the ledger unioned: all three entries, one canary, canary last | R1 a cycle with nothing to do says "up to date" | R2 cycles 1-4 wait (exit 0, "waiting ... (n/5)") | R2 cycle 5 escalates with the table's words, exit 3 | R3 a predicted conflict escalates with the table's words, exit 3 | R3 a ledger rewrite vs an append is a predicted conflict (the driver refuses), exit 3 | R4 a merge in progress escalates with the table's words, exit 3 | R4 a rebase in progress escalates with the same words (checked before the detached-HEAD branch check) | R5 a fresh index.lock (a seat committing now) is skipped this cycle, exit 0 | R5 an index.lock older than 2 minutes escalates, exit 3, naming its age, the git.exe count as context, and the clear command | R6 off main escalates with the table's words, exit 3 | R7 cycles 1-2: "push refused (n/3)", exit 0 | R7 cycle 3 escalates with the table's words, exit 3 | R8 fetch failures 1-2: "fetch failed (n/3)", exit 0 | R8 the 3rd failed fetch escalates with the table's words, exit 3 | R8 ahead of GitHub for more than 30 minutes escalates with the fetch row's words, exit 3 | R9 a lane worktree with an unpushed commit: notice printed, counted in the status line, exit 0 | R9 the next cycle the same day: still in the status line, the notice not repeated | R10 past "until" (a forgotten switch): exits 0 with "switched off at" | R10 a weekend: exits 0, switched off | R10 an on-file with no "until": switched off (fails closed) | R10 no on-file: switched off | R11 a cherry-pick in progress is "Unknown state: ... I touched nothing.", exit 3 | R11 unmerged files with no operation in progress: "Unknown state", exit 3 | R12 dry run (behind and ahead): logs WOULD MERGE as a merge commit with the ledger lock it would hold, exit 0 | R12 dry run (only ahead): logs WOULD PUSH 2 commit(s), pushes nothing | R12 dry run on an escalation: prints WOULD ESCALATE and carries on (exit 0) | R13 a held ledger lock: the watcher waits ("locked by an appender"), exit 0, merges nothing, and leaves the lock | R13 next cycle, lock gone: merges | R14 the watcher held the ledger lock while merging (the lock existed when the appender started) | R14 the appender WAITED for the lock (took > 1.5 s) and did NOT fail (exit 0) | R14 the watcher merged (a merge commit) and exited 0 | R14 no entry lost: the incoming entry is in the merge, and the appended entry is in the file after it, above the canary | R15 a second watcher on the same machine refuses to start (exit 2) while the first runs
+BASELINE setup.test.mjs : exit 0, 0 red
+MUTATION driver-eol (sync/appendonly-driver.mjs): break applied (original gone); 4 check(s) went red
+    red: D1-CRLF two appends union byte-exactly, CRLF kept
+    red: D4 mixed endings: each line written back with the ending it arrived with (no normalization)
+    red: G2 merge keeps both entries and the blob stays CRLF on every line
+    red: G2 the merge commit changes exactly one line on the desktop side (+1 -0)
+MUTATION driver-pure-insertion (sync/appendonly-driver.mjs): break applied (original gone); 5 check(s) went red
+    red: D2-LF rewrite vs append exits 1 (conflict) and leaves %A untouched
+    red: D3-LF an edited base line on one side is a conflict
+    red: D2-CRLF rewrite vs append exits 1 (conflict) and leaves %A untouched
+    red: D3-CRLF an edited base line on one side is a conflict
+    red: G4 (T8) rewrite vs append: the dry run predicts a conflict
+MUTATION ledger-max-corrections (sync/lib/ledger.mjs): break applied (original gone); 1 check(s) went red
+    red: F2 4 in-place corrections are refused, and say so
+MUTATION ledger-deletion (sync/lib/ledger.mjs): break applied (original gone); 5 check(s) went red
+    red: T13-control a rewrite (lines lost) is refused
+    red: T13-control2 a half-written file is refused
+    red: T15-control a deleted entry is refused
+    red: F2 two lines replaced by one (a deletion) is refused
+    red: the canary removed is refused
+MUTATION ledger-merge-added-lines (sync/lib/ledger.mjs): break applied (original gone); 2 check(s) went red
+    red: merge: taking ours whole (dropping theirs) is refused and names the entry
+    red: merge: "correcting" theirs' entry into ours is refused
+MUTATION hook-merge-added-lines (sync/lib/ledger.mjs): break applied (original gone); 1 check(s) went red
+    red: merge: M3 a hand resolution that drops the other side's entry is refused, naming the missing entry
+MUTATION hook-bare-allows-a (sync/hooks/refuse-bare-commit.sh): break applied (original gone); 5 check(s) went red
+    red: evryn-backend: H3 git commit -a is refused
+    red: evryn-backend: H3 git commit -i -- <path> is refused
+    red: evryn-backend: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+    red: evryn-backend: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+    red: evryn-backend: H13 rebasing an unpushed branch is allowed (and the rebase completes with the hooks on)
+MUTATION hook-bare-allows-bare (sync/hooks/refuse-bare-commit.sh): break applied (original gone); 6 check(s) went red
+    red: evryn-team-runtime: H2 a bare commit is refused
+    red: evryn-team-runtime: H4 git commit --amend -m <msg> (bare) is refused (by the bare-commit check)
+    red: evryn-team-runtime: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+    red: evryn-team-runtime: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+    red: evryn-team-runtime: H13 rebasing an unpushed branch is allowed (and the rebase completes with the hooks on)
+    red: worktree: W1 a sibling worktree in Code/ runs the hooks (a bare commit is refused)
+MUTATION hook-amend (sync/hooks/refuse-amend.sh): break applied (original gone); 2 check(s) went red
+    red: _evryn-meta: H4 git commit --amend --no-edit -- <path> is refused ("make a new commit")
+    red: _evryn-meta: H4 ...and --no-verify does not get it through
+MUTATION hook-rebase-pushed (sync/hooks/pre-rebase.sh): break applied (original gone); 1 check(s) went red
+    red: evryn-team-workspace: H12 (T7) rebasing a pushed branch is refused, nothing left in progress
+MUTATION hook-rebase-main (sync/hooks/pre-rebase.sh): break applied (original gone); 1 check(s) went red
+    red: evryn-website: H12 (T7) git pull --rebase on main is refused, nothing left in progress, HEAD unchanged
+MUTATION hook-ledger-trailer-required (sync/hooks/ledger-check.mjs): break applied (original gone); 7 check(s) went red
+    red: evryn-team-workspace: H8 a ledger rewrite is refused
+    red: evryn-team-workspace: H9 the trailer with a protocol not on the allow-list is refused
+    red: evryn-team-workspace: H9 the trailer naming a path that is not a ledger this commit changes is refused
+    red: evryn-team-workspace: H10 the same rewrite with the override trailer passes, and names the override
+    red: evryn-team-workspace: H11 deleting an entry is refused
+    red: evryn-team-workspace: H11 changing 4 lines in place is refused (at most 3)
+    red: merge: M3 a hand resolution that drops the other side's entry is refused, naming the missing entry
+MUTATION hook-ledger-allowlist (sync/hooks/ledger-check.mjs): break applied (original gone); 3 check(s) went red
+    red: evryn-team-workspace: H9 the trailer with a protocol not on the allow-list is refused
+    red: evryn-team-workspace: H9 the trailer naming a path that is not a ledger this commit changes is refused
+    red: evryn-team-workspace: H10 the same rewrite with the override trailer passes, and names the override
+MUTATION hook-scan-skipped (sync/draft/githooks/pre-commit.draft): break applied (original gone); 1 check(s) went red
+    red: evryn-backend: H14 the control-character scan still fires (a NUL byte blocks the commit)
+MUTATION watch-no-ledger-locks (sync/watch.mjs): break applied (original gone); 0 check(s) went red -- EXPECTED CHECK NOT RED
+MUTATION watch-no-overlap-check (sync/watch.mjs): break applied (original gone); 0 check(s) went red -- EXPECTED CHECK NOT RED
+MUTATION watch-stale-lock-never (sync/watch.mjs): break applied (original gone); 0 check(s) went red -- EXPECTED CHECK NOT RED
+MUTATION watch-dryrun-merges (sync/watch.mjs): break applied (original gone); 0 check(s) went red -- EXPECTED CHECK NOT RED
+MUTATION watch-push-count (sync/watch.mjs): break applied (original gone); 0 check(s) went red -- EXPECTED CHECK NOT RED
+MUTATION watch-weekend (sync/watch.mjs): break applied (original gone); 0 check(s) went red -- EXPECTED CHECK NOT RED
+MUTATION watch-pidfile (sync/watch.mjs): break applied (original gone); 0 check(s) went red -- EXPECTED CHECK NOT RED
+MUTATION watch-off-main (sync/watch.mjs): break applied (original gone); 0 check(s) went red -- EXPECTED CHECK NOT RED
+MUTATION watch-no-abort (sync/watch.mjs): break applied (original gone); 0 check(s) went red -- EXPECTED CHECK NOT RED
+MUTATION setup-undo-guard (sync/setup.mjs): break applied (original gone); 0 check(s) went red -- EXPECTED CHECK NOT RED
+MUTATION setup-dry-run-writes (sync/setup.mjs): break applied (original gone); 1 check(s) went red
+    red: S1 --dry-run reports what it would set and changes nothing
+# 15 mutation(s) caught by their tests, 10 not
