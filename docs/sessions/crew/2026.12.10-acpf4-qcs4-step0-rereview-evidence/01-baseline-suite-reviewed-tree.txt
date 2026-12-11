@@ -1,0 +1,53 @@
+# Baseline suite on the REVIEWED tree _evryn-meta-pgdump @ 0e56a464, Thu Dec 10 16:00:22 PST 2026
+# command: node --test scripts/pg-dump.test.mjs
+✔ parseArgs: no target is an error — the tool never defaults to production (1.2007ms)
+✔ parseArgs: each target, and the flags compose (0.6472ms)
+✔ parseArgs: two targets, unknown flags, and a bare --out are all fatal (0.2419ms)
+✔ parseArgs: --out with a FULL dump is refused — PII goes only where .gitignore covers it (0.8462ms)
+✔ the prod target is the only one that prompts; the file targets are dev and staging (0.1513ms)
+✔ guardUri: a file target holding production's address is refused (pooler and direct) (0.4458ms)
+✔ guardUri: each target accepts its own project and refuses another's (0.1912ms)
+✔ guardUri: an address naming two projects (user one, host another) is refused for every target (0.2745ms)
+✔ guardUri: quoted values are accepted; junk is refused without echoing it (0.2521ms)
+✔ buildDumpInvocation: exact argv (grants kept, no secret), secret only in env, inherited PG* removed (0.6509ms)
+✔ verifyDump (schema-only): DDL + service_role grants + no COPY passes (0.375ms)
+✔ verifyDump (schema-only): a dump with NO grants (the --no-privileges shape) is fatal (0.1824ms)
+✔ verifyDump (schema-only): one table missing its service_role grant is named (0.1247ms)
+✔ verifyDump (schema-only): a COPY block is fatal even with grants (0.1127ms)
+✔ verifyDump (full): missing grants WARN but do not void the backup; missing data is fatal (0.1033ms)
+✔ verifyDump: no CREATE TABLE at all is fatal in both modes (0.1213ms)
+✔ localDateStamp: the local date wins over UTC's, on both sides of UTC, on any machine (0.8837ms)
+✔ readHiddenLine: returns the typed line, applies backspace, and echoes none of it (0.5485ms)
+✔ readHiddenLine: Ctrl+C cancels (0.3107ms)
+✔ readHiddenLine: a non-terminal input (a pipe or a file) is refused before anything is read (0.181ms)
+✔ runDump --dev --schema-only: lands the verified file under its final name, pg_dump handed no secret (17.8949ms)
+✔ runDump --dev (full): grants kept in argv, the file lands, the PII reminder prints (2.7278ms)
+✔ runDump --schema-only: a failed verification exits 1 and leaves NO file under any name (6.2305ms)
+✔ runDump (full): missing grants WARN and the backup still lands; missing rows keep it only as .partial.sql (3.9794ms)
+✔ runDump: pg_dump failing, killed, or writing under 1 KB leaves nothing under any name (both modes) (6.2372ms)
+✔ runDump: a failed re-run the same day does not touch the good file an earlier run left (1.9585ms)
+✔ runDump: pg_dump's stderr is scrubbed of anything URI-shaped before it prints (1.0684ms)
+✔ runDump --prod: never reads .env, asks at the prompt, and lands an unsuffixed file (2.4335ms)
+✔ runDump --prod: a non-terminal is refused BEFORE any prompt or dump; --check never prompts (1.0486ms)
+✔ runDump --prod: a pasted dev address is refused and nothing is dumped (0.6013ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.5901
+EXIT 0
+
+# same, TZ=UTC
+✔ runDump --prod: a pasted dev address is refused and nothing is dumped (0.7018ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.9467
+EXIT 0

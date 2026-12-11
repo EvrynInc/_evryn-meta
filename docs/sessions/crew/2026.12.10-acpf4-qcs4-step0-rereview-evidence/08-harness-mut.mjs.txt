@@ -1,0 +1,102 @@
+// QC-S4 mutation harness (scratch, outside every repo). Usage: node mut.mjs <sandboxDir>
+// For each mutation: anchor must occur exactly once; apply; prove applied (file differs,
+// replacement present, anchor count dropped); run the suite; restore original bytes;
+// prove byte-identical. A baseline runs before and after, in the same invocation.
+import { readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+
+const SANDBOX = process.argv[2];
+const CODE = join(SANDBOX, "scripts", "pg-dump.mjs");
+const TEST = join(SANDBOX, "scripts", "pg-dump.test.mjs");
+const R = String.raw;
+
+const M = [
+  { id: "M1", what: "F1: --no-privileges put back", file: CODE, a: R`const args = ["--schema=public", "--no-owner"];`, b: R`const args = ["--schema=public", "--no-owner", "--no-privileges"];` },
+  { id: "M2", what: "F1: runDump ignores verifyDump fatals", file: CODE, a: R`if (v.fatal.length) {`, b: R`if (false) {` },
+  { id: "M4", what: "F1: URI with password appended to argv", file: CODE, a: R`args.push("-f", outPath);`, b: R`args.push("-f", outPath, "--dbname=postgresql://" + env.PGUSER + ":" + env.PGPASSWORD + "@" + env.PGHOST + "/postgres");` },
+  { id: "M5", what: "F1: runDump's --prod TTY check removed", file: CODE, a: R`if (target.source === "prompt" && !d.stdinIsTTY()) {`, b: R`if (false) {` },
+  { id: "M17", what: "F1: --prod also reads .env (swallowed)", file: CODE, a: R`const pasted = await d.readHiddenLine({`, b: R`try { d.readEnvValue("SUPABASE_DB_URL_PROD"); } catch {} const pasted = await d.readHiddenLine({` },
+  { id: "S1", what: "SHAPE: realDeps wires the prompt to read .env (prod from a FILE)", file: CODE, a: R`    readHiddenLine,
+`.replace(/\n$/, ""), b: R`    readHiddenLine: async () => readFromEnvFile("SUPABASE_DB_URL_PROD"),` },
+  { id: "S2", what: "SHAPE: realDeps stdinIsTTY always true", file: CODE, a: R`stdinIsTTY: () => Boolean(process.stdin.isTTY),`, b: R`stdinIsTTY: () => true,` },
+  { id: "M28", what: "prod-ref refusal for file targets removed", file: CODE, a: R`if (target.source === "file" && names.includes(PROD_REF)) {`, b: R`if (false) {` },
+  { id: "M25", what: "F3: --out allowed for a full dump", file: CODE, a: R`if (opts.outDir !== null && !opts.schemaOnly) {`, b: R`if (false) {` },
+  { id: "M18", what: "F4: pg_dump writes straight to the final name", file: CODE, a: R`{ schemaOnly, outPath: partialPath, baseEnv: d.env }`, b: R`{ schemaOnly, outPath, baseEnv: d.env }` },
+  { id: "M19", what: "F4: non-zero exit leaves the partial", file: CODE, a: "${stderr.trim()}\\n${discardedNote(partialPath)}", b: "${stderr.trim()}\\nNothing was left behind (mutant)" },
+  { id: "M20", what: "F4: under-1KB leaves the partial", file: CODE, a: "treat as a failed dump\\n${discardedNote(partialPath)}", b: "treat as a failed dump\\nNothing was left behind (mutant)" },
+  { id: "M21", what: "F4: killed child leaves the partial", file: CODE, a: "${run.error.message}\\n${discardedNote(partialPath)}", b: "${run.error.message}\\nNothing was left behind (mutant)" },
+  { id: "M3", what: "F4: schema-only verify-fail not deleted", file: CODE, a: R`? discard(partialPath)`, b: R`? true` },
+  { id: "M22b", what: "F4: full verify-fail promoted to the final name", file: CODE, a: R`throw new Error(${"`"}${"$"}{v.fatal.join("\n")}\n${"$"}{tail}${"`"});`, b: R`if (!schemaOnly) renameSync(partialPath, outPath); throw new Error(${"`"}${"$"}{v.fatal.join("\n")}\n${"$"}{tail}${"`"});` },
+  { id: "M22", what: "F4: verified file never renamed into place", file: CODE, a: R`renameSync(partialPath, outPath);`, b: R`/* rename removed */` },
+  { id: "S3", what: "SHAPE F4: partial named .sql.partial (falls outside .gitignore)", file: CODE, a: "${base}.partial.sql", b: "${base}.sql.partial" },
+  { id: "M23", what: "F5: inherited PG* kept", file: CODE, a: R`if (!/^PG/i.test(k)) env[k] = v;`, b: R`env[k] = v;` },
+  { id: "S4", what: "SHAPE F5: PG* strip made case-sensitive", file: CODE, a: R`/^PG/i.test(k)`, b: R`/^PG/.test(k)` },
+  { id: "M24", what: "F6: other-known-ref refusal removed", file: CODE, a: R`if (other.ref !== target.ref && names.includes(other.ref)) {`, b: R`if (false) {` },
+  { id: "S5", what: "SHAPE F6: other-ref checked in host only", file: CODE, a: R`if (other.ref !== target.ref && names.includes(other.ref)) {`, b: R`if (other.ref !== target.ref && conn.hostname.includes(other.ref)) {` },
+  { id: "S6", what: "SHAPE F6: other-ref checked in user only", file: CODE, a: R`if (other.ref !== target.ref && names.includes(other.ref)) {`, b: R`if (other.ref !== target.ref && decodeURIComponent(conn.username).includes(other.ref)) {` },
+  { id: "M12", what: "F7: readHiddenLine accepts a non-TTY (NO --test-timeout on CLI)", file: CODE, a: R`if (!input.isTTY || typeof input.setRawMode !== "function") {`, b: R`if (false) {`, noTimeout: true },
+  { id: "M14", what: "F7: UTC date (machine TZ)", file: CODE, a: "${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}", b: "${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}" },
+  { id: "M14u", what: "F7: UTC date, whole run under TZ=UTC", file: CODE, a: "${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}", b: "${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}", env: { TZ: "UTC" } },
+  { id: "M26", what: "stderr URI scrub removed", file: CODE, a: R`.replace(/postgres(ql)?:[/][/]\S+/gi, "<REDACTED-URI>")`, b: R`.replace(/(?!)/g, "")` },
+  { id: "S7", what: "SHAPE: --check no longer short-circuits", file: CODE, a: R`if (checkOnly) {`, b: R`if (false) {` },
+  { id: "S8", what: "CONSTANT: 1 KB floor -> 1 byte", file: CODE, a: R`if (bytes < 1024) {`, b: R`if (bytes < 1) {` },
+  { id: "S9", what: "CONSTANT: 1 KB floor -> 1e9 bytes", file: CODE, a: R`if (bytes < 1024) {`, b: R`if (bytes < 1e9) {` },
+  { id: "S10", what: "cosmetic: delete env.PGPASSWORD removed", file: CODE, a: R`delete env.PGPASSWORD;`, b: R`/* no delete */` },
+  { id: "S11", what: "SHAPE: mkdir of a missing output folder removed", file: CODE, a: R`if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });`, b: R`/* no mkdir */` },
+];
+
+// Set 2: the pre-existing guards this round did not change (DC-S2's M7-M16), re-run for completeness.
+const MSET2 = [
+  { id: "M7", what: "names-the-target-ref check removed", file: CODE, a: R`if (!names.includes(target.ref)) {`, b: R`if (false) {` },
+  { id: "M8", what: "grant regex accepts any grantee", file: CODE, a: R`TO service_role;/gm`, b: R`TO \w+;/gm` },
+  { id: "M9", what: "schema-only COPY check removed", file: CODE, a: R`if (schemaOnly && copies > 0) fatal.push(`, b: R`if (false) fatal.push(` },
+  { id: "M10", what: "typed characters echoed", file: CODE, a: R`else buf += ch;`, b: R`else { buf += ch; output.write(ch); }` },
+  { id: "M11", what: "raw mode not restored", file: CODE, a: R`input.setRawMode(false);`, b: R`/* raw left on */` },
+  { id: "M13", what: "default target = prod", file: CODE, a: R`if (distinct.length === 0) {`, b: R`if (distinct.length === 0) { distinct.push("--prod"); } if (false) {` },
+  { id: "M15", what: "unknown flags ignored", file: CODE, a: R`if (unknown.length) {`, b: R`if (false) {` },
+  { id: "M16", what: "missing grants not fatal for schema-only", file: CODE, a: R`(schemaOnly ? fatal : warnings).push(msg);`, b: R`warnings.push(msg);` },
+];
+if (process.env.SET === "2") M.splice(0, M.length, ...MSET2);
+
+const count = (s, a) => s.split(a).length - 1;
+
+function suite(extraEnv = {}, noTimeout = false) {
+  const args = ["--test"];
+  if (!noTimeout) args.push("--test-timeout=5000");
+  args.push("scripts/pg-dump.test.mjs");
+  const r = spawnSync(process.execPath, args, { cwd: SANDBOX, encoding: "utf8", env: { ...process.env, ...extraEnv }, timeout: 120000 });
+  const out = (r.stdout || "") + (r.stderr || "");
+  const num = (k) => { const m = out.match(new RegExp(`ℹ ${k} (\\d+)`)); return m ? Number(m[1]) : NaN; };
+  const failing = [...out.matchAll(/^✖ (.+?) \(\d/gm)].map((m) => m[1]).filter((t, i, a) => a.indexOf(t) === i);
+  return { tests: num("tests"), pass: num("pass"), fail: num("fail"), cancelled: num("cancelled"), exit: r.status, failing };
+}
+const verdict = (s) => (s.fail > 0 || s.cancelled > 0 || s.exit !== 0 || !(s.pass > 0) ? "RED" : "GREEN");
+const line = (id, what, s, proof) =>
+  `| ${id} | ${what} | ${proof} | tests ${s.tests} pass ${s.pass} fail ${s.fail} cancelled ${s.cancelled} exit ${s.exit} | **${verdict(s)}** | ${s.failing.slice(0, 4).join("; ")} |`;
+
+const rows = [];
+rows.push("| id | mutation | proof applied | result | verdict | failing tests (first 4) |", "|---|---|---|---|---|---|");
+let b0 = suite();
+rows.push(line("BASE0", "baseline, unmutated", b0, "n/a"));
+let b0u = suite({ TZ: "UTC" });
+rows.push(line("BASE0u", "baseline, unmutated, TZ=UTC", b0u, "n/a"));
+
+for (const m of M) {
+  const orig = readFileSync(m.file);
+  const text = orig.toString("utf8");
+  const n = count(text, m.a);
+  if (n !== 1) { rows.push(`| ${m.id} | ${m.what} | **ANCHOR FOUND ${n}x, NOT APPLIED** | - | - | - |`); continue; }
+  const mutated = text.replace(m.a, m.b);
+  writeFileSync(m.file, mutated);
+  const now = readFileSync(m.file, "utf8");
+  const applied = now !== text && now.includes(m.b) && (m.b.includes(m.a) ? count(now, m.a) === 1 : count(now, m.a) === 0);
+  const proof = applied ? `anchor 1→${count(now, m.a)}, replacement present, file differs` : "**APPLY CHECK FAILED**";
+  const s = suite(m.env || {}, m.noTimeout);
+  writeFileSync(m.file, orig);
+  const restored = Buffer.compare(readFileSync(m.file), orig) === 0;
+  rows.push(line(m.id, m.what + (restored ? "" : " **RESTORE FAILED**"), s, proof));
+}
+let b1 = suite();
+rows.push(line("BASE1", "baseline after restore", b1, "n/a"));
+console.log(rows.join("\n"));

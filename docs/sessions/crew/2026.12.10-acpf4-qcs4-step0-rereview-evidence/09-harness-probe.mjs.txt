@@ -1,0 +1,94 @@
+// QC-S4 probes against the UNMUTATED sandbox copy of pg-dump.mjs. Fake password only;
+// every printed value has the password replaced by <PW>. Usage: node probe.mjs <sandboxDir>
+import { pathToFileURL } from "node:url";
+import { join } from "node:path";
+import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+
+const SANDBOX = process.argv[2];
+const mod = await import(pathToFileURL(join(SANDBOX, "scripts", "pg-dump.mjs")).href);
+const { parseArgs, guardUri, buildDumpInvocation, runDump, TARGETS, PROD_REF } = mod;
+const PW = "fake-pw-QCS4-0000";
+const red = (s) => String(s).split(PW).join("<PW>");
+const DEV = TARGETS.dev.ref, STG = TARGETS.staging.ref;
+const out = [];
+const say = (s) => out.push(red(s));
+
+// ---- P1: parseArgs shapes -------------------------------------------------------
+say("## P1 parseArgs: flag spellings, --out with each target, --check");
+const argvs = [
+  ["--dev", "--out", "X"], ["--staging", "--out", "X"], ["--prod", "--out", "X"],
+  ["--dev", "--check", "--out", "X"], ["--prod", "--check", "--out", "X"],
+  ["--out", "X", "--schema-only", "--dev"], ["--dev", "--schema-only", "--out", "X"],
+  ["--dev", "--out=X"], ["--dev", "-out", "X"], ["--dev", "--OUT", "X"], ["--dev", "--Schema-Only"],
+  ["--dev", "--schema_only"], ["--DEV"], ["-dev"], ["--dev", "--dev"], ["--dev", "--schema-only", "--schema-only"],
+  ["--dev", "--out", ""], ["--dev", "--schema-only", "--out", "-"],
+];
+for (const a of argvs) {
+  try {
+    const o = parseArgs(a);
+    say(`ACCEPT ${JSON.stringify(a)} -> target=${o.target.label} schemaOnly=${o.schemaOnly} check=${o.checkOnly} outDir=${JSON.stringify(o.outDir)}`);
+  } catch (e) {
+    say(`REFUSE ${JSON.stringify(a)} -> ${e.message.split("\n")[0]}`);
+  }
+}
+
+// ---- P2: guardUri, pasted/.env addresses of other shapes --------------------------
+say("\n## P2 guardUri: address shapes (fake password)");
+const shapes = [
+  ["dev user + prod direct host in UPPERCASE, as --dev", `postgresql://postgres.${DEV}:${PW}@db.${PROD_REF.toUpperCase()}.supabase.co:5432/postgres`, "dev"],
+  ["prod user + dev direct host in UPPERCASE, as --prod", `postgresql://postgres.${PROD_REF}:${PW}@DB.${DEV.toUpperCase()}.SUPABASE.CO:5432/postgres`, "prod"],
+  ["prod user UPPERCASE in username, pooler, as --dev (no dev ref)", `postgresql://postgres.${PROD_REF.toUpperCase()}:${PW}@aws-0-us-west-2.pooler.supabase.com:5432/postgres`, "dev"],
+  ["dev user + prod ref UPPERCASE in username suffix, as --dev", `postgresql://postgres.${DEV}.${PROD_REF.toUpperCase()}:${PW}@aws-0-us-west-2.pooler.supabase.com:5432/postgres`, "dev"],
+  ["comma multi-host: dev pooler,evil.example, as --dev", `postgresql://postgres.${DEV}:${PW}@aws-0-us-west-2.pooler.supabase.com,evil.example:5432/postgres`, "dev"],
+  ["comma multi-host: prod pooler,evil.example, as --prod", `postgresql://postgres.${PROD_REF}:${PW}@aws-0-us-west-2.pooler.supabase.com,evil.example:5432/postgres`, "prod"],
+  ["dev user + arbitrary host, as --dev", `postgresql://postgres.${DEV}:${PW}@evil.example:5432/postgres`, "dev"],
+  ["dbname carrying a conninfo string, as --dev", `postgresql://postgres.${DEV}:${PW}@db.${DEV}.supabase.co:5432/host%3D127.0.0.2%20port%3D2`, "dev"],
+  ["dbname carrying a URI, as --dev", `postgresql://postgres.${DEV}:${PW}@db.${DEV}.supabase.co:5432/postgresql%3A%2F%2Fx%40evil.example%2Fpostgres`, "dev"],
+  ["query ?sslmode=require (dropped?), as --prod", `postgresql://postgres.${PROD_REF}:${PW}@aws-0-us-west-2.pooler.supabase.com:5432/postgres?sslmode=require`, "prod"],
+  ["bracketed-paste escape prefix, as --prod", `\u001b[200~postgresql://postgres.${PROD_REF}:${PW}@aws-0-us-west-2.pooler.supabase.com:5432/postgres\u001b[201~`, "prod"],
+  ["postgres:// scheme, CRLF tail, as --prod", `postgres://postgres.${PROD_REF}:${PW}@aws-0-us-west-2.pooler.supabase.com:6543/postgres\r\n`, "prod"],
+  ["no password, as --prod", `postgresql://postgres.${PROD_REF}@aws-0-us-west-2.pooler.supabase.com:5432/postgres`, "prod"],
+  ["staging ref only in dbname, dev user, as --dev", `postgresql://postgres.${DEV}:${PW}@db.${DEV}.supabase.co:5432/${STG}`, "dev"],
+  ["percent-encoded prod ref in username, as --dev", `postgresql://postgres.${encodeURIComponent(DEV)}.%77${PROD_REF.slice(1)}:${PW}@aws-0-us-west-2.pooler.supabase.com:5432/postgres`, "dev"],
+];
+for (const [label, uri, t] of shapes) {
+  try {
+    const conn = guardUri(uri, TARGETS[t]);
+    const { env } = buildDumpInvocation(conn, { schemaOnly: true, outPath: "OUT", baseEnv: {} });
+    say(`ACCEPT [${label}] -> PGHOST=${JSON.stringify(env.PGHOST)} PGPORT=${env.PGPORT} PGUSER=${JSON.stringify(env.PGUSER)} PGDATABASE=${JSON.stringify(env.PGDATABASE)} PGPASSWORD=${env.PGPASSWORD ? "<PW>" : JSON.stringify(env.PGPASSWORD)}`);
+  } catch (e) {
+    say(`REFUSE [${label}] -> ${e.message}${e.message.includes(PW) ? "  !!! PASSWORD IN MESSAGE" : ""}`);
+  }
+}
+
+// ---- P4: where a FULL --prod dump lands when the script runs from a checkout that is
+// NOT at <shared parent>/<repo>/scripts/ (here: the sandbox under %TEMP%). Fake pg_dump,
+// fake prompt, fake password; backupDir is NOT overridden, so the script's own
+// CODE_ROOT derivation decides the folder.
+say("\n## P4 runDump from a checkout outside the shared parent: default output folder");
+const PAD = `\n-- ${"pad ".repeat(400)}\n`;
+const BODY = "CREATE TABLE public.users (\n id uuid\n);\nGRANT ALL ON TABLE public.users TO service_role;\nCOPY public.users (id) FROM stdin;\n\\.\n" + PAD;
+for (const argv of [["--prod"], ["--prod", "--schema-only"]]) {
+  const logs = [];
+  const fakeSpawn = (cmd, args) => {
+    if (args[0] === "--version") return { status: 0, stdout: "pg_dump (PostgreSQL) 17.6 FAKE\n" };
+    const f = args[args.indexOf("-f") + 1];
+    writeFileSync(f, argv.includes("--schema-only") ? BODY.replace(/COPY[^\n]*\n\\\.\n/, "") : BODY);
+    return { status: 0, stderr: "" };
+  };
+  const code = await runDump(argv, {
+    spawn: fakeSpawn,
+    locatePgDump: () => "FAKE-pg_dump",
+    readHiddenLine: async () => `postgresql://postgres.${PROD_REF}:${PW}@aws-0-us-west-2.pooler.supabase.com:5432/postgres`,
+    stdinIsTTY: () => true,
+    log: (s) => logs.push(s),
+    error: (s) => logs.push(s),
+  });
+  say(`${JSON.stringify(argv)} exit ${code}`);
+  for (const l of logs) say("   " + l);
+}
+const phantom = join(SANDBOX, "..", "evryn-backend");
+say(`phantom folder ${phantom} exists: ${existsSync(phantom)}; contents of backups/: ${existsSync(join(phantom, "backups")) ? readdirSync(join(phantom, "backups")).join(", ") : "-"}`);
+if (existsSync(phantom)) { rmSync(phantom, { recursive: true, force: true }); say(`removed ${phantom}: ${!existsSync(phantom)}`); }
+
+console.log(out.join("\n"));

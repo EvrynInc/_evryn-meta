@@ -1,0 +1,13 @@
+# QC-S4: which dump names .gitignore covers, per evryn-backend checkout (read-only, git check-ignore --no-index), Thu Dec 10 16:04:31 PST 2026
+--- evryn-backend @ branch main 36037b8
+backups/full-public-2026-12-10.sql -> .gitignore:38:backups/full-public-*.sql	backups/full-public-2026-12-10.sql
+backups/full-public-2026-12-10-dev.partial.sql -> .gitignore:38:backups/full-public-*.sql	backups/full-public-2026-12-10-dev.partial.sql
+backups/full-public-2026-12-10-dev.sql.partial -> NOT IGNORED
+backups/schema-public-2026-12-10.sql -> .gitignore:58:backups/schema-public-*.sql	backups/schema-public-2026-12-10.sql
+backups/schema-public-2026-12-10.partial.sql -> .gitignore:58:backups/schema-public-*.sql	backups/schema-public-2026-12-10.partial.sql
+--- evryn-backend-privfloor @ branch soren/privacy-floor 722dcac
+backups/full-public-2026-12-10.sql -> .gitignore:38:backups/full-public-*.sql	backups/full-public-2026-12-10.sql
+backups/full-public-2026-12-10-dev.partial.sql -> .gitignore:38:backups/full-public-*.sql	backups/full-public-2026-12-10-dev.partial.sql
+backups/full-public-2026-12-10-dev.sql.partial -> NOT IGNORED
+backups/schema-public-2026-12-10.sql -> .gitignore:58:backups/schema-public-*.sql	backups/schema-public-2026-12-10.sql
+backups/schema-public-2026-12-10.partial.sql -> .gitignore:58:backups/schema-public-*.sql	backups/schema-public-2026-12-10.partial.sql

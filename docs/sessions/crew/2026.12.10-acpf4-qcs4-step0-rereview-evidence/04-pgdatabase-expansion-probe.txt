@@ -1,0 +1,13 @@
+# QC-S4: does pg_dump 17 expand a conninfo string carried in PGDATABASE? Thu Dec 10 16:03:28 PST 2026
+# Entirely local: PGHOST=127.0.0.1 PGPORT=1 (nothing listens), fake password, no database reachable. env listing of PG* in this shell, NAMES ONLY:
+(end of PG* names)
+pg_dump (PostgreSQL) 17.10
+--- PGDATABASE=host=127.0.0.2 port=2
+pg_dump: error: connection to server at "127.0.0.1", port 1 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+exit 1
+--- PGDATABASE=postgresql://x@127.0.0.3:3/postgres
+pg_dump: error: connection to server at "127.0.0.1", port 1 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+exit 1
+ls: cannot access 'probe-out.sql': No such file or directory

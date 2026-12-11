@@ -1,0 +1,6 @@
+# QC-S4: does pg_dump 17 treat a comma in PGHOST as a host LIST (fallback)? Thu Dec 10 16:03:41 PST 2026. Entirely local, nothing listens, fake password.
+pg_dump: error: connection to server at "127.0.0.1", port 1 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+connection to server at "127.0.0.4", port 1 failed: Connection refused (0x0000274D/10061)
+	Is the server running on that host and accepting TCP/IP connections?
+exit 1
