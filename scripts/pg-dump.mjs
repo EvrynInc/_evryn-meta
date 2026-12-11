@@ -20,12 +20,21 @@
  *   --out <dir>     write into <dir> instead of evryn-backend/backups/ — --schema-only ONLY.
  *                   A full dump holds PII and is written only to evryn-backend/backups/,
  *                   the one place whose .gitignore covers it, so `--out` with a full dump
- *                   is refused.
+ *                   is refused. An `--out` folder that does not exist is created.
  *   --check         verify prerequisites, dump NOTHING (never prompts)
  *
  *   The flags compose: `--dev --schema-only`, `--prod --schema-only`, `--staging --check`.
  *   An UNRECOGNISED flag is a hard error, never a silent no-op — a typo'd
  *   `--schema-onlyy` must not quietly hand you a full dump carrying rows.
+ *
+ * THE DEFAULT FOLDER IS NEVER CREATED. evryn-backend/backups/ is found beside this repo
+ * (see CODE_ROOT below). If it is missing, the script is running from somewhere other than
+ * `<shared parent>/_evryn-meta/scripts/` — a copy under a temp folder, say — and creating it
+ * would put a dump in a folder no .gitignore and no vault rule covers, under a success line
+ * that says it is ignored. So a missing default folder is refused, on every target and in
+ * both modes, before any prompt. A FULL dump additionally requires evryn-backend/.gitignore
+ * to carry the `backups/full-public-*.sql` line, because the success line promises exactly
+ * that. `--check` runs both checks.
  *
  * 🔴 PRODUCTION (task T-108; the rule is
  * `evryn-team-workspace/shared/projects/product/production-keys.md`):
@@ -37,8 +46,10 @@
  *     production's project — so production stays unreachable by reading any file even if
  *     its address is pasted into `.env` under a dev or staging name.
  *   - Every target refuses an address that does not name its own project, and one that
- *     names any OTHER known project anywhere (user or host) — so a dev dump can never land
- *     under a production file name, nor the reverse.
+ *     names any OTHER known project anywhere (user or host), in any letter case — so a dev
+ *     dump can never land under a production file name, nor the reverse. The host must be
+ *     ONE host ending in .supabase.co or .supabase.com: libpq reads a comma in the host as
+ *     a list of fallbacks, which would reach somewhere the checks never looked.
  *   - "Forgotten when done": the address is never printed, never written to disk and never
  *     in argv. It lives in this process's memory, and — as PG* environment variables — in
  *     the environment of the one pg_dump process this script starts, until both exit.
@@ -78,7 +89,8 @@
  *
  * 🔴 NOTHING UNVERIFIED EVER SITS UNDER THE FINAL NAME. pg_dump writes to
  * `<name>.partial.sql`; the script renames it to `<name>.sql` only after verification
- * passes. On any failure the partial file is deleted — except a FULL dump that pg_dump
+ * passes. On any failure after pg_dump runs — a failed check, or an unexpected throw such
+ * as a rename the OS refuses — the partial file is deleted, except a FULL dump that pg_dump
  * completed but that failed verification, which is kept as `.partial.sql` for inspection.
  * (The `.partial` goes BEFORE `.sql` on purpose: `.gitignore`'s `full-public-*.sql` rule
  * then still covers it, where `<name>.sql.partial` would leave PII un-ignored.) A failed
@@ -177,8 +189,13 @@ export function guardUri(rawUrl, target) {
     throw new Error(`${what} does not look like a postgres:// URI`);
   }
   // Supabase names the project in the pooler username (postgres.<ref>) or in the
-  // direct host (db.<ref>.supabase.co). Check both; print neither.
-  const names = `${decodeURIComponent(conn.username)} ${conn.hostname}`;
+  // direct host (db.<ref>.supabase.co). Check both; print neither. Lower-cased because
+  // DNS ignores case and `new URL` keeps a postgres: host exactly as written, so an
+  // upper-case ref would otherwise slip past every comparison below. (The refs are
+  // lower case.)
+  const host = conn.hostname.toLowerCase();
+  const user = decodeURIComponent(conn.username).toLowerCase();
+  const names = `${user} ${host}`;
   if (target.source === "file" && names.includes(PROD_REF)) {
     throw new Error(
       `${what} names PRODUCTION's project. Production is never read from a file — ` +
@@ -197,6 +214,15 @@ export function guardUri(rawUrl, target) {
           `that names two projects`,
       );
     }
+  }
+  // The checks above prove which project the address NAMES. These two keep the
+  // connection on a single Supabase host, so it cannot go anywhere else. libpq treats a
+  // comma in PGHOST as a list of fallback hosts and tries the next if the first fails.
+  if (host.includes(",")) {
+    throw new Error(`${what} lists more than one host — refusing: pg_dump would fall back to the others`);
+  }
+  if (!host.endsWith(".supabase.co") && !host.endsWith(".supabase.com")) {
+    throw new Error(`${what} is not a Supabase host (it must end in .supabase.co or .supabase.com)`);
   }
   return conn;
 }
@@ -348,7 +374,12 @@ function readFromEnvFile(key) {
   return match[1];
 }
 
-function realDeps() {
+/**
+ * The real outside world. Exported so the tests can pin THIS wiring — above all that
+ * `--prod` reaches the hidden prompt and never the .env reader (task T-108) — instead of
+ * only the injected stand-ins every other test uses.
+ */
+export function realDeps() {
   return {
     spawn: spawnSync,
     locatePgDump,
@@ -378,6 +409,33 @@ function discardedNote(path) {
   return discard(path)
     ? `Nothing was left behind: no partial file remains.`
     : `⚠️ COULD NOT DELETE ${path}. DELETE IT BY HAND before any git add.`;
+}
+
+// The line evryn-backend/.gitignore must carry before a full dump is written to backups/.
+const FULL_DUMP_IGNORE_RULE = "backups/full-public-*.sql";
+
+/**
+ * Refuse the default folder unless it is the real evryn-backend/backups/ (see the header,
+ * "THE DEFAULT FOLDER IS NEVER CREATED"). It is never created here, and a full dump also
+ * needs the ignore rule the success line promises.
+ */
+function checkDefaultFolder(dir, { schemaOnly }) {
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) {
+    throw new Error(
+      `the default output folder ${dir} does not exist, and it is never created. Run this ` +
+        `script from <shared parent>/_evryn-meta/scripts/, where evryn-backend/ is a sibling` +
+        (schemaOnly ? ", or name a folder with --out <dir>." : "."),
+    );
+  }
+  if (schemaOnly) return;
+  const ignoreFile = join(dir, "..", ".gitignore");
+  const rules = existsSync(ignoreFile) ? readFileSync(ignoreFile, "utf8").split(/\r?\n/).map((l) => l.trim()) : [];
+  if (!rules.includes(FULL_DUMP_IGNORE_RULE)) {
+    throw new Error(
+      `${ignoreFile} has no "${FULL_DUMP_IGNORE_RULE}" line, so git would not ignore a full ` +
+        `dump (every row, PII) written to ${dir}. Refusing before anything is dumped.`,
+    );
+  }
 }
 
 async function dumpOrThrow(argv, d) {
@@ -415,6 +473,9 @@ async function dumpOrThrow(argv, d) {
   d.log(`  mode:   ${schemaOnly ? "SCHEMA ONLY — DDL + grants, zero data rows" : "full — schema + grants + data"}`);
   d.log(`  out:    ${outPath}`);
 
+  // Before any prompt, so a wrong location is refused before an address is pasted.
+  if (!outArg) checkDefaultFolder(outDir, { schemaOnly });
+
   if (target.source === "prompt" && !d.stdinIsTTY()) {
     throw new Error("--prod needs an interactive terminal: the address is pasted at a hidden prompt, never piped in or read from a file.");
   }
@@ -447,47 +508,59 @@ async function dumpOrThrow(argv, d) {
   const { args, env } = buildDumpInvocation(conn, { schemaOnly, outPath: partialPath, baseEnv: d.env });
   conn = null;
 
-  if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
+  // Only an explicit --out folder is ever created; the default one was checked above.
+  if (outArg && !existsSync(outDir)) mkdirSync(outDir, { recursive: true });
 
   // SEALED-EXEC: followed 2026-12-03 — the same locally installed pg_dump as above, by
   // the path locatePgDump() returned; no package manager is involved.
   const run = d.spawn(PG_DUMP, args, { env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   delete env.PGPASSWORD;
 
-  if (run.error) {
-    // argv holds no secret; print the message only
-    throw new Error(`${run.error.message}\n${discardedNote(partialPath)}`);
-  }
-  if (run.status !== 0) {
-    // libpq diagnostics name the host and user but never the password; scrub anything
-    // URI-shaped anyway before it reaches the log.
-    const stderr = (run.stderr || "").replace(/postgres(ql)?:[/][/]\S+/gi, "<REDACTED-URI>");
-    throw new Error(`pg_dump exited ${run.status}\n${stderr.trim()}\n${discardedNote(partialPath)}`);
-  }
-  if (!existsSync(partialPath)) throw new Error("pg_dump reported success but wrote no file");
+  // From here on pg_dump may have written <name>.partial.sql. EVERY failure in this block
+  // — the checks, or an unexpected throw from statSync, readFileSync or renameSync —
+  // removes it in the one catch below, with ONE exception: a full dump that pg_dump
+  // completed but that failed verification is kept for inspection, under its
+  // .partial.sql name, which .gitignore's full-public-*.sql rule still covers.
+  let keepForInspection = false;
+  let bytes;
+  let v;
+  try {
+    if (run.error) {
+      // argv holds no secret; print the message only
+      throw new Error(run.error.message);
+    }
+    if (run.status !== 0) {
+      // libpq diagnostics name the host and user but never the password; scrub anything
+      // URI-shaped anyway before it reaches the log.
+      const stderr = (run.stderr || "").replace(/postgres(ql)?:[/][/]\S+/gi, "<REDACTED-URI>");
+      throw new Error(`pg_dump exited ${run.status}\n${stderr.trim()}`);
+    }
+    if (!existsSync(partialPath)) throw new Error("pg_dump reported success but wrote no file");
 
-  const bytes = statSync(partialPath).size;
-  if (bytes < 1024) {
-    throw new Error(`output is only ${bytes} bytes — treat as a failed dump\n${discardedNote(partialPath)}`);
-  }
+    bytes = statSync(partialPath).size;
+    if (bytes < 1024) {
+      throw new Error(`output is only ${bytes} bytes — treat as a failed dump`);
+    }
 
-  // pg_dump exits 0 whether or not a flag did what we expected, so the exit code cannot
-  // tell us the dump is the KIND we named it. Assert against the contents.
-  const v = verifyDump(readFileSync(partialPath, "utf8"), { schemaOnly });
-  for (const w of v.warnings) d.error(`  ⚠️ WARNING: ${w}`);
-  if (v.fatal.length) {
-    // A schema-only file that failed verification either holds data rows under a name
-    // that promises none, or is a seed that would boot a broken staging: remove it. A
-    // full dump that failed is kept for inspection, under its .partial.sql name only.
-    const tail = schemaOnly
-      ? discard(partialPath)
-        ? `The artifact was DELETED (${partialPath}). Nothing was written under ${outPath}.`
-        : `⚠️ COULD NOT DELETE ${partialPath}. DELETE IT BY HAND before any git add.`
-      : `The file was kept for inspection as ${partialPath} — NOT under ${outPath}.`;
-    throw new Error(`${v.fatal.join("\n")}\n${tail}`);
-  }
+    // pg_dump exits 0 whether or not a flag did what we expected, so the exit code cannot
+    // tell us the dump is the KIND we named it. Assert against the contents.
+    v = verifyDump(readFileSync(partialPath, "utf8"), { schemaOnly });
+    for (const w of v.warnings) d.error(`  ⚠️ WARNING: ${w}`);
+    if (v.fatal.length) {
+      // A schema-only file that failed verification either holds data rows under a name
+      // that promises none, or is a seed that would boot a broken staging: remove it. A
+      // full dump that failed is kept for inspection, under its .partial.sql name only.
+      keepForInspection = !schemaOnly;
+      throw new Error(v.fatal.join("\n"));
+    }
 
-  renameSync(partialPath, outPath);
+    renameSync(partialPath, outPath);
+  } catch (e) {
+    const tail = keepForInspection
+      ? `The file was kept for inspection as ${partialPath} — NOT under ${outPath}.`
+      : discardedNote(partialPath);
+    throw new Error(`${e && e.message ? e.message : String(e)}\n${tail}`);
+  }
 
   d.log(
     `  OK: ${bytes.toLocaleString()} bytes · ${v.tables.length} CREATE TABLE · ` +

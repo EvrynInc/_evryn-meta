@@ -5,13 +5,18 @@
 // end to end with a FAKE pg_dump and fake .env/prompt, writing only into a fresh folder
 // under the OS temp directory. Fake connection strings are built from the real project
 // refs (not secrets) and an obviously fake password.
+//
+// The tests of the REAL wiring (realDeps) run with every .env access intercepted (see
+// watchEnvFiles): the interceptor records the attempt and never reads the file, so even a
+// mutated script under test cannot read a real .env.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import fs, { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import {
   parseArgs,
   guardUri,
@@ -20,6 +25,7 @@ import {
   readHiddenLine,
   localDateStamp,
   runDump,
+  realDeps,
   TARGETS,
   PROD_REF,
 } from "./pg-dump.mjs";
@@ -107,6 +113,42 @@ test("guardUri: an address naming two projects (user one, host another) is refus
   throwsWithout(() => guardUri(mixed(TARGETS.dev.ref, PROD_REF), TARGETS.prod), /also names the dev project/);
   throwsWithout(() => guardUri(mixed(TARGETS.dev.ref, TARGETS.staging.ref), TARGETS.dev), /also names the staging project/);
   throwsWithout(() => guardUri(mixed(TARGETS.staging.ref, TARGETS.dev.ref), TARGETS.staging), /also names the dev project/);
+});
+
+test("guardUri: refs are compared in any letter case — an upper-case ref still names its project", () => {
+  const dev = TARGETS.dev.ref;
+  // dev user + production's ref upper-cased in the host, read from a file
+  throwsWithout(
+    () => guardUri(`postgresql://postgres.${dev}:${FAKE_PW}@db.${PROD_REF.toUpperCase()}.supabase.co:5432/postgres`, TARGETS.dev),
+    /names PRODUCTION's project/,
+  );
+  // production user + dev's ref upper-cased in the host, at the prompt
+  throwsWithout(
+    () => guardUri(`postgresql://postgres.${PROD_REF}:${FAKE_PW}@DB.${dev.toUpperCase()}.SUPABASE.CO:5432/postgres`, TARGETS.prod),
+    /also names the dev project/,
+  );
+  // dev user with production's ref upper-cased inside the USERNAME
+  throwsWithout(
+    () => guardUri(`postgresql://postgres.${dev}.${PROD_REF.toUpperCase()}:${FAKE_PW}@aws-0-us-west-2.pooler.supabase.com:5432/postgres`, TARGETS.dev),
+    /names PRODUCTION's project/,
+  );
+  // an upper-case host naming the target's OWN project is still accepted
+  assert.ok(guardUri(`postgresql://postgres:${FAKE_PW}@DB.${dev.toUpperCase()}.SUPABASE.CO:5432/postgres`, TARGETS.dev));
+});
+
+test("guardUri: the host must be ONE Supabase host, for every target", () => {
+  for (const t of Object.values(TARGETS)) {
+    const user = `postgres.${t.ref}`;
+    const at = (host) => `postgresql://${user}:${FAKE_PW}@${host}:5432/postgres`;
+    throwsWithout(() => guardUri(at("evil.example"), t), /not a Supabase host/);
+    throwsWithout(() => guardUri(at("evilsupabase.com"), t), /not a Supabase host/);
+    // libpq reads a comma as a fallback list, in either order
+    throwsWithout(() => guardUri(at("aws-0-us-west-2.pooler.supabase.com,evil.example"), t), /more than one host/);
+    throwsWithout(() => guardUri(at("evil.example,aws-0-us-west-2.pooler.supabase.com"), t), /more than one host/);
+    // both real Supabase shapes pass: the pooler (.com) and the direct host (.co)
+    assert.ok(guardUri(at("aws-0-us-west-2.pooler.supabase.com"), t));
+    assert.ok(guardUri(direct(t.ref), t));
+  }
 });
 
 test("guardUri: quoted values are accepted; junk is refused without echoing it", () => {
@@ -304,9 +346,16 @@ function fakePgDump({ body, status = 0, stderr = "", error } = {}) {
   return { spawn, calls, dumpCalls };
 }
 
-/** A scratch world: a temp output folder, a fake .env, a fake prompt, captured output. */
+/**
+ * A scratch world: a fake evryn-backend (`root`) holding `backups/` (the output folder,
+ * `dir`) and a .gitignore carrying the full-dump rule, plus a fake .env, a fake prompt
+ * and captured output.
+ */
 function world({ pg, tty = true, pasted = pooler(PROD_REF) }) {
-  const dir = mkdtempSync(join(tmpdir(), "pgdump-test-"));
+  const root = mkdtempSync(join(tmpdir(), "pgdump-test-"));
+  const dir = join(root, "backups");
+  mkdirSync(dir);
+  writeFileSync(join(root, ".gitignore"), "node_modules/\nbackups/full-public-*.sql\n");
   const out = [];
   const err = [];
   const envReads = [];
@@ -333,8 +382,8 @@ function world({ pg, tty = true, pasted = pooler(PROD_REF) }) {
   };
   const files = () => readdirSync(dir).sort();
   const transcript = () => [...out, ...err].join("\n");
-  const cleanup = () => rmSync(dir, { recursive: true, force: true });
-  return { dir, deps, out, err, envReads, prompts, files, transcript, cleanup };
+  const cleanup = () => rmSync(root, { recursive: true, force: true });
+  return { root, dir, deps, out, err, envReads, prompts, files, transcript, cleanup };
 }
 
 test("runDump --dev --schema-only: lands the verified file under its final name, pg_dump handed no secret", async () => {
@@ -385,7 +434,7 @@ test("runDump --schema-only: a failed verification exits 1 and leaves NO file un
       assert.equal(await runDump(["--dev", "--schema-only"], w.deps), 1);
       assert.deepEqual(w.files(), [], `nothing may remain (${c.why})`);
       assert.match(w.err.join("\n"), c.why);
-      assert.match(w.err.join("\n"), /DUMP FAILED:[\s\S]*was DELETED/);
+      assert.match(w.err.join("\n"), /DUMP FAILED:[\s\S]*Nothing was left behind/);
     } finally {
       w.cleanup();
     }
@@ -429,6 +478,28 @@ test("runDump: pg_dump failing, killed, or writing under 1 KB leaves nothing und
       } finally {
         w.cleanup();
       }
+    }
+  }
+});
+
+// A throw nobody planned for, AFTER pg_dump succeeded and verification passed: here the
+// final name is held by a folder, so the rename fails. Both modes, asserted together.
+test("runDump: an unexpected throw after pg_dump (a refused rename) still removes the partial (both modes)", async () => {
+  for (const [argv, body, name] of [
+    [["--dev", "--schema-only"], BODY.schemaOk, "schema-public-2026-12-03-dev"],
+    [["--dev"], BODY.fullOk, "full-public-2026-12-03-dev"],
+  ]) {
+    const w = world({ pg: fakePgDump({ body }) });
+    try {
+      const blocker = join(w.dir, `${name}.sql`);
+      mkdirSync(blocker);
+      writeFileSync(join(blocker, "keep.txt"), "x");
+      assert.equal(await runDump(argv, w.deps), 1, w.transcript());
+      assert.deepEqual(w.files(), [`${name}.sql`], `no ${name}.partial.sql may remain`);
+      assert.deepEqual(readdirSync(blocker), ["keep.txt"], "the folder holding the name is untouched");
+      assert.match(w.err.join("\n"), /DUMP FAILED:[\s\S]*Nothing was left behind/);
+    } finally {
+      w.cleanup();
     }
   }
 });
@@ -505,6 +576,182 @@ test("runDump --prod: a pasted dev address is refused and nothing is dumped", as
     assert.deepEqual(pg.dumpCalls(), []);
     assert.deepEqual(w.files(), []);
     assert.ok(!w.transcript().includes(FAKE_PW));
+  } finally {
+    w.cleanup();
+  }
+});
+
+// ---------------------------------------------------------------------------------
+// The default folder — never created; a full dump also needs the ignore rule
+// ---------------------------------------------------------------------------------
+
+test("runDump: a missing default folder is refused and NOT created, before any prompt, .env read or dump", async () => {
+  const argvs = [
+    ["--prod"],
+    ["--prod", "--schema-only"],
+    ["--prod", "--schema-only", "--check"],
+    ["--dev"],
+    ["--dev", "--schema-only"],
+    ["--staging", "--schema-only"],
+  ];
+  for (const argv of argvs) {
+    const pg = fakePgDump({ body: argv.includes("--schema-only") ? BODY.schemaOk : BODY.fullOk });
+    const w = world({ pg });
+    try {
+      // A checkout outside the shared parent: evryn-backend/backups/ is not beside it.
+      const phantom = join(w.root, "not-the-shared-parent");
+      w.deps.backupDir = join(phantom, "evryn-backend", "backups");
+      assert.equal(await runDump(argv, w.deps), 1, argv.join(" "));
+      assert.match(w.err.join("\n"), /default output folder .* does not exist, and it is never created/);
+      assert.equal(existsSync(phantom), false, `nothing may be created (${argv.join(" ")})`);
+      assert.equal(w.prompts.length, 0, "refused before the prompt");
+      assert.deepEqual(w.envReads, [], "refused before .env is read");
+      assert.deepEqual(pg.dumpCalls(), []);
+    } finally {
+      w.cleanup();
+    }
+  }
+});
+
+test("runDump (full): refused unless evryn-backend/.gitignore carries the full-public rule; schema-only does not need it", async () => {
+  const refused = [
+    { gitignore: null, why: "no .gitignore at all" },
+    { gitignore: "node_modules/\nbackups/*.sql.err\n", why: "a .gitignore without the rule" },
+    { gitignore: "# backups/full-public-*.sql\n", why: "the rule only inside a comment" },
+  ];
+  for (const c of refused) {
+    const pg = fakePgDump({ body: BODY.fullOk });
+    const w = world({ pg });
+    try {
+      if (c.gitignore === null) rmSync(join(w.root, ".gitignore"));
+      else writeFileSync(join(w.root, ".gitignore"), c.gitignore);
+      assert.equal(await runDump(["--prod"], w.deps), 1, c.why);
+      assert.match(w.err.join("\n"), /has no "backups\/full-public-\*\.sql" line/, c.why);
+      assert.equal(w.prompts.length, 0, "refused before the prompt");
+      assert.deepEqual(pg.dumpCalls(), []);
+      assert.deepEqual(w.files(), []);
+    } finally {
+      w.cleanup();
+    }
+  }
+  // A Windows checkout's CRLF .gitignore still counts.
+  const crlf = world({ pg: fakePgDump({ body: BODY.fullOk }) });
+  try {
+    writeFileSync(join(crlf.root, ".gitignore"), "node_modules/\r\nbackups/full-public-*.sql\r\n");
+    assert.equal(await runDump(["--prod"], crlf.deps), 0, crlf.transcript());
+    assert.deepEqual(crlf.files(), ["full-public-2026-12-03.sql"]);
+  } finally {
+    crlf.cleanup();
+  }
+  // Schema-only carries no rows, so it needs the folder but not the rule.
+  const schema = world({ pg: fakePgDump({ body: BODY.schemaOk }) });
+  try {
+    rmSync(join(schema.root, ".gitignore"));
+    assert.equal(await runDump(["--prod", "--schema-only"], schema.deps), 0, schema.transcript());
+    assert.deepEqual(schema.files(), ["schema-public-2026-12-03.sql"]);
+  } finally {
+    schema.cleanup();
+  }
+});
+
+test("runDump --schema-only --out: a missing --out folder IS created, and the file lands there", async () => {
+  const pg = fakePgDump({ body: BODY.schemaOk });
+  const w = world({ pg });
+  try {
+    const fresh = join(w.root, "scratch", "seed");
+    assert.equal(await runDump(["--dev", "--schema-only", "--out", fresh], w.deps), 0, w.transcript());
+    assert.deepEqual(readdirSync(fresh), ["schema-public-2026-12-03-dev.sql"]);
+    assert.deepEqual(w.files(), [], "nothing in the default folder");
+  } finally {
+    w.cleanup();
+  }
+});
+
+// ---------------------------------------------------------------------------------
+// realDeps — the REAL wiring of the T-108 prompt, with every .env access intercepted
+// ---------------------------------------------------------------------------------
+
+/**
+ * Run `fn` with every common sync file access to a file whose name starts with `.env`
+ * intercepted, both here and inside pg-dump.mjs: syncBuiltinESMExports pushes the patched
+ * functions into every module's named `node:fs` imports. An intercepted call is recorded
+ * and answered as "no such file", so the real file is never read, even by a mutated
+ * script. Returns fn's result and the paths seen.
+ */
+async function watchEnvFiles(fn) {
+  const isEnv = (p) => typeof p !== "number" && basename(String(p)).startsWith(".env");
+  const seen = [];
+  const names = ["existsSync", "readFileSync", "statSync", "openSync", "accessSync"];
+  const real = Object.fromEntries(names.map((n) => [n, fs[n]]));
+  for (const n of names) {
+    fs[n] = (p, ...rest) => {
+      if (!isEnv(p)) return real[n](p, ...rest);
+      seen.push(String(p));
+      if (n === "existsSync") return false;
+      throw Object.assign(new Error(`test: ${n} of a .env file was intercepted`), { code: "ENOENT" });
+    };
+  }
+  syncBuiltinESMExports();
+  try {
+    return { result: await fn(), seen };
+  } finally {
+    Object.assign(fs, real);
+    syncBuiltinESMExports();
+  }
+}
+
+// These reach the REAL readHiddenLine on the real process.stdin, which the test runner
+// gives a non-terminal. Run directly in a terminal they would sit at a real prompt.
+const NEEDS_NON_TTY = process.stdin.isTTY ? "stdin is a terminal; run under node --test" : false;
+
+test("realDeps: the prompt is readHiddenLine itself, and the .env reader really reaches .env (the instrument sees it)", async () => {
+  assert.equal(realDeps().readHiddenLine, readHiddenLine, "--prod's prompt is the hidden-line reader");
+  // The positive control for the next test: the REAL .env reader is seen by the
+  // interceptor, so a silent result there means no .env access, not a blind instrument.
+  const w = world({ pg: fakePgDump({ body: BODY.schemaOk }) });
+  try {
+    const { readEnvValue, readHiddenLine: fakePrompt, stdinIsTTY, ...rest } = w.deps;
+    const { result, seen } = await watchEnvFiles(() => runDump(["--dev", "--schema-only", "--check"], rest));
+    assert.equal(result, 1);
+    assert.ok(seen.length > 0 && seen.every((p) => basename(p) === ".env"), `the real reader went for .env: ${seen.join(", ")}`);
+    assert.match(w.err.join("\n"), /no \.env at/);
+  } finally {
+    w.cleanup();
+  }
+});
+
+test("realDeps: --prod with the REAL prompt and REAL .env reader never touches a .env file, by any route (both modes)", { ...BOUNDED, skip: NEEDS_NON_TTY }, async () => {
+  for (const argv of [["--prod", "--schema-only"], ["--prod"]]) {
+    const pg = fakePgDump({ body: argv.includes("--schema-only") ? BODY.schemaOk : BODY.fullOk });
+    const w = world({ pg });
+    try {
+      const { readEnvValue, readHiddenLine: fakePrompt, stdinIsTTY, ...rest } = w.deps;
+      // Past the run's own terminal check, so the REAL prompt is reached. The runner's
+      // stdin is not a terminal, so readHiddenLine refuses before reading anything.
+      const { result, seen } = await watchEnvFiles(() => runDump(argv, { ...rest, stdinIsTTY: () => true }));
+      assert.equal(result, 1, argv.join(" "));
+      assert.deepEqual(seen, [], `--prod must never reach a .env file (${argv.join(" ")})`);
+      assert.match(w.err.join("\n"), /needs an interactive terminal/);
+      assert.deepEqual(pg.dumpCalls(), []);
+      assert.deepEqual(w.files(), []);
+    } finally {
+      w.cleanup();
+    }
+  }
+});
+
+test("realDeps: the run's own terminal check reads the real stdin and refuses --prod before the prompt", { ...BOUNDED, skip: NEEDS_NON_TTY }, async () => {
+  const pg = fakePgDump({ body: BODY.schemaOk });
+  const w = world({ pg });
+  try {
+    // The recording fake prompt stays, so a call to it is visible; the TTY check is real.
+    const { readEnvValue, stdinIsTTY, ...rest } = w.deps;
+    const { result, seen } = await watchEnvFiles(() => runDump(["--prod", "--schema-only"], rest));
+    assert.equal(result, 1);
+    assert.match(w.err.join("\n"), /needs an interactive terminal/);
+    assert.equal(w.prompts.length, 0, "refused by the run's own check, before the prompt is called");
+    assert.deepEqual(seen, []);
+    assert.deepEqual(pg.dumpCalls(), []);
   } finally {
     w.cleanup();
   }
