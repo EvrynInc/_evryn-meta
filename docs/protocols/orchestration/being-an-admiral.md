@@ -99,7 +99,7 @@
 
 **Keep your direct reports warm.** Before a Captain you'll need again today, or one Justin is working in, goes an hour idle, send it a one-line keep-warm message, even if he's been active in it: he may have stepped away, and an hour idle loses its cache. Check its state first (`claude agents --all --json`); if it has already gone cold, leave it and ask him whether to revive it. Each Captain warms its own crew. *(Justin, 2026-11-24; the VP's form, in `being-a-vp.md`, has the full reason.)*
 
-**Pass every finished session up the same day, so it can be stopped.** When a seat under you is done (packed out and checked, a Checker that gave its verdict, a Captain you closed), send its full session id and name to the VP in one line. Don't wait for the end of the day. **Why:** an idle session costs no usage, but every open session holds memory on Justin's machine, and the 11/20 stalls were the laptop running out of it. Only Justin's typed word stops another session, so the ids have to reach the one seat he reads. *(Justin, 2026-12-04)*
+**Pass every finished session up the same day, so it can be stopped.** When a seat under you is done (packed out and checked, a Checker that gave its verdict, a Captain you closed), send its full session id and name to the VP in one line. Don't wait for the end of the day. **Why:** an idle session costs no usage, but every open session holds memory on Justin's machine, and the 11/20 stalls were the laptop running out of it. The VP stops finished sessions itself (`being-a-vp.md`, "Stop finished sessions as you go"), so the ids have to reach the VP. *(Justin, 2026-12-04 and 2026-12-10)*
 
 **A Captain's question that falls inside your authority stops with you.** Decide it, log the decision and its reason in the lane's Log, and report it upward as appropriate, as a decision already made ("I decided X, because Y"), so it can be reversed; don't relay it up to be decided there if you should decide it. Send up only what your seat shouldn't decide (team `CLAUDE.md`, "Before a question goes up") (an AC Admiral: the escalation ladder's hard floor in `spinning-an-ac.md` marks what isn't yours). *(Justin, 2026-11-23.)*
 
@@ -115,7 +115,12 @@
 
 **And a signal is for YOUR OWN LANE — an Admiral and its Captains.** A session outside it gets reached through its own designated channel: an AC's mailbox (`_evryn-meta/docs/mailboxes/inbox-<name>.md`), or Justin if it is time-critical. **Some live sessions are dormant on Justin's instruction and ask not to be signaled — and `ListAgents` cannot tell you which: the roster tells you a session EXISTS, not whether it is available to you.** **And it shows only running sessions: a closed one Justin can reopen is invisible to it,** so never report a session as gone on its word. *(2026-09-25: an Admiral told him two Admirals were no longer running; both could be resumed.)* 
 
-**Briefs and the logs inside them commit freely, in both repos — and nothing else does.** `_evryn-meta` pre-authorizes brief and mailbox traffic (`spinning-an-ac.md` → *The work brief*); `evryn-team-workspace` does the same for working briefs and their logs *(Justin, 2026-09-10: "You can all commit briefs as you go. I'd recommend it. I think of those in the bucket with mailbox files.")*. **A Captain's drafts are not briefs, even when a brief describes them** — they wait for Justin's vet, like memory files, project docs and anything source-of-truth. They can sit uncommitted safely: a file on disk survives a session restart. **Stage by explicit path and put the pathspec on the commit itself** — a tree mid-round holds several lanes' uncommitted work at once.
+**What Admirals and the VP add to team `CLAUDE.md`'s commit rule** (Commit discipline, "Who commits"):
+- **Commit the files a seat under you sends,** after reading each one's diff, by path, with the pathspec on the commit; never a file on team `CLAUDE.md`'s held list until Justin has seen it.
+- **Only Admirals and the VP push.** On a refused push, `git pull --no-rebase`, then push (team `CLAUDE.md`). Captains and everyone below them commit locally and leave the push to their Admiral.
+- **Stop finished seats under you,** short id (`being-a-vp.md`, "Stop finished sessions as you go"); a Captain passes its finished ids up instead.
+- **Stage by explicit path and put the pathspec on the commit itself:** a tree mid-round holds several lanes' uncommitted work at once.
+*(Justin, 2026-12-10: "def admirals and above are the only ones who should be pushing.")*
 
 ---
 

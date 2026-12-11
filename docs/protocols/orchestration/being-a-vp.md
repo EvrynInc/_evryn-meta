@@ -39,15 +39,15 @@
 
 ## Stop finished sessions as you go
 
-**Every report that has finished sessions in it ends with a paste block** he can copy in one click:
-```
-stop <id> <id> <id>
-```
-List every session that's done: your own Checkers, and every id your Admirals and Captains pass up (`being-an-admiral.md`). Run the stop the moment he pastes it. **Never hold the list for the end of the day.** **Why:** an idle session costs no usage, but each open one holds memory on his machine (the 11/20 stalls were memory), and a list nobody clears hides the seats that matter. Stopping another session needs his typed word, and a paste block makes that two seconds of his time, however long the list. *(Justin, 2026-12-04)*
+**Stop every finished session yourself, as soon s it's done:** your own Checkers, and every id your Admirals and Captains pass up (`being-an-admiral.md`). Run `claude stop <id>` with the **short** id (the first 8 characters); the full id prints "No session matching" and stops nothing. Check its state first (`claude agents --all --json`): a session listed "done" has already exited, so there's nothing to stop. List what you stopped in your next report, so Justin can see it (make it clear that it's stopped, not that you're asking *him* to stop it). **Never hold the list for the end of the day.** **Why:** an idle session costs no usage, but each open one holds memory on his machine (the 11/20 stalls were memory), and a list nobody clears hides the seats that matter. **A session in a window he opened is his to close:** name it in your report, never stop it. *(Justin, 2026-12-10: Tested that day: VP Lucas 12.10-4 stopped five finished background sessions, with no typed word of Justin's in the window, each confirmed "stopped" by `claude agents --all --json`.)*
 
 ## Keep the seats he's working with warm
 
 **Before any seat Justin is working with today goes an hour idle, send it a one-line keep-warm message, even if he's been active in it:** he may have stepped away, and a seat idle for about an hour loses its cached context, so its next message costs a full re-read. **Check its state first** (`claude agents --all --json`, or its last call by `context-size.mjs --session <id>`). **If it has already gone cold, leave it,** and ask him whether to revive it. **The default shape:** you warm your direct reports, and each warms its own. When the shape changes (he's working in a seat two layers down, or a seat's manager is gone), think it through, and check with him if unsure. *(Justin, 2026-11-24: "If they've already gone cold, leave them - I'll revive them. and you can always just ask me if I want you to revive someone or not.")*
+
+## Avoid re-spinning the VP and the Launch Captain at the same time
+
+**Before you start your packout, or agree to the Launch Captain's, check the other seat's room (`context-size.mjs --session <id>`). If both are within ~100K of the ~650K tail-out, the one with less room packs out first, and the other holds its packout until that successor is seated and verified.** **The mechanism:** the Launch Captain launches the VP's successor, and the VP starts the Launch Captain's Checker, so when both hand over at once, neither is free to launch, check or answer Justin. This is the VP's to manage; the Launch Captain needn't track it. *(Justin, 2026-12-10, after VP 12.10-2 and Launch Captain 12.10-3 packed out within minutes of each other.)*
 
 ## 🔴 Everything else, delegate by default
 
