@@ -14,7 +14,7 @@
 
 - **First, ask whether to use a stopgap at all.** If current-state or a memory has grown so large that seats have to re-spin too often, the real fix is a standup or a consolidation. A stopgap is for when that genuinely isn't practical.
 - **Justin's signature on this protocol is the standing go** for any seat whose stopgap brief already exists and passes §4. A brief that doesn't exist yet can't pass §4: if the seat kind has never had one, that's a new kind of stopgap (below); if it has, the refresh is written first (§2), then checked.
-- **These need his named yes**, recorded verbatim in the day's check-in Log, naming the seat:
+- **These need his named yes**, naming the seat, quoted in the brief's header beside the Writer line with the session and time of the window he typed it in (team `CLAUDE.md`, "Where each kind of thing goes"):
   - a new kind of stopgap (a seat kind with no brief yet, or a cut of a file no brief covers), unless its first brief is written by a zero instance (§2), which his signature already covers;
   - a launch that fails a §4 check;
   - a seat that §6 has sent back to its full load.
@@ -64,7 +64,7 @@
 
 ## 4 · Building and checking the launch
 
-**Whoever launches the seat builds or checks its start line:** today the Launch Captain (the one the day's Log header names); once a launch-checker runs, the requester (the seat that needs the launch) builds it and the launch-checker checks it. Any FAIL holds the launch and goes back to the builder; one the builder can't fix goes to the VP.
+**Whoever launches the seat builds or checks its start line:** today the Launch Captain (the one the seat roster names); once a launch-checker runs, the requester (the seat that needs the launch) builds it and the launch-checker checks it. Any FAIL holds the launch and goes back to the builder; one the builder can't fix goes to the VP.
 
 **Before check 1, build the expected list fresh from the seat's own sources** (team `CLAUDE.md`'s cascade, the seat's definition, its seat manual's load section), each read at the source; then apply the cuts. **Vet it against the previous instance's load list and question every discrepancy;** never just blindly copy the earlier list. **Why:** a copied list carries forward any file someone dropped or added by accident; a list built fresh holds the standard files, so the comparison exposes every discrepancy, accidental or intentional. Resolve each: an accident gets fixed; an intentional one stands only with a genuinely compelling reason, named in the start line.
 

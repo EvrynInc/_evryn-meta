@@ -40,7 +40,7 @@
 
 ### Admirals and Captains
 
-**When the agent reporting directly to Justin runs lanes that report to it instead of to him, the two ends of that line have names.** The **Admiral** reports to Justin, writes the lanes' briefs, aggregates their output, and owns the `#` heading; a **Captain** commands its own lane and reports to the Admiral. A head AC is often an Admiral and a lane AC almost always a Captain — **but the pair names a reporting line, not a new kind of spin, so *parent*, *spinner* and *sub* keep their meanings everywhere in this protocol.** **If you are the Admiral, also read `docs/protocols/orchestration/being-an-admiral.md`** — the log-and-signal channel, what survives a restart, your own always-current brief, and the ledger you owe Justin. *(Justin, 2026-09-10.)*
+**When the agent reporting directly to Justin runs lanes that report to it instead of to him, the two ends of that line have names.** The **Admiral** reports to Justin, writes the lanes' briefs, aggregates their output, and owns the `#` heading; a **Captain** commands its own lane and reports to the Admiral. A head AC is often an Admiral and a lane AC almost always a Captain — **but the pair names a reporting line, not a new kind of spin, so *parent*, *spinner* and *sub* keep their meanings everywhere in this protocol.** **If you are the Admiral, also read `docs/protocols/orchestration/being-an-admiral.md`** — the lane's record and the signal (the channel), what survives a restart, your own always-current brief, and the ledger you owe Justin. *(Justin, 2026-09-10.)*
 
 ### Leave on-duty seats at their posts
 

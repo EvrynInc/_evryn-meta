@@ -15,7 +15,7 @@
 **Why one layer up, and not the seat itself:**
 - **Independence:** the seat doesn't choose who checks it.
 - **You're the Checker's first escalation contact,** so you're the session that needs to know it exists.
-- **A session started by command survives** and can write to the Log. A subagent's output would land in your context and die with your session.
+- **A session started by command survives** and can write its verdict to the seat's proof file. A subagent's output would land in your context and die with your session.
 
 **One Checker per packout. It checks, posts its verdict, messages you, and stops; then you stop its session.** **Confirm its verdict message in one line, and don't reply again after that.**
 
@@ -36,11 +36,11 @@ The agent definition pins its model (Opus) and removes its editing tools.
 > **Check this one packout:**
 > - the seat: `<seat name>`, session `<session id>`, which started in `<folder>`, and is `<an AC | a founding-team agent>`;
 > - its outgoing handoff `<path>`, its start line `<path>`, its incoming handoff `<path, or none>`;
-> - the Log that holds its gate: repo `<repo>`, path inside it `<path>`;
+> - the proof file that holds its gate (its lane's record, or the proof file beside its start line): repo `<repo>`, path inside it `<path>`;
 > - your manager, and first escalation contact: `<this session's name>`.
 >
 > **Your limits:**
-> - You change exactly one file, the Log named above, only by `append-entry.mjs`, and commit only that file, by path, on its repo's current branch. Never push.
+> - You change exactly one file, the proof file named above, only by `append-entry.mjs`, and commit only that file, by path, on its repo's current branch. Never push.
 > - You never edit the handoff, its start line or any other file.
 > - You launch nothing.
 > - You send nothing outside the company.
