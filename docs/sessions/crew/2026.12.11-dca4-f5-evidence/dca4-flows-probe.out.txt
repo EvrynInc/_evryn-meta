@@ -1,0 +1,25 @@
+# dca4-flows-probe  2026-12-11T18:42:36.212Z  git version 2.52.0.windows.1  draft: C:/Users/jbmcg/Evryn/Code/_evryn-meta-accs3-dc/scripts/sync/draft/githooks/prepare-commit-msg.draft
+PASS A1 a clean apply-backend rebase (git rebase --apply) completes
+     A1 hook calls: (none)
+PASS A2 an apply-backend rebase stopped on a conflict, resolved, then git rebase --continue completes
+     A2 hook calls during --continue: (none)
+PASS A3 a clean git am completes
+     A3 hook calls: (none)
+PASS A4 git am -3 stopped on a conflict, resolved, then git am --continue completes
+     A4 hook calls during --continue: (none)
+PASS A5 a merge-backend rebase stopped on a conflict, resolved, then git rebase --continue completes
+     A5 hook calls during --continue:   hook args=[message:]
+PASS A6 git rebase -i --root rewording the root commit completes
+     A6 hook calls:   hook args=[commit:HEAD]   hook args=[message:]
+PASS A7 a reword on a DETACHED HEAD (head-name reads "detached HEAD") completes
+PASS B1 [left open] an amend during a stopped rebase -i edit step passes
+PASS B2 [left open] an amend at a NON-interactive merge-backend conflict stop passes (that backend writes head-name and onto too)
+PASS B3 [left open, recorded] head-name and onto created by hand inside .git pass (writing inside .git: the same reach as editing the hook)
+PASS C1 [refused now] an amend at an apply-backend rebase conflict stop is refused (the rebase still continues normally)
+     C1 ...then git rebase --continue: exit 0; in progress after: false
+PASS C2 [refused now] with git am stopped on its first patch on main: --amend --no-edit and -C HEAD are refused, main's tip unchanged (QCA3's P6)
+PASS C3 [refused now] an empty, stale rebase-apply/ does not open the amend (QCA3's P7)
+     C4 git status with an empty rebase-merge/: You are currently rebasing. /   (all conflicts fixed: run "git rebase --continue")
+     C4 git rebase --abort with an empty rebase-merge/: exit 1: warning: could not read '.git/rebase-merge/head-name': No such file or directory
+PASS C4 [refused now] an empty, stale rebase-merge/ does not open the amend (the Admiral's P10 row)
+# 14 passed, 0 failed

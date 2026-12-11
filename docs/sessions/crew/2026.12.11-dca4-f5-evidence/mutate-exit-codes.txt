@@ -1,0 +1,2 @@
+exit 0 at 12:15:47, scratch /tmp/tmp.ZNJnhhsGl5
+crlf exit 0 at 12:15:53, scratch /tmp/tmp.EHLiXZ6fhI

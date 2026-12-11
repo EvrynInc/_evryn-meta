@@ -1,0 +1,9 @@
+ledger exit 0  scratch /tmp/tmp.UjUlJMq9u7  # 39 passed, 0 failed  finished 10:42:19
+driver exit 0  scratch /tmp/tmp.PXWdk93hwW  # 21 passed, 0 failed  finished 10:42:29
+setup exit 0  scratch /tmp/tmp.6JGMA4LD4X  # 15 passed, 0 failed  finished 10:42:39
+hooks exit 0  scratch /tmp/tmp.LQyOcgSvGV  # 245 passed, 0 failed  finished 10:47:48
+hooks-failsafe exit 0  scratch /tmp/tmp.eKNF4Z6PJy  # 17 passed, 0 failed  finished 10:47:59
+watch exit 0  scratch /tmp/tmp.6YRw63vTIa  # 87 passed, 0 failed  finished 10:49:51
+t7-control exit 0  scratch /tmp/tmp.bHXMAFXdik  # 6 passed, 0 failed  finished 10:49:56
+hooks-crlf exit 0  scratch /tmp/tmp.TsXDvCzORH  # 245 passed, 0 failed  finished 10:54:56
+done 10:54:56

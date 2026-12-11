@@ -1,0 +1,25 @@
+10:27:46
+exit 0
+10:41:18
+# mutate.mjs  2026-12-11T18:27:46.376Z  6 mutation(s); sandbox root C:\Users\jbmcg\AppData\Local\Temp\tmp.7PWVZDgii7\mutate-GG6rnn
+BASELINE hooks.test.mjs --only evryn-team-runtime: exit 0, 0 red
+BASELINE hooks.test.mjs --only _evryn-meta: exit 0, 0 red
+BASELINE hooks.test.mjs --only evryn-website: exit 0, 0 red
+BASELINE watch.test.mjs : exit 0, 0 red
+MUTATION F5-rebase-apply-restored (sync/draft/githooks/prepare-commit-msg.draft): break applied (original gone); 2 check(s) went red
+    red: evryn-team-runtime: F5 with git am stopped on its first patch on main, git commit --amend --no-edit is refused and main's tip is unchanged
+    red: evryn-team-runtime: F5 with an empty, stale rebase-apply/ in the git folder and no rebase in progress, a plain amend on main is refused
+MUTATION F5-P10-bare-rebase-merge-folder (sync/draft/githooks/prepare-commit-msg.draft): break applied (original gone); 1 check(s) went red
+    red: _evryn-meta: F5 with (P10) an empty, stale rebase-merge/ in the git folder and no rebase in progress, a plain amend on main is refused
+MUTATION F2-no-cr-strip (sync/draft/githooks/prepare-commit-msg.draft): break applied (original gone); 1 check(s) went red
+    red: worktree: F2 with GIT_DIR unset for the hook and the worktree's .git file ending CRLF, the hook's gitdir: branch finds the rebase and a reword completes
+MUTATION Q1-gitdir-branch-removed (sync/draft/githooks/prepare-commit-msg.draft): break applied (original gone); 1 check(s) went red
+    red: worktree: F2 with GIT_DIR unset for the hook and the worktree's .git file ending CRLF, the hook's gitdir: branch finds the rebase and a reword completes
+MUTATION Q3-watcher-archive-anywhere (sync/lib/ledger.mjs): break applied (original gone); 2 check(s) went red
+    red: Q3 (F3, W7) a labelled rewrite whose byte-equal copy sits in archive-old/ (outside the archive folder): escalates (exit 3) naming the commit and the ledger, and pushes nothing
+    red: Q3 (F3, W7) ...and the escalation says "no archive copy"
+MUTATION Q3-watcher-attributes-from-working-tree (sync/lib/ledger.mjs): break applied (original gone); 1 check(s) went red
+    red: Q3 (F3, W6) with the attribute line deleted only in the working tree, a committed wipe: escalates (exit 3) naming the commit and the ledger, and pushes nothing
+# 6 mutation(s) caught by their tests, 0 not
+
+[exited with code 0]

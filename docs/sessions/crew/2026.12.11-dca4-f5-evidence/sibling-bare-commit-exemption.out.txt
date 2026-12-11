@@ -1,0 +1,5 @@
+# sibling check: refuse-bare-commit.sh (pre-commit) with an empty, stale rebase folder, Fri Dec 11 10:58:37 PST 2026, git version 2.52.0.windows.1, tip 201f428b
+folder=none: bare 'git commit -m' (another seat's seat.txt staged) exit 1; sync pre-commit: REFUSED: a bare 'git commit' commits the WHOLE index, including files another seat staged.
+folder=rebase-apply: bare 'git commit -m' (another seat's seat.txt staged) exit 0; 
+folder=rebase-merge: bare 'git commit -m' (another seat's seat.txt staged) exit 0; 
+# done
