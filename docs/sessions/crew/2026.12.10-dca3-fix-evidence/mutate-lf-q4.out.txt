@@ -1,0 +1,7 @@
+scratch /tmp/tmp.kzgfb3hMG1; LF export C:/Users/jbmcg/AppData/Local/Temp/tmp.96elDnKkPV of 6b4ca2cf; Thu Dec 10 22:40:27 PST 2026
+# mutate.mjs  2026-12-11T06:40:27.201Z  1 mutation(s); sandbox root C:\Users\jbmcg\AppData\Local\Temp\tmp.kzgfb3hMG1\mutate-HEkwrT
+BASELINE watch.test.mjs : exit 0, 0 red
+MUTATION Q4-switch-written-before-pidfile (sync/watch.mjs): break applied (original gone); 1 check(s) went red
+    red: Q4 a second --switch-on while a watcher runs: exit 2, the running watcher's on-file untouched, and it says so
+# 1 mutation(s) caught by their tests, 0 not
+exit 0

@@ -1,0 +1,14 @@
+# dca3-q1-probe  2026-12-11T05:18:31.173Z  git version 2.52.0.windows.1
+1 rebase -i, reword line 2 (main checkout): exit 0 |  1 file changed, 1 insertion(+), 1 deletion(-) / Rebasing (2/2)Successfully rebased and updated refs/heads/main.
+  subject now: three (reworded); rebase-merge left: false
+2a rebase -i, edit line 2 (stops): exit 0 | Once you are satisfied with your changes, run /   git rebase --continue
+2b a person's git commit --amend --no-edit during the stopped edit step: exit 0 |  Date: Thu Dec 10 21:18:31 2026 -0800 /  1 file changed, 1 insertion(+), 1 deletion(-)
+2c rebase --continue: exit 0 | Successfully rebased and updated refs/heads/main.
+3 plain git commit --amend --no-edit (no rebase): exit 1 |       git commit -m "<message>" -- <path> [<path> ...] /   (--no-verify does not skip this check.)
+4 the same with GIT_REFLOG_ACTION="rebase (reword)" set by the caller: exit 1 |       git commit -m "<message>" -- <path> [<path> ...] /   (--no-verify does not skip this check.)
+5 the same with a hand-made .git/rebase-merge folder (forging the repository state): exit 0 |  Date: Thu Dec 10 21:18:32 2026 -0800 /  1 file changed, 1 insertion(+), 1 deletion(-)
+  linked worktree .git file: gitdir: C:/Users/jbmcg/AppData/Local/Temp/tmp.4LkjlIPKgm/q1probe-ZchdME/r/.git/worktrees/wt
+6 rebase -i, reword line 2 (linked worktree): exit 0 |  1 file changed, 1 insertion(+), 1 deletion(-) / Rebasing (2/2)Successfully rebased and updated refs/heads/lane.
+  subject now: wt two (reworded)
+7 plain git commit --amend --no-edit (linked worktree, no rebase): exit 1 |       git commit -m "<message>" -- <path> [<path> ...] /   (--no-verify does not skip this check.)
+# done

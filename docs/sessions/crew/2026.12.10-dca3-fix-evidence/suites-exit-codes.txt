@@ -1,0 +1,11 @@
+ledger exit 0 scratch /tmp/tmp.9WZ5iD0Kqe # 39 passed, 0 failed
+driver exit 0 scratch /tmp/tmp.QCOHSsLNa1 # 21 passed, 0 failed
+setup exit 0 scratch /tmp/tmp.wwU8Lm8rxh # 15 passed, 0 failed
+hooks exit 0 scratch /tmp/tmp.ElA45euhIk # 229 passed, 0 failed
+hooks-failsafe exit 0 scratch /tmp/tmp.7ICVDkoc2T # 17 passed, 0 failed
+watch exit 0 scratch /tmp/tmp.hbXocvCWHk # 84 passed, 0 failed
+t7-control exit 0 scratch /tmp/tmp.zfpVKKGWb1 # 6 passed, 0 failed
+hooks --crlf exit 0 scratch /tmp/tmp.nxlwRaxpQX # 229 passed, 0 failed
+re-run of hooks suites at 8489a6e8, Thu Dec 10 21:41:48 PST 2026
+hooks exit 0 scratch /tmp/tmp.HPyDU3yQgh # 229 passed, 0 failed
+hooks --crlf exit 0 scratch /tmp/tmp.5y7XUWpQoO # 229 passed, 0 failed

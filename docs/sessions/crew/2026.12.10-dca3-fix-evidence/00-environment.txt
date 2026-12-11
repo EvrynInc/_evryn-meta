@@ -1,0 +1,9 @@
+Thu Dec 10 21:17:45 PST 2026
+git version 2.52.0.windows.1
+v25.3.0
+2f1996dd82eb7e00b12374d7a397f449992d6d31
+i/lf    w/crlf  attr/                 	scripts/sync/watch.mjs
+CR bytes in LF export watch.mjs: 0
+CR bytes in worktree watch.mjs: 505
+LF export: /tmp/tmp.Z0OhNsVEJH
+CR bytes in LF export (8489a6e8) watch.mjs: 0 export C:/Users/jbmcg/AppData/Local/Temp/tmp.rxFr3ipJ52
