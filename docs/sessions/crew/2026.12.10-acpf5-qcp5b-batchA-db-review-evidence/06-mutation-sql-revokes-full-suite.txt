@@ -1,0 +1,21 @@
+Thu Dec 10 17:39:23 PST 2026
+--- references to the two migrations / check scripts from tests/ or src/:
+tests/test-function-grant-verdict.ts
+needles found: true true
+after: revoke left in A: false  role-wide revoke left in B: false
+ backups/revoke-default-function-execute.sql | 3 +--
+ backups/revoke-public-execute-note-rpcs.sql | 6 +-----
+ 2 files changed, 2 insertions(+), 7 deletions(-)
+=== SUMMARY ===
+  PASS           64
+  NO-ASSERTIONS  3
+  NEEDS-LIVE     2
+  NEEDS-LIVE     13 (not run - use --live)
+  ------------------------
+  suites run     69
+  assertions     1964 (1964 passed, 0 failed)
+
+=== ALL GREEN ===
+(NOTE: 13 live suite(s) were not run. This is not full coverage.)
+restored dirty=[]
+Thu Dec 10 17:40:10 PST 2026

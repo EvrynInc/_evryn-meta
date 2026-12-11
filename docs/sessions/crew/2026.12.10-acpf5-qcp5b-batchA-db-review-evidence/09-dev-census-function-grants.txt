@@ -1,0 +1,57 @@
+Thu Dec 10 17:40:40 PST 2026
+  target: dev  [SUPABASE_DB_URL_DEV from C:\Users\jbmcg\Evryn\Code\evryn-backend\.env, value not printed]
+  host:   aws-1-us-west-2.pooler.supabase.com
+
+=== 1. CONNECTION CONTEXT ===
+  current_user=postgres  session_user=postgres
+  member of postgres: yes   member of supabase_admin: no
+
+=== 2. FUNCTIONS IN public (171 total: 6 not from an extension, 165 from extensions) ===
+  signature | kind | SECURITY DEFINER | owner | anon | authenticated | service_role | PUBLIC grant
+  append_cross_user_note(uuid,jsonb) | function | yes | postgres | yes | yes | yes | yes
+  append_pending_note(uuid,text) | function | yes | postgres | yes | yes | yes | yes
+  cleanup_emailmgr_items() | function | no | postgres | yes | yes | yes | yes
+  consolidate_profile(uuid,text,integer) | function | yes | postgres | yes | yes | yes | yes
+  rls_auto_enable() | function | yes | postgres | yes | yes | yes | yes
+  touch_updated_at() | function | no | postgres | yes | yes | yes | yes
+  [extension citext] 47 functions · anon-executable 47 · authenticated-executable 47 · PUBLIC grant 47 · SECURITY DEFINER 0 · owners supabase_admin
+  [extension vector] 118 functions · anon-executable 118 · authenticated-executable 118 · PUBLIC grant 118 · SECURITY DEFINER 0 · owners supabase_admin
+
+=== 3. DEFAULT PRIVILEGES FOR FUTURE FUNCTIONS (25 grants) ===
+  granting role | schema | grantee | privilege
+  postgres | public | anon | EXECUTE
+  postgres | public | authenticated | EXECUTE
+  postgres | public | postgres | EXECUTE
+  postgres | public | service_role | EXECUTE
+  postgres | storage | anon | EXECUTE
+  postgres | storage | authenticated | EXECUTE
+  postgres | storage | postgres | EXECUTE
+  postgres | storage | service_role | EXECUTE
+  supabase_admin | extensions | postgres | EXECUTE
+  supabase_admin | graphql | anon | EXECUTE
+  supabase_admin | graphql | authenticated | EXECUTE
+  supabase_admin | graphql | postgres | EXECUTE
+  supabase_admin | graphql | service_role | EXECUTE
+  supabase_admin | graphql_public | anon | EXECUTE
+  supabase_admin | graphql_public | authenticated | EXECUTE
+  supabase_admin | graphql_public | postgres | EXECUTE
+  supabase_admin | graphql_public | service_role | EXECUTE
+  supabase_admin | public | anon | EXECUTE
+  supabase_admin | public | authenticated | EXECUTE
+  supabase_admin | public | postgres | EXECUTE
+  supabase_admin | public | service_role | EXECUTE
+  supabase_admin | realtime | dashboard_user | EXECUTE
+  supabase_admin | realtime | postgres | EXECUTE
+  supabase_auth_admin | auth | dashboard_user | EXECUTE
+  supabase_auth_admin | auth | postgres | EXECUTE
+  (No row for a role + '<all schemas>' means that role's new functions also get
+   PostgreSQL's built-in default: EXECUTE to PUBLIC.)
+
+=== 4. FIX 4b VERDICT — a NEW public function created by postgres ===
+  would be EXECUTE-able by: PUBLIC, anon, authenticated, postgres, service_role
+  FAIL  PUBLIC would get EXECUTE on a new public function created by postgres
+  FAIL  anon would get EXECUTE on a new public function created by postgres
+  FAIL  authenticated would get EXECUTE on a new public function created by postgres
+
+=== FIX 4b NOT IN FORCE on dev (red) ===
+exit=1

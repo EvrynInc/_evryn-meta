@@ -1,0 +1,37 @@
+sandbox HEAD 722dcac48899a3ae66bdfc3d97332f81d8902a92  dirty=[]
+BASELINE-BEFORE test-function-grant-verdict.ts: exit=0 pass=13 fail=0
+BASELINE-BEFORE test-staging-seed-derivation.ts: exit=0 pass=9 fail=0
+V1 no built-in PUBLIC when no role-wide row [scripts/function-grant-verdict.mjs] applied=true numstat=[0	1	scripts/function-grant-verdict.mjs] -> test-function-grant-verdict.ts: exit=1 pass=10 fail=3 => RED (caught); restored=true
+    FAIL  dev before fix 4b: PUBLIC, anon and authenticated all flagged
+    FAIL  schema-scoped revoke alone: not ok
+    FAIL  schema-scoped revoke alone: PUBLIC still flagged (the built-in default)
+V2 schema rows leak across schemas [scripts/function-grant-verdict.mjs] applied=true numstat=[1	1	scripts/function-grant-verdict.mjs] -> test-function-grant-verdict.ts: exit=1 pass=9 fail=4 => RED (caught); restored=true
+    FAIL  dev after fix 4b: verdict is ok
+    FAIL  dev after fix 4b: only postgres and service_role get EXECUTE
+    FAIL  supabase_admin's anon/authenticated rows do not affect postgres's verdict
+    FAIL  a storage-schema anon grant does not appear in public's grantees
+V3 other roles' rows leak in [scripts/function-grant-verdict.mjs] applied=true numstat=[1	1	scripts/function-grant-verdict.mjs] -> test-function-grant-verdict.ts: exit=1 pass=8 fail=5 => RED (caught); restored=true
+    FAIL  dev after fix 4b: verdict is ok
+    FAIL  dev after fix 4b: only postgres and service_role get EXECUTE
+    FAIL  service_role removed: the problem names service_role
+    FAIL  supabase_admin's anon/authenticated rows do not affect postgres's verdict
+V4 service_role requirement dropped [scripts/function-grant-verdict.mjs] applied=true numstat=[1	1	scripts/function-grant-verdict.mjs] -> test-function-grant-verdict.ts: exit=1 pass=11 fail=2 => RED (caught); restored=true
+    FAIL  service_role removed: not ok
+    FAIL  service_role removed: the problem names service_role
+V5 empty role-wide row treated as absent [scripts/function-grant-verdict.mjs] applied=true numstat=[1	1	scripts/function-grant-verdict.mjs] -> test-function-grant-verdict.ts: exit=1 pass=12 fail=1 => RED (caught); restored=true
+    FAIL  empty role-wide row: PUBLIC and the owner are NOT added back
+V6 PUBLIC not a problem [scripts/function-grant-verdict.mjs] applied=true numstat=[1	1	scripts/function-grant-verdict.mjs] -> test-function-grant-verdict.ts: exit=1 pass=11 fail=2 => RED (caught); restored=true
+    FAIL  dev before fix 4b: PUBLIC, anon and authenticated all flagged
+    FAIL  schema-scoped revoke alone: not ok
+V7 CONSTANT: ALL_SCHEMAS sentinel changed (census SQL still emits '<all schemas>') [scripts/function-grant-verdict.mjs] applied=true numstat=[1	1	scripts/function-grant-verdict.mjs] -> test-function-grant-verdict.ts: exit=0 pass=13 fail=0 => GREEN (survived); restored=true
+V8 privilege filter dropped on role-wide rows [scripts/function-grant-verdict.mjs] applied=true numstat=[1	1	scripts/function-grant-verdict.mjs] -> test-function-grant-verdict.ts: exit=0 pass=13 fail=0 => GREEN (survived); restored=true
+C1 delete edit 1 from §6 [docs/staging-runbook.md] applied=true numstat=[1	1	docs/staging-runbook.md] -> test-staging-seed-derivation.ts: exit=1 pass=8 fail=1 => RED (caught); restored=true
+    FAIL  §6 names edit 1 (comment out CREATE SCHEMA public)
+C2 INVERT edit 2's direction in §6 [docs/staging-runbook.md] applied=true numstat=[1	1	docs/staging-runbook.md] -> test-staging-seed-derivation.ts: exit=0 pass=9 fail=0 => GREEN (survived); restored=true
+C3 edit 3 told to delete the FOR ROLE postgres lines too [docs/staging-runbook.md] applied=true numstat=[1	1	docs/staging-runbook.md] -> test-staging-seed-derivation.ts: exit=0 pass=9 fail=0 => GREEN (survived); restored=true
+C4 edit 1 told to comment out the wrong statement [docs/staging-runbook.md] applied=true numstat=[1	1	docs/staging-runbook.md] -> test-staging-seed-derivation.ts: exit=0 pass=9 fail=0 => GREEN (survived); restored=true
+C5 delete the 'exactly the two differences' claim [docs/staging-runbook.md] applied=true numstat=[1	1	docs/staging-runbook.md] -> test-staging-seed-derivation.ts: exit=0 pass=9 fail=0 => GREEN (survived); restored=true
+C6 delete the fix-4b dump-defaults note [docs/staging-runbook.md] applied=true numstat=[1	1	docs/staging-runbook.md] -> test-staging-seed-derivation.ts: exit=0 pass=9 fail=0 => GREEN (survived); restored=true
+BASELINE-AFTER test-function-grant-verdict.ts: exit=0 pass=13 fail=0
+BASELINE-AFTER test-staging-seed-derivation.ts: exit=0 pass=9 fail=0
+sandbox dirty after=[]

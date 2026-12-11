@@ -1,0 +1,9 @@
+Thu Dec 10 17:41:26 PST 2026
+sandbox status before removal: []
+remove exit=0
+C:/Users/jbmcg/Evryn/Code/evryn-backend               36037b8 [main]
+C:/Users/jbmcg/Evryn/Code/evryn-backend-cf-qcsandbox  280c979 (detached HEAD)
+C:/Users/jbmcg/Evryn/Code/evryn-backend-crisisfooter  280c979 [soren/crisis-footer]
+C:/Users/jbmcg/Evryn/Code/evryn-backend-gatea         db9122b [dc/gate-a-harness-promotion]
+C:/Users/jbmcg/Evryn/Code/evryn-backend-privfloor     722dcac [soren/privacy-floor]
+reviewed tree porcelain: [] head=722dcac

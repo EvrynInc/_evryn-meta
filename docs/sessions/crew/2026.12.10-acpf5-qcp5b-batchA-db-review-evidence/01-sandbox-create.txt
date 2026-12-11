@@ -1,0 +1,3 @@
+Preparing worktree (detached HEAD 722dcac)
+HEAD is now at 722dcac Staging runbook §6: how the -apply seed file is derived from a raw dump
+exit=0

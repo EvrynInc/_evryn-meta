@@ -1,0 +1,4 @@
+P1 applied state + default EXECUTE to a role anon is a MEMBER of (web_anon): {"ok":true,"grantees":["postgres","service_role","web_anon"],"problems":[]}
+P2 applied state + role-wide default to authenticator: {"ok":true,"grantees":["authenticator","postgres","service_role"],"problems":[]}
+P3 PUBLIC spelled as empty-name grantee (raw ACL "=X/postgres" form, if a caller ever parsed defaclacl text instead of aclexplode): {"ok":true,"grantees":["service_role"],"problems":[]}
+P4 role-wide row present but only for supabase_admin (postgres has none): {"ok":false,"grantees":["PUBLIC","postgres","service_role"],"problems":["PUBLIC would get EXECUTE on a new public function created by postgres"]}

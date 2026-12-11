@@ -1,0 +1,19 @@
+Thu Dec 10 17:40:39 PST 2026
+  target: dev  [SUPABASE_DB_URL_DEV from C:\Users\jbmcg\Evryn\Code\evryn-backend\.env, value not printed]
+  host:   aws-1-us-west-2.pooler.supabase.com
+  PASS  all 3 functions found
+  FAIL  append_cross_user_note(uuid,jsonb): PUBLIC holds no EXECUTE grant (got t)
+  FAIL  append_cross_user_note(uuid,jsonb): anon CANNOT execute (got t)
+  FAIL  append_cross_user_note(uuid,jsonb): authenticated CANNOT execute (got t)
+  PASS  append_cross_user_note(uuid,jsonb): service_role CAN execute (got t)
+  FAIL  append_pending_note(uuid,text): PUBLIC holds no EXECUTE grant (got t)
+  FAIL  append_pending_note(uuid,text): anon CANNOT execute (got t)
+  FAIL  append_pending_note(uuid,text): authenticated CANNOT execute (got t)
+  PASS  append_pending_note(uuid,text): service_role CAN execute (got t)
+  FAIL  consolidate_profile(uuid,text,integer): PUBLIC holds no EXECUTE grant (got t)
+  FAIL  consolidate_profile(uuid,text,integer): anon CANNOT execute (got t)
+  FAIL  consolidate_profile(uuid,text,integer): authenticated CANNOT execute (got t)
+  PASS  consolidate_profile(uuid,text,integer): service_role CAN execute (got t)
+
+=== 9 FAILED — still open on dev (red) ===
+exit=1
