@@ -1,5 +1,6 @@
 // Read-only check of a load-trip file's sent body (the fenced text): each of <identity>, <mandatory_load>, <receipts> once;
 // no unfilled protocol bracket; every '(full — N lines)' count matches disk. Controls must FAIL: control-tag, control-bracket, control-count.
+// 🔒 HELD-SESSION-DOC — the read-only checker for 2026.12.10-accf5-fixdc-load-trip.md · RETIRE UPON: that trip retires (the fix DC's load verified and its work trip sent) · OWNER: AC-CF (lane B AC lineage) · HELD SINCE: 2026-12-10
 // Written 2026-12-10 by AC-CF5. Usage: node <this> <trip.md> [control-tag|control-bracket|control-count]. It writes nothing.
 import fs from 'node:fs';
 const [trip, mode] = process.argv.slice(2);
