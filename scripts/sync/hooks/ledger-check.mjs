@@ -30,6 +30,8 @@
 // The trailer alone is something anyone can type, so it is never sufficient; the archive copy is
 // what makes "nothing was lost" a fact in the commit. Every other ledger refuses whole rewrites.
 // The refusal message deliberately prints no ready-to-paste trailer (QCA1 Gate 2, B3).
+// A MERGE commit may not carry the label at all (Adm Soren 12.10-4 on QCA2's Q2): a standup
+// rebuild is never a merge, and the archive rule compares with HEAD's copy only.
 // There is no environment variable, config key or file that turns this check off.
 //
 // ATTRIBUTES are read from the COMMIT'S OWN INDEX (`check-attr --cached`), so an uncommitted
@@ -139,6 +141,11 @@ function main() {
   const bad = [];
   for (const line of tr.stdout.split(/\r?\n/)) {
     if (!/^Ledger-Rewrite:/i.test(line)) continue;
+    // Q2 (Adm Soren 12.10-4): no label on a merge commit, ever. The archive rule compares with
+    // ONE copy (HEAD's), so on a merge a labelled resolution could drop the other side's entries
+    // with an archive of ours only. A standup rebuild is never a merge, so this is a structural
+    // refusal rather than a per-parent check. The watcher's own merges carry no label.
+    if (otherParents.length) { bad.push(`a merge commit may not carry a Ledger-Rewrite label ("${line}"): a standup rebuild is never a merge. Conclude the merge without it, then make the rebuild as its own commit`); continue; }
     const m = line.match(TRAILER);
     if (!m) { bad.push(`malformed trailer "${line}" (the form is: Ledger-Rewrite: <path> (<protocol>))`); continue; }
     const [, path, protocol] = m;

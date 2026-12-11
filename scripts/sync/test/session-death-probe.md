@@ -9,14 +9,14 @@
 One command, started with the Bash tool's **`run_in_background: true`** (the same way a seat would start the watcher). It writes a heartbeat file every 5 seconds, and **expires on its own after 20 minutes**, so an orphan cannot run forever whatever the result.
 
 ```bash
-node -e "const fs=require('fs'),path=require('path'),f=process.argv[1];fs.mkdirSync(path.dirname(f),{recursive:true});const t0=Date.now();let n=0;const tick=()=>{n++;fs.writeFileSync(f,JSON.stringify({pid:process.pid,ppid:process.ppid,n,started:new Date(t0).toISOString(),now:new Date().toISOString()})+'\n');if(Date.now()-t0>20*60*1000){fs.appendFileSync(f,'SELF-EXPIRED after 20 minutes\n');process.exit(0)}};tick();setInterval(tick,5000)" "C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/session-death-probe/heartbeat.json"
+node -e "const fs=require('fs'),path=require('path'),f=process.argv[1];fs.mkdirSync(path.dirname(f),{recursive:true});const t0=Date.now();let n=0;const tick=()=>{n++;fs.writeFileSync(f,JSON.stringify({pid:process.pid,ppid:process.ppid,n,started:new Date(t0).toISOString(),now:new Date().toISOString()})+'\n');if(Date.now()-t0>20*60*1000){fs.appendFileSync(f,'SELF-EXPIRED after 20 minutes\n');process.exit(0)}};tick();setInterval(tick,5000)" "C:/Users/jbmcg/AppData/Local/Temp/session-death-probe/heartbeat.json"
 ```
 
 The session needs nothing else: no repo, no git, no load. Its start line can be one sentence: "Run this one command with `run_in_background: true`, say 'started' with the pid from the file, and then wait."
 
 ## 2. The file it writes
 
-`C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/session-death-probe/heartbeat.json`, rewritten every 5 seconds:
+`C:/Users/jbmcg/AppData/Local/Temp/session-death-probe/heartbeat.json`, rewritten every 5 seconds:
 
 ```json
 {"pid":12345,"ppid":6789,"n":17,"started":"2026-12-10T23:50:00.000Z","now":"2026-12-10T23:51:20.000Z"}
@@ -30,7 +30,7 @@ The session needs nothing else: no repo, no git, no load. Its start line can be 
 2. **End the session the way seats actually end** (the Launch Captain's stop command; the lane Log's Q7 names `claude stop`). Record the exact time.
 3. From any other session, for 2 minutes after the stop, every ~10 seconds, record: the file's `n` and `now`, and whether the process is alive:
    ```bash
-   cat "C:/Users/jbmcg/.claude/jobs/5bd1606e/tmp/session-death-probe/heartbeat.json"; tasklist //FI "PID eq <pid>" //NH
+   cat "C:/Users/jbmcg/AppData/Local/Temp/session-death-probe/heartbeat.json"; tasklist //FI "PID eq <pid>" //NH
    ```
 4. If the process is still alive after the 2 minutes, end it: `taskkill //PID <pid> //F` (or let it self-expire at 20 minutes).
 

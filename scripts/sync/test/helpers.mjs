@@ -70,6 +70,11 @@ export function appendAboveCanary(file, line) {
   fs.writeFileSync(file, text.slice(0, at) + line + nl + text.slice(at));
 }
 
+// Q1: the editors for a `rebase -i` that rewords its SECOND line and appends " (reworded)" to
+// that commit's message (so the reworded commit's id must change).
+// SEALED-EXEC: followed 2026-08-11 — `sed` is Git for Windows' own (usr/bin), run by git's sh; nothing is fetched.
+export const REWORD_ENV = { GIT_SEQUENCE_EDITOR: "sed -i -e '2s/^pick/reword/'", GIT_EDITOR: "sed -i -e '1s/$/ (reworded)/'" };
+
 // A results recorder. Prints PASS/FAIL lines; exit code 1 if any FAIL.
 export function recorder(title) {
   let pass = 0, fail = 0;

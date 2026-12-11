@@ -12,7 +12,7 @@
 //   and worktrees: a sibling worktree in Code/, a nested one, and one OUTSIDE Code/.
 import fs from 'node:fs';
 import path from 'node:path';
-import { mkScratch, git, gitOk, write, recorder, appendAboveCanary, CANARY } from './helpers.mjs';
+import { mkScratch, git, gitOk, write, recorder, appendAboveCanary, CANARY, REWORD_ENV } from './helpers.mjs';
 import { buildCode, REPOS, ledgerOf, ARCHIVE_DIR, TEST_LEDGER } from './fixture-code.mjs';
 
 const crlf = process.argv.includes('--crlf');
@@ -169,6 +169,24 @@ function flow(name) {
     r.status === 0 && gitOk(d, ['merge-base', '--is-ancestor', 'main', 'unpushed']) === '', r.out);
   gitOk(d, ['checkout', '-q', 'main']);
 
+  // 5b. Q1 (Adm Soren 12.10-4): a `rebase -i` reword step passes prepare-commit-msg, keyed on the
+  // repository's own rebase state; a plain amend and a forged GIT_REFLOG_ACTION are still refused.
+  gitOk(d, ['checkout', '-q', '-b', `rw-${name}`]);
+  edit(d, 'rw.txt'); gitOk(d, ['add', 'rw.txt']); gitOk(d, ['commit', '-q', '-m', 'rw one', '--', 'rw.txt']);
+  edit(d, 'rw.txt'); gitOk(d, ['commit', '-q', '-m', 'rw two', '--', 'rw.txt']);
+  const rwBefore = gitOk(d, ['rev-parse', 'HEAD']);
+  r = git(d, ['rebase', '-i', 'HEAD~2'], { env: REWORD_ENV });
+  R.t(`${name}: Q1 a rebase -i reword of an unpushed lane completes (message reworded, new id, nothing left in progress)`,
+    r.status === 0 && !fs.existsSync(path.join(d, '.git', 'rebase-merge')) && gitOk(d, ['log', '-1', '--format=%s']) === 'rw two (reworded)' && gitOk(d, ['rev-parse', 'HEAD']) !== rwBefore, r.out);
+  if (fs.existsSync(path.join(d, '.git', 'rebase-merge'))) git(d, ['rebase', '--abort']);
+  edit(d, 'rw.txt'); gitOk(d, ['add', 'rw.txt']);
+  r = git(d, ['commit', '--amend', '--no-edit', '--', 'rw.txt']);
+  R.t(`${name}: Q1 after the reword, a plain git commit --amend --no-edit -- <path> is still refused`, refusedBy(r, /Make a new commit/), r.out);
+  r = git(d, ['commit', '--amend', '--no-edit', '--', 'rw.txt'], { env: { GIT_REFLOG_ACTION: 'rebase (reword)' } });
+  R.t(`${name}: Q1 an amend with GIT_REFLOG_ACTION="rebase (reword)" set and NO rebase in progress is still refused`, refusedBy(r, /Make a new commit/), r.out);
+  gitOk(d, ['commit', '-q', '-m', 'rw three', '--', 'rw.txt']);
+  gitOk(d, ['checkout', '-q', 'main']);
+
   // 6. the control-character scan still fires, first
   const bad = path.join(d, 'bad.md');
   fs.writeFileSync(bad, `bad${String.fromCharCode(0)}byte\n`);
@@ -278,6 +296,18 @@ try {
   r = git(d, ['commit', '--no-edit']);
   R.t('merge: M3 a hand resolution that drops the other side\'s entry is refused, naming the missing entry', refusedBy(r, /may only grow/) && /added is missing from the merge result: "- from b3"/.test(r.out), r.out);
   git(d, ['merge', '--abort']);
+  // (d) Q2 (QCA2's probe shape): the same drop, now WITH the label and an archive of HEAD's copy.
+  // The archive rule compares with HEAD's copy only, so without Q2's refusal this passed.
+  gitOk(d, ['checkout', '-q', '-b', 'b4']); appendAboveCanary(path.join(d, L), '- from b4'); gitOk(d, ['commit', '-q', '-m', 'b4', '--', L]);
+  gitOk(d, ['checkout', '-q', 'main']); appendAboveCanary(path.join(d, L), '- from main, a third time'); gitOk(d, ['commit', '-q', '-m', 'main3', '--', L]);
+  const m4Arch = path.join(ARCHIVE_DIR, 'm4.md');
+  write(path.join(d, m4Arch), git(d, ['show', `HEAD:${L}`]).stdout);
+  git(d, ['merge', '--no-edit', 'b4']);
+  gitOk(d, ['checkout', '--ours', '--', L]); gitOk(d, ['add', L, m4Arch]);
+  r = git(d, ['commit', '-m', 'merge b4, taking ours', '-m', `Ledger-Rewrite: ${L} (standup-protocol)`]);
+  R.t('merge: M4 (Q2) a labelled merge resolution with an archive of HEAD\'s copy is refused: no label on a merge commit',
+    refusedBy(r, /a merge commit may not carry a Ledger-Rewrite label/) && fs.existsSync(path.join(d, '.git', 'MERGE_HEAD')), r.out);
+  git(d, ['merge', '--abort']); fs.rmSync(path.join(d, m4Arch), { force: true });
 } catch (e) { R.t('merge: the section ran to the end (a step failed part-way)', false, e.message); }
 
 // ---- worktrees ----
@@ -292,6 +322,18 @@ try {
   gitOk(meta, ['worktree', 'add', '-q', '-b', 'wt-sib', sib]);
   let r = tryCommit(sib, 'sibling worktree');
   R.t('worktree: W1 a sibling worktree in Code/ runs the hooks (a bare commit is refused)', refusedBy(r, /REFUSED/), r.out);
+  // Q1 in a LINKED worktree: `.git` is a "gitdir:" file there, so the hook must follow it to find rebase-merge/
+  gitOk(sib, ['commit', '-q', '-m', 'wt one', '--', 'wt.txt']);
+  write(path.join(sib, 'wt.txt'), `wt ${counter.n++}\n`); gitOk(sib, ['commit', '-q', '-m', 'wt two', '--', 'wt.txt']);
+  const wtBefore = gitOk(sib, ['rev-parse', 'HEAD']);
+  r = git(sib, ['rebase', '-i', 'HEAD~2'], { env: REWORD_ENV });
+  const wtGitDir = gitOk(sib, ['rev-parse', '--path-format=absolute', '--git-dir']);
+  R.t('worktree: Q1 a rebase -i reword completes in a linked worktree (the hook reads its "gitdir:" file)',
+    r.status === 0 && !fs.existsSync(path.join(wtGitDir, 'rebase-merge')) && gitOk(sib, ['log', '-1', '--format=%s']) === 'wt two (reworded)' && gitOk(sib, ['rev-parse', 'HEAD']) !== wtBefore, r.out);
+  if (fs.existsSync(path.join(wtGitDir, 'rebase-merge'))) git(sib, ['rebase', '--abort']);
+  write(path.join(sib, 'wt.txt'), `wt ${counter.n++}\n`); gitOk(sib, ['add', 'wt.txt']);
+  r = git(sib, ['commit', '--amend', '--no-edit', '--', 'wt.txt']);
+  R.t('worktree: Q1 a plain amend in a linked worktree is still refused', refusedBy(r, /Make a new commit/), r.out);
   const nested = path.join(meta, '.claude', 'worktrees', 'x');
   gitOk(meta, ['worktree', 'add', '-q', '-b', 'wt-nested', nested]);
   r = tryCommit(nested, 'nested worktree');

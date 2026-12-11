@@ -5,7 +5,7 @@
 //   SYNC_SCRATCH=<scratch> node scripts/sync/test/hooks-failsafe.test.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { mkScratch, git, gitOk, write, recorder } from './helpers.mjs';
+import { mkScratch, git, gitOk, write, recorder, REWORD_ENV } from './helpers.mjs';
 import { buildCode } from './fixture-code.mjs';
 
 const R = recorder('hooks-failsafe.test.mjs: missing scripts, internal errors, bypasses');
@@ -68,6 +68,18 @@ without('pre-rebase.sh', () => {
     gitOk(d, ['checkout', '-q', 'b4b']);
     r = git(d, ['rebase', '--no-verify', 'main']);
     R.t('F4 (B4) ...a rebase of an unpushed lane completes, nothing left in progress', r.status === 0 && !fs.existsSync(path.join(d, '.git', 'rebase-merge')), r.out);
+    write(path.join(d, 'cp.txt'), 'cp 2\n'); gitOk(d, ['commit', '-q', '--no-verify', '-m', 'cp2', '--', 'cp.txt']);
+    // A reword step runs pre-commit too (rebase --no-verify skips only pre-rebase), so with the
+    // scripts gone the SKIPPABLE pre-commit stops it, loudly. The un-skippable prepare-commit-msg
+    // must not be what refuses: amending past pre-commit with --no-verify concludes the step.
+    r = git(d, ['rebase', '-i', '--no-verify', 'HEAD~2'], { env: REWORD_ENV });
+    R.t('F4 (Q1) ...a rebase -i REWORD step is stopped by the SKIPPABLE pre-commit (loud, names the missing check), not by prepare-commit-msg',
+      r.status !== 0 && r.out.includes('CANNOT FIND THE SYNC BARE-COMMIT CHECK') && !/Make a new commit/.test(r.out) && fs.existsSync(path.join(d, '.git', 'rebase-merge')), r.out);
+    r = git(d, ['commit', '--amend', '--no-edit', '--no-verify'], { env: REWORD_ENV });
+    const r2 = git(d, ['rebase', '--continue'], { env: REWORD_ENV });
+    R.t('F4 (Q1) ...and its amend (prepare-commit-msg sees "commit HEAD", no --no-verify can skip it) passes on the rebase state alone; the rebase completes',
+      r.status === 0 && r2.status === 0 && !fs.existsSync(path.join(d, '.git', 'rebase-merge')) && !/Make a new commit/.test(r.out), r.out + r2.out);
+    if (fs.existsSync(path.join(d, '.git', 'rebase-merge'))) git(d, ['rebase', '--abort']);
     gitOk(d, ['checkout', '-q', 'main']);
     stage();
     r = git(d, ['commit', '--no-verify', '--amend', '--no-edit', '--', 'a.txt']);

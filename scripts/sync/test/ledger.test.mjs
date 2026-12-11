@@ -35,6 +35,18 @@ R.t('F2 2 in-place corrections pass (pins the limit from below too)', checkGrows
 R.t('B2 QCA1\'s own P6 line shape: "- DESKTOP entry line 1" is not a correction of "- LAPTOP entry line 1"', !resembles('- LAPTOP entry line 1', '- DESKTOP entry line 1'));
 R.t('B2 a correction may change 3 characters, or 10% of a long line, and no more', resembles('- paid $1,012 to the vendor', '- paid $1,013 to the vendor') && resembles('- 2026-12-09T14:30 · ACCS1 · merged 4 commits into the lane branch and pushed them', '- 2026-12-10T14:30 · ACCS1 · merged 4 commits into the lane branch and pushed them') && !resembles('- 2026-12-09', '- 2026-12-10') && !resembles('- paid $1,012 to the vendor', '- paid $9,999 to the vendor'));
 
+// Q7 (QCA2): B2's 10% bound pinned from ABOVE. Two 95-character entries that differ only in a
+// 7-character commit id: 14 characters differ by the rule's own count (7 removed + 7 added), 14.7%
+// of the line. The bound is max(3, 9) = 9, so this is a different entry, not a correction. At a
+// 30% bound (28) it would pass as a correction.
+{
+  const a = '- 2026-12-10T14:30 · ACCS1 · merged commit 9f3e2a1 into the lane branch and pushed it to GitHub';
+  const b = '- 2026-12-10T14:30 · ACCS1 · merged commit 4b8c07d into the lane branch and pushed it to GitHub';
+  R.t('Q7 a long entry overwritten by one differing in ~15% of its characters (another commit id) does not resemble it', !resembles(a, b));
+  const g = checkGrows(doc('# Log', '- 2026-12-10T09:00 opening entry', a, C), doc('# Log', '- 2026-12-10T09:00 opening entry', b, C));
+  R.t('Q7 ...and the ledger rule refuses that overwrite as a removed entry', !g.ok && /nothing in its place resembles it/.test(g.reason), g.reason);
+}
+
 // B2 (QCA1 Gate 2): a stale whole-file write that drops the other machine's newest entries and puts
 // the writer's own in the same place is NOT a correction, whatever the counts.
 const entry = (who, n) => `- 2026-12-10T14:${10 + n} ${who}: ${who === 'laptop' ? 'merged the watcher fix and pushed it' : 'wrote the session-death probe doc'} (${n})`;

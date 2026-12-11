@@ -427,13 +427,12 @@ export function writeSwitch(onFile, by, untilText, now = new Date()) {
 
 async function main() {
   const o = defaults(parseArgs(process.argv.slice(2)));
-  if (o.switchOn !== undefined || o.until !== undefined) {
-    const err = writeSwitch(o.onFile, o.switchOn, o.until, o.testNow || new Date());
-    if (err) { console.log(`not switched on: ${err}. Nothing was written.`); process.exitCode = 2; return; }
-    console.log(`switched on by ${o.switchOn} until ${o.until} (${fwd(o.onFile)})`);
-  }
+  const switching = o.switchOn !== undefined || o.until !== undefined;
+  // The pidfile FIRST (Adm Soren 12.10-4 on QCA2's Q4): a --switch-on refused because another
+  // watcher is running must not touch that watcher's on-file, or it runs on to the new expiry,
+  // waking the first seat, while the second seat believes nothing started.
   if (!takePidfile(o.pidfile)) {
-    console.log(`another Sync Watcher is already running on this machine (pidfile ${fwd(o.pidfile)}); not starting a second.`);
+    console.log(`another Sync Watcher is already running on this machine (pidfile ${fwd(o.pidfile)}); not starting a second.${switching ? ' Not switched on: the on-file was not touched.' : ''}`);
     process.exitCode = 2;
     return;
   }
@@ -442,6 +441,11 @@ async function main() {
   if (o.stateFile) { try { state = JSON.parse(fs.readFileSync(o.stateFile, 'utf8')); } catch { state = {}; } }
   const save = () => { if (o.stateFile) fs.writeFileSync(o.stateFile, JSON.stringify(state, null, 2)); };
   try {
+    if (switching) {
+      const err = writeSwitch(o.onFile, o.switchOn, o.until, o.testNow || new Date());
+      if (err) { console.log(`not switched on: ${err}. Nothing was written.`); process.exitCode = 2; return; }
+      console.log(`switched on by ${o.switchOn} until ${o.until} (${fwd(o.onFile)})`);
+    }
     console.log(`Sync Watcher started ${startedAt}${o.dryRun ? ' (DRY RUN: fetches, then only logs what it would merge and push)' : ''}; repos: ${o.repos.map((r) => path.basename(r)).join(', ')}; on-file ${fwd(o.onFile)}`);
     for (;;) {
       const now = new Date();

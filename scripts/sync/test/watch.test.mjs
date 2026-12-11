@@ -166,6 +166,44 @@ const exit3 = (r, text) => r.status === 3 && r.last.includes(text);
   R.t('R7 cycle 3 escalates with the table\'s words, exit 3', outs[2].status === 3 && /^desktop: `main` won't push \(`.+`\); this machine is `1` commits ahead\.$/.test(outs[2].last), outs[2].out);
 }
 
+// ---- Q5 (QCA2): "never force-pushes", guarded. The remote gains a commit AFTER the watcher's
+// fetch and BEFORE its push. A plain push is refused as a non-fast-forward and the other commit
+// survives; a forced push would overwrite it. ----
+{
+  const m = machines('q5');
+  commitFile(m.laptop, 'c.txt', 'laptop 1\n'); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  commitFile(m.laptop, 'c.txt', 'laptop 2, the raced commit\n'); // made now, pushed by the hook below
+  const raced = gitOk(m.laptop, ['rev-parse', 'HEAD']);
+  commitFile(m.desktop, 'f.txt', 'desktop work\n'); // diverged: the watcher merges, then pushes
+  // The injection: a reference-transaction hook in the desktop SCRATCH clone. The first time a
+  // transaction that updates refs/remotes/origin/main commits (that is the watcher's own fetch),
+  // the laptop pushes its second commit. Nothing else in the cycle touches that ref before the push.
+  const marker = fwd(path.join(m.dir, 'raced.marker')), hookLog = fwd(path.join(m.dir, 'raced.log'));
+  write(path.join(m.desktop, '.git', 'hooks', 'reference-transaction'), `#!/bin/sh
+input=$(cat)
+[ "$1" = committed ] || exit 0
+[ -f "${marker}" ] && exit 0
+case "$input" in *" refs/remotes/origin/main"*) ;; *) exit 0 ;; esac
+: > "${marker}"
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX
+git -C "${fwd(m.laptop)}" push -q origin main >> "${hookLog}" 2>&1
+echo "raced push exit $?" >> "${hookLog}"
+exit 0
+`);
+  const r = watch(m, m.desktop);
+  const remoteMain = gitOk(m.remote, ['rev-parse', 'main']);
+  R.note(`Q5 hook log: ${fs.existsSync(hookLog) ? fs.readFileSync(hookLog, 'utf8').trim() : '(none: the injection did not run)'}`);
+  R.t('Q5 the race happened: the laptop\'s push ran from inside the watcher\'s fetch (control)', fs.existsSync(path.join(m.dir, 'raced.marker')) && /raced push exit 0/.test(fs.readFileSync(hookLog, 'utf8')));
+  R.t('Q5 the watcher merged what it fetched, then its push was REFUSED (non-fast-forward): "push refused (1/3)", exit 0',
+    r.status === 0 && /merged 1 commit\(s\) \(merge commit/.test(r.stdout) && /push refused \(1\/3\)/.test(r.stdout), r.out);
+  R.t('Q5 the other machine\'s raced commit survives on the remote (it is still the tip)', remoteMain === raced, `remote main ${remoteMain}, raced ${raced}`);
+  // Static half: --force-with-lease is NOT caught by the race above, because its lease (origin/main,
+  // as fetched) no longer matches the remote and git refuses it. So the push call itself is pinned.
+  const pushCalls = fs.readFileSync(WATCH, 'utf8').match(/g\(repo, \[[^\]]*'push'[^\]]*\]\)/g) || [];
+  R.t('Q5 static: the watcher has exactly ONE push call, and it carries no force form (--force, -f, --force-with-lease, --force-if-includes, a +refspec)',
+    pushCalls.length === 1 && !/force|'-f'|'\+/.test(pushCalls[0]), pushCalls.join('\n') || '(no push call found: the pattern needs updating with the code)');
+}
+
 // ---- R8: fetch failing 3 times; and ahead > 30 minutes ----
 {
   const m = machines('r8');
@@ -405,6 +443,19 @@ function diverged(label) {
   const st = JSON.parse(fs.readFileSync(m.state, 'utf8'))[m.desktop];
   R.t('B1 a successful merge resets the counter', r4.status === 0 && /merged 1 commit/.test(r4.stdout) && st.stuck === null, r4.out);
 }
+{ // Q6 (QCA2): the counter also resets when the repo is no longer behind (a seat merged by hand)
+  const m = machines('q6');
+  commitFile(m.laptop, 'f.txt', 'from laptop 1\n'); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  write(path.join(m.desktop, 'f.txt'), 'overlapping edit\n');
+  const w1 = watch(m, m.desktop), w2 = watch(m, m.desktop); // overlap (1/5), (2/5)
+  gitOk(m.desktop, ['checkout', '--', 'f.txt']); gitOk(m.desktop, ['merge', '-q', '--ff-only', 'origin/main']); // the seat merges by hand
+  const up = watch(m, m.desktop); // nothing incoming now
+  commitFile(m.laptop, 'f.txt', 'from laptop 2\n'); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
+  write(path.join(m.desktop, 'f.txt'), 'another overlapping edit\n');
+  const w3 = watch(m, m.desktop);
+  R.t('Q6 two waits, a hand merge, a cycle with nothing incoming, then a NEW wait reads (1/5), not (3/5)',
+    /\(1\/5\)/.test(w1.stdout) && /\(2\/5\)/.test(w2.stdout) && /desktop: up to date/.test(up.stdout) && w3.status === 0 && /\(1\/5\)/.test(w3.stdout), [w1.last, w2.last, up.last, w3.last].join('\n'));
+}
 { // C2: the escalation's minutes follow the interval
   const m = machines('c2');
   commitFile(m.laptop, 'f.txt', 'from laptop\n'); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
@@ -439,8 +490,25 @@ function diverged(label) {
   }
 }
 
+// ---- Q4: a --switch-on refused because a watcher is already running leaves its on-file untouched ----
+async function q4() {
+  const m = machines('q4');
+  write(m.onFile, JSON.stringify({ by: 'FIRST seat', until: '2026-12-09T17:00:00-08:00' }));
+  const w = spawn(process.execPath, [WATCH, '--repo', m.desktop, '--on-file', m.onFile, '--test-now', WED, '--pidfile', m.pid, '--interval', '60'], { stdio: 'ignore' });
+  const t0 = Date.now();
+  while (!fs.existsSync(m.pid) && Date.now() - t0 < 10000) await new Promise((r) => setTimeout(r, 20));
+  const before = fs.readFileSync(m.onFile, 'utf8');
+  const r = node([WATCH, '--once', '--repo', m.desktop, '--on-file', m.onFile, '--test-now', WED, '--pidfile', m.pid, '--switch-on', 'SECOND seat', '--until', '2026-12-09T23:00:00-08:00']);
+  const after = fs.readFileSync(m.onFile, 'utf8');
+  w.kill();
+  await new Promise((res) => w.on('close', res));
+  R.t('Q4 a second --switch-on while a watcher runs: exit 2, the running watcher\'s on-file untouched, and it says so',
+    r.status === 2 && after === before && /already running/.test(r.stdout) && /the on-file was not touched/.test(r.stdout) && !/switched on by SECOND/.test(r.stdout), `${r.out}\nbefore: ${before}\nafter:  ${after}`);
+}
+
 await r14();
 await r15();
+await q4();
 r16();
 R.done();
 
