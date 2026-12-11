@@ -22,31 +22,45 @@
 # FALSE POSITIVE, stated: `-c HEAD` / `-C HEAD` (and `@`, HEAD's other spelling) reuse the
 # last commit's message and look identical to an amend here; they are refused too.
 #
-# REBASE STEPS PASS (Adm Soren 12.10-4's ruling on QCA2's Q1, 2026-12-10). A `git rebase -i`
-# reword step also hands this hook "commit HEAD", so without this pass every reword stopped
-# the rebase, and nothing could skip it. The pass is keyed on the REPOSITORY'S OWN REBASE
-# STATE (a rebase-merge/ or rebase-apply/ folder in this worktree's git folder), never on an
-# environment variable a caller can set (GIT_REFLOG_ACTION is not read at all). Every commit
-# made while a rebase is in progress rewrites commits the rebase is already rewriting, and
-# pre-rebase has already decided whether that rebase may run.
-#   Consequence, stated: a person's own `git commit --amend` during a stopped rebase (an `edit`
-#   step, or a `git am` stopped on a patch, which also uses rebase-apply/) passes too.
+# REBASE STEPS PASS (Adm Soren 12.10-4's ruling on QCA2's Q1, 2026-12-10; narrowed by Adm Soren
+# 12.11-1 and 12.11-2 on QCA3's F5, 2026-12-11). A `git rebase -i` reword step also hands this
+# hook "commit HEAD", so without this pass every reword stopped the rebase, and nothing could
+# skip it. The pass is keyed on the REPOSITORY'S OWN REBASE STATE, never on an environment
+# variable a caller can set (GIT_REFLOG_ACTION is not read at all): a rebase-merge/ folder in
+# this worktree's git folder holding head-name AND onto, the two files git's own rebase writes
+# when it starts and reads to continue or abort (`git rebase --continue` and `--abort` refuse to
+# run without head-name). A reword exists only in the merge backend, the one that uses
+# rebase-merge/. Every commit made while that rebase is stopped rewrites commits the rebase is
+# already rewriting, and pre-rebase has already decided whether that rebase may run.
+#   NOT rebase-apply/ (F5): `git am` and `git rebase --apply` use it, have no reword, and an
+#   amend while `git am` is stopped on its first patch on main rewrites main's pushed tip, which
+#   `git am --abort` keeps.
+#   NOT the bare folder (F5, the Admiral's P10 row): an empty, stale rebase-merge/ would open
+#   every amend in that worktree, and `git status` calls that "rebasing" too (it looks at the
+#   folder alone), so the folder is not enough.
+#   Consequence, stated: an amend (or -c/-C HEAD) during any stopped merge-backend rebase passes:
+#   an `edit` step, or a conflict stop, interactive or not. An amend during a stopped `git am` or
+#   apply-backend rebase is refused. Creating head-name and onto inside .git by hand still
+#   passes; that is writing inside .git, the same reach as editing this hook.
 # HOW IT FINDS THE GIT FOLDER WITHOUT A GIT CALL: git runs a hook from the top of the working
 # tree. There, `.git` is the git folder in a main checkout, and a one-line file
 # "gitdir: <path>" in a linked worktree (that path is absolute, or relative to this folder).
-# GIT_DIR, when the caller set it, wins. If none of that leads to a rebase folder, the amend
-# is refused as before (fails closed).
+# GIT_DIR, when set, wins; git 2.52 hands it to a linked worktree's hooks, so the gitdir: line
+# is read only when GIT_DIR is unset. A carriage return ending that line (a .git file rewritten
+# CRLF) is stripped (F2). If none of that leads to a rebase git can continue, the amend is
+# refused as before (fails closed).
 case "${2:-}:${3:-}" in
   commit:HEAD|commit:@)
     gd=${GIT_DIR:-.git}
     if [ -f "$gd" ]; then
       line=""
       IFS= read -r line < "$gd" || true
+      line=${line%"$(printf '\r')"}
       case "$line" in
         gitdir:\ *) gd=${line#gitdir: } ;;
       esac
     fi
-    if [ -d "$gd/rebase-merge" ] || [ -d "$gd/rebase-apply" ]; then
+    if [ -f "$gd/rebase-merge/head-name" ] && [ -f "$gd/rebase-merge/onto" ]; then
       exit 0
     fi
     cat >&2 <<'EOF'

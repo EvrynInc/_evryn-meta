@@ -189,6 +189,32 @@ function flow(name) {
   git(d, ['commit', '-q', '-m', 'rw three', '--', 'rw.txt']);
   gitOk(d, ['checkout', '-q', 'main']);
 
+  // 5c. F5 (QCA3; Adm Soren 12.11-1 and 12.11-2): the amend pass needs a rebase git itself can
+  // continue (rebase-merge/ holding head-name and onto). rebase-apply/ (git am) never opens it,
+  // and neither does a bare, stale rebase-merge/ folder. Each amend here is the bare form:
+  // pre-commit's bare-commit check exempts a commit while either folder exists, so the refusal
+  // must come from prepare-commit-msg ("Make a new commit").
+  const gdir = path.join(d, '.git');
+  gitOk(d, ['checkout', '-q', '-b', `am-${name}`]); edit(d, 'am.txt', 'from the patch\n'); gitOk(d, ['add', 'am.txt']); gitOk(d, ['commit', '-q', '-m', 'am patch', '--', 'am.txt']);
+  const patch = path.join(base, `am-${name}.patch`);
+  fs.writeFileSync(patch, gitOk(d, ['format-patch', '-1', '--stdout', `am-${name}`]) + '\n');
+  gitOk(d, ['checkout', '-q', 'main']); edit(d, 'am.txt', 'already on main\n'); gitOk(d, ['add', 'am.txt']); gitOk(d, ['commit', '-q', '-m', 'am.txt on main', '--', 'am.txt']);
+  const amTip = gitOk(d, ['rev-parse', 'main']);
+  const am = git(d, ['am', patch]); // the patch creates am.txt, which main already has: git am stops on its first patch
+  const amStopped = am.status !== 0 && fs.existsSync(path.join(gdir, 'rebase-apply'));
+  r = git(d, ['commit', '--amend', '--no-edit']);
+  R.t(`${name}: F5 with git am stopped on its first patch on main, git commit --amend --no-edit is refused and main's tip is unchanged`,
+    amStopped && refusedBy(r, /Make a new commit/) && gitOk(d, ['rev-parse', 'main']) === amTip, `am exit ${am.status}, rebase-apply ${fs.existsSync(path.join(gdir, 'rebase-apply'))}\n${r.out}`);
+  git(d, ['am', '--abort']);
+  for (const [label, folder] of [['an empty, stale rebase-apply/', 'rebase-apply'], ['(P10) an empty, stale rebase-merge/', 'rebase-merge']]) {
+    fs.mkdirSync(path.join(gdir, folder));
+    const tip = gitOk(d, ['rev-parse', 'main']);
+    r = git(d, ['commit', '--amend', '--no-edit']);
+    R.t(`${name}: F5 with ${label} in the git folder and no rebase in progress, a plain amend on main is refused`,
+      gitOk(d, ['branch', '--show-current']) === 'main' && refusedBy(r, /Make a new commit/) && gitOk(d, ['rev-parse', 'main']) === tip, r.out);
+    fs.rmSync(path.join(gdir, folder), { recursive: true, force: true });
+  }
+
   // 6. the control-character scan still fires, first
   const bad = path.join(d, 'bad.md');
   fs.writeFileSync(bad, `bad${String.fromCharCode(0)}byte\n`);
@@ -324,18 +350,37 @@ try {
   gitOk(meta, ['worktree', 'add', '-q', '-b', 'wt-sib', sib]);
   let r = tryCommit(sib, 'sibling worktree');
   R.t('worktree: W1 a sibling worktree in Code/ runs the hooks (a bare commit is refused)', refusedBy(r, /REFUSED/), r.out);
-  // Q1 in a LINKED worktree: `.git` is a "gitdir:" file there, so the hook must follow it to find rebase-merge/
+  // Q1 in a LINKED worktree. On git 2.52 git hands the hook GIT_DIR (this worktree's own git
+  // folder), which is where it finds rebase-merge/; the hook's "gitdir:"-file branch is exercised
+  // by the F2 row below, with GIT_DIR unset (QCA3's P1).
   gitOk(sib, ['commit', '-q', '-m', 'wt one', '--', 'wt.txt']);
   write(path.join(sib, 'wt.txt'), `wt ${counter.n++}\n`); gitOk(sib, ['commit', '-q', '-m', 'wt two', '--', 'wt.txt']);
   const wtBefore = gitOk(sib, ['rev-parse', 'HEAD']);
   r = git(sib, ['rebase', '-i', 'HEAD~2'], { env: REWORD_ENV });
   const wtGitDir = gitOk(sib, ['rev-parse', '--path-format=absolute', '--git-dir']);
-  R.t('worktree: Q1 a rebase -i reword completes in a linked worktree (the hook reads its "gitdir:" file)',
+  R.t('worktree: Q1 a rebase -i reword completes in a linked worktree (the hook is handed GIT_DIR)',
     r.status === 0 && !fs.existsSync(path.join(wtGitDir, 'rebase-merge')) && gitOk(sib, ['log', '-1', '--format=%s']) === 'wt two (reworded)' && gitOk(sib, ['rev-parse', 'HEAD']) !== wtBefore, r.out);
   if (fs.existsSync(path.join(wtGitDir, 'rebase-merge'))) git(sib, ['rebase', '--abort']);
   write(path.join(sib, 'wt.txt'), `wt ${counter.n++}\n`); gitOk(sib, ['add', 'wt.txt']);
   r = git(sib, ['commit', '--amend', '--no-edit', '--', 'wt.txt']);
   R.t('worktree: Q1 a plain amend in a linked worktree is still refused', refusedBy(r, /Make a new commit/), r.out);
+  // F2 (QCA3's P2b/P2c): the hook's own "gitdir:"-file branch, which runs only when GIT_DIR is
+  // unset. A wrapper hooks folder (prepare-commit-msg only) unsets GIT_DIR and runs the drafted
+  // hook; the worktree's .git file is rewritten with a CRLF ending. The reword must complete.
+  gitOk(sib, ['commit', '-q', '-m', 'wt three', '--', 'wt.txt']);
+  write(path.join(sib, 'wt.txt'), `wt ${counter.n++}\n`); gitOk(sib, ['commit', '-q', '-m', 'wt four', '--', 'wt.txt']);
+  const fw = (p) => p.replace(/\\/g, '/');
+  const wrap = path.join(base, 'wrap-unset-git-dir');
+  write(path.join(wrap, 'prepare-commit-msg'), `#!/bin/sh\nunset GIT_DIR\nexec sh "${fw(path.join(meta, '.githooks', 'prepare-commit-msg'))}" "$@"\n`);
+  const gf = path.join(sib, '.git'), gfRaw = fs.readFileSync(gf, 'utf8');
+  fs.unlinkSync(gf); fs.writeFileSync(gf, gfRaw.replace(/\r?\n/g, '\r\n')); // git marks it hidden on Windows, so overwriting in place is EPERM
+  const gfIsCRLF = fs.readFileSync(gf, 'utf8').endsWith('\r\n');
+  const f2Before = gitOk(sib, ['rev-parse', 'HEAD']);
+  r = git(sib, ['-c', `core.hooksPath=${fw(wrap)}`, 'rebase', '-i', 'HEAD~2'], { env: REWORD_ENV });
+  R.t('worktree: F2 with GIT_DIR unset for the hook and the worktree\'s .git file ending CRLF, the hook\'s gitdir: branch finds the rebase and a reword completes',
+    gfIsCRLF && r.status === 0 && !fs.existsSync(path.join(wtGitDir, 'rebase-merge')) && gitOk(sib, ['log', '-1', '--format=%s']) === 'wt four (reworded)' && gitOk(sib, ['rev-parse', 'HEAD']) !== f2Before, `.git file CRLF: ${gfIsCRLF}\n${r.out}`);
+  if (fs.existsSync(path.join(wtGitDir, 'rebase-merge'))) git(sib, ['rebase', '--abort']);
+  fs.unlinkSync(gf); fs.writeFileSync(gf, gfRaw);
   const nested = path.join(meta, '.claude', 'worktrees', 'x');
   gitOk(meta, ['worktree', 'add', '-q', '-b', 'wt-nested', nested]);
   r = tryCommit(nested, 'nested worktree');

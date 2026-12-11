@@ -571,6 +571,28 @@ function gateRefused(label, m, r, remoteBefore, when = 'before pushing') {
   const r2 = watch(m2, m2.desktop);
   R.t('Q3 control: the same labelled rewrite with NO archive copy is refused by the gate', r2.status === 3 && /no archive copy of what it replaces/.test(r2.last) && gitOk(m2.remote, ['rev-parse', 'main']) === rb2, r2.out);
 }
+{ // F3 (QCA3's W6): the gate reads each commit's OWN .gitattributes (check-attr --source), not the
+  // working tree's. The ledger line is deleted only in the working tree, then a wipe is committed.
+  const m = q3machines('q3-attrs-worktree');
+  const rb = gitOk(m.remote, ['rev-parse', 'main']);
+  write(path.join(m.desktop, '.gitattributes'), '# the ledger line removed in the working tree only, never committed\n');
+  write(ledgerOf3(m.desktop), `# wiped\n${CANARY}\n`); gitOk(m.desktop, ['commit', '-q', '--no-verify', '-m', 'wipe', '--', TEAM_LEDGER]);
+  gateRefused('(F3, W6) with the attribute line deleted only in the working tree, a committed wipe', m, watch(m, m.desktop), rb);
+  gitOk(m.desktop, ['checkout', '--', '.gitattributes']);
+}
+{ // F3 (QCA3's W7): the archive lookup is scoped to the protocol's archive folder. A byte-equal
+  // copy of HEAD's ledger in archive-old/ is not an archive copy.
+  const m = q3machines('q3-archive-old');
+  const rb = gitOk(m.remote, ['rev-parse', 'main']);
+  const out = 'shared/current-state/archive-old/copy.md';
+  write(path.join(m.desktop, out), git(m.desktop, ['show', `HEAD:${TEAM_LEDGER}`]).stdout);
+  write(ledgerOf3(m.desktop), `# Current state (rebuilt)\n\n- summary\n\n${CANARY}\n`);
+  gitOk(m.desktop, ['add', out]);
+  gitOk(m.desktop, ['commit', '-q', '--no-verify', '-m', 'rebuild', '-m', `Ledger-Rewrite: ${TEAM_LEDGER} (standup-protocol)`, '--', TEAM_LEDGER, out]);
+  const r = watch(m, m.desktop);
+  gateRefused('(F3, W7) a labelled rewrite whose byte-equal copy sits in archive-old/ (outside the archive folder)', m, r, rb);
+  R.t('Q3 (F3, W7) ...and the escalation says "no archive copy"', /no archive copy of what it replaces/.test(r.last), r.out);
+}
 { // a clean merge (both machines append) is merged and pushed; the other machine's sanctioned rewrite arrives and is pushed past
   const m = q3machines('q3-merge');
   appendAboveCanary(ledgerOf3(m.laptop), '- laptop entry'); gitOk(m.laptop, ['commit', '-q', '-m', 'l', '--', TEAM_LEDGER]); gitOk(m.laptop, ['push', '-q', 'origin', 'main']);
