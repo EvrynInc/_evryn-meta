@@ -184,7 +184,9 @@ function flow(name) {
   R.t(`${name}: Q1 after the reword, a plain git commit --amend --no-edit -- <path> is still refused`, refusedBy(r, /Make a new commit/), r.out);
   r = git(d, ['commit', '--amend', '--no-edit', '--', 'rw.txt'], { env: { GIT_REFLOG_ACTION: 'rebase (reword)' } });
   R.t(`${name}: Q1 an amend with GIT_REFLOG_ACTION="rebase (reword)" set and NO rebase in progress is still refused`, refusedBy(r, /Make a new commit/), r.out);
-  gitOk(d, ['commit', '-q', '-m', 'rw three', '--', 'rw.txt']);
+  // not gitOk: under a mutation that lets the amends through there is nothing left to commit, and a
+  // throw here would end the flow before later checks (C4) that the same mutation must turn red
+  git(d, ['commit', '-q', '-m', 'rw three', '--', 'rw.txt']);
   gitOk(d, ['checkout', '-q', 'main']);
 
   // 6. the control-character scan still fires, first
