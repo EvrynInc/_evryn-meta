@@ -1,0 +1,43 @@
+# P2 watcher vs a staged unrelated file  (2026-12-11T03:34:38.037Z)
+     --- staged-unrelated, diverged
+     cycle 1: exit 0 :: 2026-12-10 19:34:40 desktop: behind 1: not merging, staged changes (g.txt); git refuses a merge while anything is staged (1/5)
+     cycle 2: exit 0 :: 2026-12-10 19:34:41 desktop: behind 1: not merging, staged changes (g.txt); git refuses a merge while anything is staged (2/5)
+     cycle 3: exit 0 :: 2026-12-10 19:34:41 desktop: behind 1: not merging, staged changes (g.txt); git refuses a merge while anything is staged (3/5)
+     cycle 4: exit 0 :: 2026-12-10 19:34:42 desktop: behind 1: not merging, staged changes (g.txt); git refuses a merge while anything is staged (4/5)
+     cycle 5: exit 3 :: desktop: `g.txt` is staged, and git refuses a merge while anything is staged: the other machine's work has not come in for 10 minutes. Commit it (by path) or unstage it (git restore --staged -- <path>).
+     cycle 6: exit 3 :: desktop: `g.txt` is staged, and git refuses a merge while anything is staged: the other machine's work has not come in for 10 minutes. Commit it (by path) or unstage it (git restore --staged -- <path>).
+     cycle 7: exit 3 :: desktop: `g.txt` is staged, and git refuses a merge while anything is staged: the other machine's work has not come in for 10 minutes. Commit it (by path) or unstage it (git restore --staged -- <path>).
+     cycle 8: exit 3 :: desktop: `g.txt` is staged, and git refuses a merge while anything is staged: the other machine's work has not come in for 10 minutes. Commit it (by path) or unstage it (git restore --staged -- <path>).
+     merged=false escalated=true MERGE_HEAD=false staged now: g.txt
+FAIL P2.1 FINDING CHECK: with an unrelated staged file, the watcher never merges AND never escalates in 8 cycles (silent indefinite wait)
+     detail: 2026-12-10 19:34:40 desktop: behind 1: not merging, staged changes (g.txt); git refuses a merge while anything is staged (1/5)
+             2026-12-10 19:34:41 desktop: behind 1: not merging, staged changes (g.txt); git refuses a merge while anything is staged (2/5)
+             2026-12-10 19:34:41 desktop: behind 1: not merging, staged changes (g.txt); git refuses a merge while anything is staged (3/5)
+             2026-12-10 19:34:42 desktop: behind 1: not merging, staged changes (g.txt); git refuses a merge while anything is staged (4/5)
+             desktop: `g.txt` is staged, and git refuses a merge while anything is staged: the other machine's work has not come in for 10 minutes. Commit it (by path) or unstage it (git restore --staged -- <path>).
+             desktop: `g.txt` is staged, and git refuses a merge while anything is staged: the other machine's work has not come in for 10 minutes. Commit it (by path) or unstage it (git restore --staged -- <path>).
+             desktop: `g.txt` is staged, and git refuses a merge while anything is staged: the other machine's work has not come in for 10 minutes. Commit it (by path) or unstage it (git restore --staged -- <path>).
+             desktop: `g.txt` is staged, and git refuses a merge while anything is staged: the other machine's work has not come in for 10 minutes. Commit it (by path) or unstage it (git restore --staged -- <path>).
+     --- unstaged-unrelated, diverged (control)
+     cycle 1: exit 0 :: 2026-12-10 19:34:47 desktop: merged 1 commit(s) (merge commit, 1 ledger lock(s)); locks held 157 ms; pushed 2 commit(s)
+     cycle 2: exit 0 :: 2026-12-10 19:34:47 desktop: up to date
+     cycle 3: exit 0 :: 2026-12-10 19:34:48 desktop: up to date
+     cycle 4: exit 0 :: 2026-12-10 19:34:49 desktop: up to date
+     cycle 5: exit 0 :: 2026-12-10 19:34:49 desktop: up to date
+     cycle 6: exit 0 :: 2026-12-10 19:34:49 desktop: up to date
+     cycle 7: exit 0 :: 2026-12-10 19:34:50 desktop: up to date
+     cycle 8: exit 0 :: 2026-12-10 19:34:50 desktop: up to date
+     merged=true escalated=false MERGE_HEAD=false staged now: (none)
+PASS P2.2 control: an unrelated unstaged edit does not block the merge
+     --- staged-unrelated, strictly behind (fast-forward)
+     cycle 1: exit 0 :: 2026-12-10 19:34:52 desktop: merged 1 commit(s) (fast-forward, 1 ledger lock(s)); locks held 72 ms
+     cycle 2: exit 0 :: 2026-12-10 19:34:53 desktop: up to date
+     cycle 3: exit 0 :: 2026-12-10 19:34:53 desktop: up to date
+     cycle 4: exit 0 :: 2026-12-10 19:34:54 desktop: up to date
+     cycle 5: exit 0 :: 2026-12-10 19:34:54 desktop: up to date
+     cycle 6: exit 0 :: 2026-12-10 19:34:55 desktop: up to date
+     cycle 7: exit 0 :: 2026-12-10 19:34:55 desktop: up to date
+     cycle 8: exit 0 :: 2026-12-10 19:34:56 desktop: up to date
+     merged=true escalated=false MERGE_HEAD=false staged now: g.txt
+     P2.3 fast-forward with a staged unrelated file: merged=true
+# 1 passed, 1 failed

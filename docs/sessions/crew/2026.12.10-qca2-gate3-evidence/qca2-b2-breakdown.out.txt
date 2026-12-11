@@ -1,0 +1,3 @@
+# qca2-b2-breakdown 2026-12-11T03:31:14.595Z HEAD 7180e83f
+accepted pairs: spacer lost line (<= 2 visible chars, e.g. ">") 331; SUBSTANTIVE lost line 1
+  2026.11.21-check-in-log.md:217  lost "> 151.1: a"  writer "> 151.2: a"

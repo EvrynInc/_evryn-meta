@@ -1,0 +1,84 @@
+# qca2-b2-probe  2026-12-11T03:30:47.398Z  real repo C:\Users\jbmcg\Evryn\Code\evryn-team-workspace HEAD 1f7a9978; 28 ledgers (attributes in repo: 0)
+1. real-entry B2 simulation: 8987 neighbouring distinct non-blank line pairs; 332 would be ACCEPTED as a correction (a lost entry) = 3.69%
+   shared/current-state/current-state.md:4
+     lost:   ">"
+     writer: "> **What this is:** the team picture: what's alive, what each of us is doing, what shipped, what's parked. **Low-resolution on purpose:** en"
+   shared/current-state/current-state.md:6
+     lost:   ">"
+     writer: "> **Last rebuilt:** 2026-11-19T17:38-0800, by the Thursday 11/19 night standup (`Standup Captain Lucas 11.19 pm`, then `Standup Captain Luca"
+   shared/current-state/current-state.md:8
+     lost:   ">"
+     writer: "> **Where this file ends and the OKRs begin** (Justin, Mon 11/16): **the OKR sheets hold where we're aiming and how we'll know** (the Helm s"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:4
+     lost:   ">"
+     writer: "> **What this is:** the day's check-in Log: load receipts, orders and verifications, and Justin's rulings recorded verbatim for the day (`sh"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:6
+     lost:   ">"
+     writer: "> **Seats, and the session to message** (check `ListAgents`; a hand-over edits this header):"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:14
+     lost:   ">"
+     writer: "> **Closed, don't signal:** `Meeting Adm Lucas 11.19 pm`, `Adm Soren 11.20 pm2`, `Packout Checker 11.20 pm2` (stopped), `Current-State Lucas"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:214
+     lost:   ">"
+     writer: "> Okay, so I'm answering this based on the expectation that I will be part of the process, as described, but to get her going:"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:216
+     lost:   ">"
+     writer: "> 151.1: a"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:217
+     lost:   "> 151.1: a"
+     writer: "> 151.2: a"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:222
+     lost:   ">"
+     writer: "> GL7: okay, so: you're giving me a *very* condensed version here, and what you linked to is *very* condensed. Where is the broader discussi"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:224
+     lost:   ">"
+     writer: "> I need to be able to debate with the crew."
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:226
+     lost:   ">"
+     writer: "> Do we create a side meeting?"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:228
+     lost:   ">"
+     writer: "> Here's what I'm thinking: maybe we don't want a \"Meta Meeting Room\" - maybe that's too laden. Maybe we want a room for each topic. I don't"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:230
+     lost:   ">"
+     writer: "> B201: a"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:232
+     lost:   ">"
+     writer: "> Hey, so: I was supposed to evaluate the team-level OKRs - where in the process does *that* happen - I feel like we kind of skipped over it"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:448
+     lost:   ">"
+     writer: "> And is this an ongoing thing to have this one doc with all these check-ins? Tell me about this check-in log? Is this something only the VP"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:450
+     lost:   ">"
+     writer: "> R1:"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:452
+     lost:   ">"
+     writer: "> Meeting Adm Lucas 11.21 am2 is up. I want to be part of this transition, because I need to make sure the handing off Adm Lucas does what I"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:454
+     lost:   ">"
+     writer: "> Task board: I see it. So does it update *immediately* in realtime?"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:456
+     lost:   ">"
+     writer: "> Held until after the meeting: good"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:458
+     lost:   ">"
+     writer: "> Packout guard: ack"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:460
+     lost:   ">"
+     writer: "> R2:"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:462
+     lost:   ">"
+     writer: "> Task list: okay, not live. Got it. Okay, so here's what I want, instead of this. We already have a dashboard. I want this built as the fir"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:464
+     lost:   ">"
+     writer: "> and reading down: yeah, I see that the auth button needs to come after guards. I get it. Question: If only my stamped auth button can crea"
+   shared/projects/helm/2026/check-in-logs/2026.11.21-check-in-log.md:466
+     lost:   ">"
+     writer: "> But don't either of you rubber stamp - if it needs to be done a certain way, do it right."
+2. AS PREDICTED: the other machine corrected "- [ ] T-209" to "- [x] T-209"; a stale write puts "- [ ]" back and appends its own entry (the correction is lost) -> ACCEPTED (1 in-place correction(s))
+2. AS PREDICTED: a stale write puts back a shell-eaten amount the other machine had fixed ("$1,012" -> ",012") -> ACCEPTED (1 in-place correction(s))
+2. AS PREDICTED: the other machine's entry "- 14:30 laptop note" is lost under the writer's "- 14:30 laptop note, plus the desktop's own words" (prefix extension) -> ACCEPTED (1 in-place correction(s))
+2. AS PREDICTED: a near-duplicate short entry: "- no update (laptop)" lost under "- no update (desktop)"? (more than 3 chars differ) -> REFUSED (old line 2 ("- no update (laptop)") is gone: nothing in its place resembles it, so it counts as removed, not corrected)
+2. AS PREDICTED: HONEST: insert a blank line above an entry AND fix a typo in it (old [x, "", y] -> ["", "x!", "", y]) -> ACCEPTED (1 in-place correction(s))
+   resembles("- LAPTOP entry line 1", "- DESKTOP entry line 1") = false
+# done

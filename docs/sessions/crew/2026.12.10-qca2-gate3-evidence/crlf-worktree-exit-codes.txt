@@ -1,0 +1,11 @@
+# crlf-worktree from /c/Users/jbmcg/Evryn/Code/_evryn-meta-accs2-qc/scripts  started Thu Dec 10 19:23:51 PST 2026  git version 2.52.0.windows.1  node v25.3.0
+ledger exit 0
+driver exit 0
+setup exit 0
+hooks exit 0
+hooks-failsafe exit 0
+watch exit 0
+t7-control exit 0
+hooks-crlf exit 0
+mutate exit 0
+# finished Thu Dec 10 20:03:16 PST 2026

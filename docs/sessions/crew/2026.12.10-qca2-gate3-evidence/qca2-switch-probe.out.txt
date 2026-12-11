@@ -1,0 +1,7 @@
+# qca2-switch-probe.mjs  (2026-12-11T03:34:47.533Z)
+     second start: exit 2: switched on by SECOND seat until 2026-12-09T23:00:00-08:00 (C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/sw-yies/qca2switch-F3u9QM/on.json) / another Sync Watcher is already running on this machine (pidfile C:/Users/jbmcg/AppData/Local/Temp/tmp.dIX6vLeEky/sw-yies/qca2switch-F3u9QM/w.pid); not starting a second.
+     on-file before: {"by":"FIRST seat","until":"2026-12-09T17:00:00-08:00"}
+     on-file after:  {"by":"SECOND seat","until":"2026-12-09T23:00:00-08:00"}
+FAIL a --switch-on refused because a watcher is already running leaves the running watcher's on-file untouched [finding if FAIL]
+     detail: {"by":"FIRST seat","until":"2026-12-09T17:00:00-08:00"} -> {"by":"SECOND seat","until":"2026-12-09T23:00:00-08:00"}
+# 0 passed, 1 failed

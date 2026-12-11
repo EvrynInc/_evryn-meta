@@ -1,0 +1,14 @@
+# t7-control.test.mjs: without the hook, a rebase runs (index refreshed first)  (2026-12-11T03:28:45.461Z)
+     run 1: update-index --refresh exit 0; status before the rebase: (clean); rebase exit 0
+PASS T7-control run 1: without the hook the rebase runs and rewrites the id
+     run 2: update-index --refresh exit 0; status before the rebase: (clean); rebase exit 0
+PASS T7-control run 2: without the hook the rebase runs and rewrites the id
+     run 3: update-index --refresh exit 0; status before the rebase: (clean); rebase exit 0
+PASS T7-control run 3: without the hook the rebase runs and rewrites the id
+     run 4: update-index --refresh exit 0; status before the rebase: (clean); rebase exit 0
+PASS T7-control run 4: without the hook the rebase runs and rewrites the id
+     run 5: update-index --refresh exit 0; status before the rebase: (clean); rebase exit 0
+PASS T7-control run 5: without the hook the rebase runs and rewrites the id
+     run 6: update-index --refresh exit 0; status before the rebase: (clean); rebase exit 0
+PASS T7-control run 6: without the hook the rebase runs and rewrites the id
+# 6 passed, 0 failed

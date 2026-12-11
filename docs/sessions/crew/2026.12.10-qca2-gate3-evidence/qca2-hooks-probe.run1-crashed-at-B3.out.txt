@@ -1,0 +1,18 @@
+# qca2-hooks-probe.mjs: the drafted hooks, shapes the builder's suite does not reach  (2026-12-11T03:27:21.231Z)
+PASS A1 (Admiral 1) an archive equal to an OLDER version, with the trailer, is refused
+     A1 output: sync commit-msg: REFUSED.
+PASS A2 (Admiral 2) a byte-equal copy beside current-state.md (shared/current-state/old-copy.md), with the trailer, is refused
+PASS A2 (Admiral 2) a byte-equal copy in a sibling folder whose name starts "archive" (shared/current-state/archive-old/x.md), with the trailer, is refused
+PASS A2 (Admiral 2) a byte-equal copy in a top-level archive/ folder (archive/x.md), with the trailer, is refused
+PASS B1 an archive byte-equal to a DIFFERENT file (test-ledger.md's HEAD copy) is refused
+PASS B2 an archive equal to current-state.md at the tip of ANOTHER branch (not this HEAD) is refused
+file:///C:/Users/jbmcg/Evryn/Code/_evryn-meta-accs2-qc/scripts/sync/test/helpers.mjs:49
+  if (r.status !== 0) throw new Error(`git ${args.join(' ')} (in ${cwd}) failed ${r.status}: ${r.out}`);
+                            ^
+
+Error: git mv shared/current-state/current-state.md shared\current-state\archive\renamed.md (in C:\Users\jbmcg\AppData\Local\Temp\tmp.dIX6vLeEky\hp-6cZs\qca2hooks-lSUWzJ\Code\evryn-backend) failed 128: fatal: renaming 'shared/current-state/current-state.md' failed: No such file or directory
+
+    at gitOk (file:///C:/Users/jbmcg/Evryn/Code/_evryn-meta-accs2-qc/scripts/sync/test/helpers.mjs:49:29)
+    at file:///C:/Users/jbmcg/Evryn/Code/_evryn-meta-accs2-qc/docs/sessions/crew/2026.12.10-qca2-gate3-evidence/probes/qca2-hooks-probe.mjs:79:3
+
+Node.js v25.3.0

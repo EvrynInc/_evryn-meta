@@ -1,0 +1,6 @@
+# qca2-nonascii-probe.mjs  (2026-12-11T03:36:18.917Z)
+PASS a new ledger named with a space and "é" (matching the (e) pattern) commits
+     check-attr: "shared/projects/helm/2026/justin-time/2026.12.10 caf\303\251 day-justin-time.md": merge: appendonly
+PASS rewriting it is refused (the hook reads the non-ASCII path through -z)
+PASS appending to it passes
+# 3 passed, 0 failed

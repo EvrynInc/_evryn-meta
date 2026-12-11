@@ -1,0 +1,7 @@
+# qca2-merge-archive-probe.mjs: the archive rule on a merge commit  (2026-12-11T03:33:31.676Z)
+     merge: exit 1 (a conflict is expected); MERGE_HEAD true
+PASS control: a resolution that takes ours whole (drops THEIRS) is refused
+     labelled resolution + an archive of HEAD (ours): commit exit 0: sync commit-msg: standup-protocol rewrite of shared/current-state/current-state.md allowed: its archive copy is shared/current-state/archive/merge-archive.md; the trailer is the record (git log --grep=Ledger-Rewrite).
+     THEIRS entry in HEAD's ledger: false; in the archive copy: false; parents: 2
+PASS a LABELLED merge resolution that drops the other parent's entry passes with an archive of ONE parent; the entry is in neither the ledger nor the archive [finding if PASS]
+# 2 passed, 0 failed
