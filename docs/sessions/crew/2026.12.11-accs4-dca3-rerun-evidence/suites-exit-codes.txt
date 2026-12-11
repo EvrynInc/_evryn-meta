@@ -1,0 +1,9 @@
+ledger exit=0 scratch=/tmp/tmp.xSB9EYVFqT
+driver exit=0 scratch=/tmp/tmp.HsdFeWhVfa
+setup exit=0 scratch=/tmp/tmp.f6qBmfntp1
+hooks exit=0 scratch=/tmp/tmp.rbD9gofzzS
+hooks-failsafe exit=0 scratch=/tmp/tmp.QgF8K2w7df
+watch exit=0 scratch=/tmp/tmp.Ewv9TSbpND
+t7-control exit=0 scratch=/tmp/tmp.S15AlFaQoG
+hooks-crlf exit=0 scratch=/tmp/tmp.WE97c0mCQz
+Fri Dec 11 06:20:42 PST 2026
