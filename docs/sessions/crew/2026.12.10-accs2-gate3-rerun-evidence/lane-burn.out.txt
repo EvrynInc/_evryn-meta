@@ -1,0 +1,104 @@
+Window 12/10, 12:42 to 12/10, 19:19 PT · 86 sessions · 8506 API calls · 0 replayed (fork) calls credited once · this machine only
+Weight: $-equivalent at API prices (a comparison weight, not money spent): $1374.21. Est. points of the week 🟡: 46.1 (calibrated 11/20; check with --meter).
+
+lane                                           sessions    tokens   $-equiv  est.pts   share
+lucas                                                35     1.96B   $601.47     20.2   43.8%
+engineering                                          42     1.74B   $561.12     18.8   40.8%
+other: ACCS1                                          1    200.1M    $80.63      2.7    5.9%
+other: ACPF5                                          1    130.1M    $39.30      1.3    2.9%
+other: ACPF4                                          1    101.7M    $35.79      1.2    2.6%
+other: ACPF6                                          1     54.6M    $18.61      0.6    1.4%
+other: ACPF7                                          1     50.2M    $18.20      0.6    1.3%
+other: ACCS2                                          1     47.0M    $17.83      0.6    1.3%
+other: Blank 1                                        1      0.1M     $0.58      0.0    0.0%
+other: Blank 2                                        1      0.1M     $0.56      0.0    0.0%
+other: RC Test 12.10-1                                1      0.0M     $0.13      0.0    0.0%
+
+Top sessions:
+ share  $-equiv  calls  id        lane          name
+  9.3%  $127.70    855  c97540d6  lucas         Log Research Captain Lucas 12.10-1
+  5.9%   $80.63    427  5bd1606e  other         ACCS1
+  3.2%   $43.30    254  00013354  engineering   Adm Soren 12.10-2
+  3.1%   $43.11    248  f8bd8e5e  lucas         VP Lucas 12.10-4
+  2.9%   $40.50    222  6d1b4865  engineering   AC-CF6 12.10-1
+  2.9%   $39.96    243  1493eac1  lucas         Launch Captain Lucas 12.10-5
+  2.9%   $39.75    238  b85a6a5e  lucas         VP Lucas 12.10-5
+  2.9%   $39.69    229  a08f97f8  lucas         Launch Captain Lucas 12.10-7
+  2.9%   $39.30    223  37ed838b  other         ACPF5
+  2.9%   $39.23    250  385c633e  lucas         VP Lucas 12.10-3
+  2.7%   $36.78    218  0269777c  lucas         Launch Captain Lucas 12.10-4
+  2.6%   $35.92    211  d48d26b0  lucas         Launch Captain Lucas 12.10-6
+  2.6%   $35.79    202  2ef2a98e  other         ACPF4
+  2.4%   $32.37    196  e69399f3  engineering   Adm Soren 12.10-1
+  2.2%   $29.87    187  eefdea8e  engineering   Captain Soren Crisis and Footer 12.10-3
+  2.1%   $28.31    171  57167cf0  engineering   Captain Soren Privacy Floor 12.10-3
+  2.0%   $27.55    143  250d0c19  lucas         Launch Captain Lucas 12.10-3
+  2.0%   $27.21    166  b226f65c  lucas         Launch Captain Lucas 12.10-8
+  1.9%   $26.41    133  04e8c021  engineering   Captain Soren Privacy Floor 12.10-1
+  1.9%   $26.22    129  654a0028  lucas         VP Lucas 12.10-2
+  1.8%   $25.12    122  c2c5871d  engineering   Captain Soren Crisis and Footer 12.10-1
+  1.8%   $24.09    125  a3542b6c  engineering   Captain Soren Crisis and Footer 12.10-2
+  1.7%   $23.70    178  caf76bf0  engineering   Adm Soren 12.10-3
+  1.7%   $23.44    134  05b1997b  engineering   AC-CF5 12.10-1
+  1.6%   $21.79    119  74276dd2  lucas         Owed Work Captain Lucas 12.10-0
+  1.6%   $21.62    104  e7a00249  engineering   Captain Soren Privacy Floor 12.10-4-0
+  1.6%   $21.49    108  b0e49230  engineering   Captain Soren Sync Watcher 12.10-1
+  1.5%   $20.99    107  0a0c8ead  engineering   Captain Soren Privacy Floor 12.10-2
+  1.5%   $20.93    110  1f6c22c1  engineering   AC-CF4 12.10-1
+  1.5%   $20.64    102  fe1a06d0  engineering   Captain Soren Crisis and Footer 12.10-3-0
+  1.5%   $20.54    126  05bfd62c  lucas         Owed Work Captain Lucas 12.10-1
+  1.4%   $19.03     99  d8826044  engineering   Captain Soren Privacy Floor 12.10-3-0
+  1.4%   $18.61    102  14b90d78  other         ACPF6
+  1.3%   $18.20    108  c9434dcc  other         ACPF7
+  1.3%   $18.18    117  757aabb6  engineering   Captain Soren Crisis and Footer 12.10-4
+  1.3%   $18.05     96  c5db62cb  engineering   Adm Soren 12.10-2-0
+  1.3%   $17.83    101  3a341113  other         ACCS2
+  1.1%   $15.72    125  5faae7e0  lucas         VP Lucas 12.10-6
+  1.1%   $15.30    105  d299e564  engineering   Captain Soren Privacy Floor 12.10-4
+  1.0%   $13.90     46  a758d6be  engineering   Captain Soren Privacy Slice 12.03
+  0.9%   $12.86     41  bd67cbca  engineering   Captain Soren Sync Design 12.09-1
+  0.9%   $11.84     68  a5e9aea0  engineering   AC-CF7 12.10-1
+  0.7%    $9.84     42  4ba62c6f  lucas         Task Triage Captain Lucas 12.10-0
+  0.7%    $9.56     39  14aa80db  lucas         Launch Captain Lucas 12.10-9-0
+  0.6%    $8.51     16  8a183aa0  engineering   Adm Soren 12.09-2
+  0.2%    $2.99     41  5a7816d6  lucas         Packout Checker VP Lucas 12.10-4
+  0.2%    $2.94     46  a62e0074  lucas         Packout Checker Launch Captain Lucas 12.10-5
+  0.2%    $2.74     36  ea4f72bd  lucas         Packout Checker VP Lucas 12.10-5
+  0.2%    $2.65     34  993d1d49  engineering   Packout Checker AC-CF5 12.10-1
+  0.2%    $2.62     34  96588b60  engineering   Packout Checker Captain Soren Sync Design 12.09-
+  0.2%    $2.51     29  1d3c5db2  lucas         Packout Checker ACPF4
+  0.2%    $2.48     35  8adfea60  engineering   Packout Checker Captain Soren Crisis and Footer 
+  0.2%    $2.46     35  f514b101  lucas         Packout Checker VP Lucas 12.10-2
+  0.2%    $2.45     36  46a4449d  lucas         Packout Checker Launch Captain Lucas 12.10-6
+  0.2%    $2.44     31  8709b22c  engineering   Packout Checker Captain Soren Crisis and Footer 
+  0.2%    $2.43     34  da97b0f9  engineering   Packout Checker Captain Soren Privacy Floor 12.1
+  0.2%    $2.41     38  14aa7791  engineering   Packout Checker Captain Soren Crisis and Footer 
+  0.2%    $2.30     29  a619c9e1  lucas         Packout Checker Task Triage Captain Lucas 12.10-
+  0.2%    $2.30     32  26ca3e81  lucas         Packout Checker Log Research Captain Lucas 12.10
+  0.2%    $2.28     32  02ab168e  engineering   Packout Checker Captain Soren Privacy Floor 12.1
+  0.2%    $2.24     31  e0b5e981  engineering   Packout Checker Captain Soren Sync Watcher 12.10
+  0.2%    $2.24     33  f1da9453  lucas         Packout Checker VP Lucas 12.10-3
+  0.2%    $2.20     30  8c4365a4  lucas         Packout Checker Launch Captain Lucas 12.10-4
+  0.2%    $2.18     32  2f226110  lucas         Packout Checker Launch Captain Lucas 12.10-7
+  0.2%    $2.18     28  795922dd  engineering   Packout Checker AC-CF6 12.10-1
+  0.2%    $2.18     27  d587ce9f  lucas         Packout Checker Launch Captain Lucas 12.10-3
+  0.2%    $2.18     29  3c0aa9e0  engineering   Packout Checker Captain Soren Privacy Floor 12.1
+  0.2%    $2.13     30  2f03a75b  engineering   Packout Checker Captain Soren Crisis and Footer 
+  0.2%    $2.12     27  bd83d88c  engineering   Packout Checker Captain Soren Privacy Slice 12.0
+  0.2%    $2.11     29  af17432a  engineering   Packout Checker Adm Soren 12.10-1
+  0.2%    $2.09     29  36e6c323  engineering   Packout Checker AC-CF4 12.10-1
+  0.2%    $2.06     28  7b56c4ef  lucas         Packout Checker ACCS1
+  0.1%    $2.02     30  82de4abe  lucas         Packout Checker Owed Work Captain Lucas 12.10-0
+  0.1%    $2.02     28  1daff33f  engineering   Packout Checker Captain Soren Privacy Floor 12.1
+  0.1%    $2.01     31  a2e9c109  lucas         Packout Checker Owed Work Captain Lucas 12.10-1
+  0.1%    $1.92     24  ec93669d  lucas         Packout Checker ACPF5
+  0.1%    $1.89     28  10523ae8  engineering   Packout Checker Captain Soren Privacy Floor 12.1
+  0.1%    $1.89     24  adffa322  engineering   Packout Checker Adm Soren 12.10-2-0
+  0.1%    $1.75     24  f3d3e07d  lucas         Packout Checker ACPF6
+  0.1%    $1.72     24  abfbb625  engineering   Packout Checker Adm Soren 12.10-2
+  0.1%    $1.65     19  94d89cd2  lucas         Packout Checker Launch Captain Lucas 12.10-8
+  0.1%    $0.77      8  7e722090  engineering   Packout Checker Adm Soren 12.10-2
+  0.0%    $0.58      1  1e40c9d6  other         Blank 1
+  0.0%    $0.56      1  cdaf258d  other         Blank 2
+  0.0%    $0.13      1  6e010c6e  other         RC Test 12.10-1
+  0.0%    $0.00      3  973953fd  lucas         Log Research Captain Lucas 12.10-0
