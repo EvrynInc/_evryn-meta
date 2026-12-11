@@ -1,0 +1,6 @@
+FAIL	_evryn-meta/.claude/agents/dc.md	never read
+FAIL	_evryn-meta-accs2-qc/scripts/sync/test/proven/t1-5.sh	never read
+FAIL	2026.12.10-sync-watcher-build-brief.md	never read
+FAIL	2026.12.10-qca1-gate2-report.md	never read
+---
+expected 4, fails 4; compactions 0; tool calls {"Read":40,"Bash":3,"SubagentHandback":1}; errored calls 0
