@@ -14,13 +14,7 @@
 
 Evryn monetizes transformation, not attention. **She only gets paid when she helps you actually move forward.** No ads. No paywalls.
 
-> 🔄 **Pricing is open again (Justin, 2026-09-25):** he is weighing pure per-connection pricing against an all-inclusive membership, and the dues-plus-per-connection hybrid below may not survive — his words: `evryn-team-workspace/shared/projects/helm/2026/meta-meeting/2026.06.29-meta-meeting-runway.md` → 2026-09-25. **Vocabulary: "membership," never "subscription"; "join," never "sign up."**
->
-> ⚠️ **"No subscriptions" — UNDER ACTIVE RECONSIDERATION as of 2026-08-31. Not overturned; not settled either.** Justin approved a **working hypothesis** (explicitly not a ratified decision) that pricing may become **a small recurring membership plus a per-connection fee paid *after* the connection.** Full context: `evryn-team-workspace/shared/projects/helm/2026/2026.08.31-paradigm-and-pricing.md`.
->
-> **The principle above is what has to survive, and the proposed design is built to preserve it:** dues would be priced so that **a member who receives zero connections in a year leaves us roughly break-even** — so Evryn still only *profits* when a connection works. **If a proposed price cannot meet that test, the design is wrong, not the principle.**
->
-> 🔴 **And the open question underneath it is unresolved and load-bearing** — see the ⚠️ note on *"Unit economics at rest"* in **Why This Model Wins** below. **Do not treat the membership as decided, and do not price it, until that resolves.**
+> **Pricing is per-connection only (Justin, 2026-10-19).** The dues-plus-per-connection hybrid is shelved, and dues are pushed off "a decent ways": *"If we can figure out how to survive on connection fees only, I think that's a really good starting position. No one trusts us enough to pay for anything other than results."* Ruling: `evryn-team-workspace/shared/projects/helm/2026/meta-meeting/2026.10.19-meta-meeting-shaping.md` §7, item 7. **If membership ever returns, the principle above still has to survive it**, and the vocabulary is **"membership," never "subscription"; "join," never "sign up."**
 
 ---
 
@@ -64,11 +58,11 @@ Installment plans let Evryn offer auto-billing payment schedules for connections
 
 Not every connection generates direct revenue. The principle: **don't charge for connections that didn't require Evryn's matching intelligence. Charge when Evryn's intelligence creates value the user couldn't have found on their own.**
 
-> ⚠️ **THIS TABLE WAS BUILT IN A NO-DUES WORLD — flagged 2026-08-31, not yet revised.** The *principle* above is sound and should survive any pricing change. **But every row's meaning shifts if a membership exists**, because *"free"* to a dues-paying member is **included**, not free. **The whole table needs re-reading against the membership design — not just the one row that already conflicts.**
+> ⚠️ **Two later rulings change how to read this table (flagged 2026-12-15):**
+> - **The front door, for every gatekeeper** (Justin, 2026-11-16): people come to Evryn's front door themselves rather than through a forwarded inbox. The rows about a gatekeeper's inbox, forwarded email and cast-offs, and "Why Free Connections Are the Best Acquisition Channel" below, describe the v0.2 inbox pipeline, which is dormant; the front-door version is Emma's to write.
+> - **Whether the person Evryn recruits keeps a free first connection** is open: Justin raised "no first connection free" on 2026-12-14, and it comes to him as one ballot (task T-269).
 >
-> 🔴 **The row that already conflicts with a call Justin made:** *"Person Evryn recruits (e.g., a plumber) — first connection: **Free.** They didn't ask for this."* **Justin, 2026-08-31: people Evryn seeks out pay the connection fee *and* the dues — but only when a connection actually lands.** ⇒ **That preserves the row's underlying fairness logic** — someone who never asked to be found is charged nothing until they receive something — **while changing what happens at the moment value arrives.** The row's *wording* is now wrong; its *reasoning* is intact.
->
-> **Left unrevised deliberately: the membership is a working hypothesis, not a decision, and rewriting a pricing table around an undecided structure would be worse than the flag.** Revise when the structure settles.
+> Dues are shelved (Justin, 2026-10-19; see the Core Principle note above), so the table's no-dues premise holds.
 
 | Scenario | Charge? | Why |
 |----------|---------|-----|
@@ -108,13 +102,13 @@ When no one in the network fits a seeker's need, Evryn can go find them — web 
 
 ## Payments Architecture
 
-**Stripe handles all monetary transactions.** Evryn never holds, transmits, or has access to user funds.
+**A payment processor handles all monetary transactions; Evryn never holds, transmits, or has access to user funds.**
 
-- **Pre-purchases** are completed transactions (processed through Stripe), not held funds. Pre-purchases also serve as working capital — because these are *purchases, not deposits*, the funds belong to Evryn at the point of transaction. Evryn is not storing user value; the user has bought future connections, and the transaction is complete. This gives Evryn capital to provide services before they're delivered without triggering stored-value or custodial regulations.
+- **Pre-purchases** are completed transactions (processed through the payment processor), not held funds. Pre-purchases also serve as working capital — because these are *purchases, not deposits*, the funds belong to Evryn at the point of transaction. Evryn is not storing user value; the user has bought future connections, and the transaction is complete. This gives Evryn capital to provide services before they're delivered without triggering stored-value or custodial regulations.
 - **Peer-to-peer payments** flow through Stripe Connect — Stripe handles the entire payment lifecycle. Evryn can take a small commission.
 - **Evryn Credit** is non-monetary promotional value — like store credit, not a financial instrument. Not withdrawable. Can be used to pay for connections, can be re-gifted. Cannot be used for peer-to-peer payments (Cash only for those).
 
-*Legal question flagged for Fenwick: confirm that pre-purchases structured as completed transactions (not deposits) avoid stored-value regulations, particularly given that the Cash wallet component is withdrawable.*
+*Legal question for counsel (first flagged for Fenwick & West, who stepped back 2026-10-06; now Nathan's, with a licensed lawyer's review by the item): confirm that pre-purchases structured as completed transactions (not deposits) avoid stored-value regulations, particularly given that the Cash wallet component is withdrawable.*
 
 ### Evryn Wallet
 
@@ -129,7 +123,7 @@ Supports: pre-purchases, microtransactions, tipping, refunds, peer-to-peer payme
 
 ### Refunds & Disputes
 
-Users can request full or partial refunds from Evryn. Payment type is preserved (cash refunded as cash, credit as credit). However, Evryn is NOT a party to service agreements between users — if users hire each other, those agreements are theirs. Evryn observes behavior across all phases though, and dishonest behavior shapes her trust graph. *(Flagged for Fenwick's Terms scope — Feb 2026.)*
+Users can request full or partial refunds from Evryn. Payment type is preserved (cash refunded as cash, credit as credit). However, Evryn is NOT a party to service agreements between users — if users hire each other, those agreements are theirs. Evryn observes behavior across all phases though, and dishonest behavior shapes her trust graph. *(Flagged for the Terms scope, Feb 2026, then with Fenwick & West, who stepped back 2026-10-06; now Nathan's.)*
 
 ### Referral Rewards
 
@@ -177,13 +171,13 @@ When a user needs something Evryn doesn't have — "I need a plumber" — Evryn 
 
 **The math:** At ~$3,250/mo steady-state operating cost, 200 plumber connections at $20 each = $4,000. One category of connection covers the entire monthly operating cost. The unit economics work even at modest scale — and this is just one connection type among many.
 
-This is also why the free/paid framework works: free gatekeeper connections feed users into the system, those users express needs, Evryn recruits supply to meet those needs, and the supply-side connections generate revenue. The free layer powers the paid layer.
+This is also why the free/paid framework works: free gatekeeper connections feed users into the system (through Evryn's front door since Justin's 2026-11-16 ruling, not a forwarded inbox; see the flag on the Free vs. Paid table), those users express needs, Evryn recruits supply to meet those needs, and the supply-side connections generate revenue. The free layer powers the paid layer.
 
 ---
 
 ## Financial Model Assumptions
 
-- **ARPU model:** ~6 successful matches/month × ~$8 average revenue per match = ~$48/month = ~$576 ARPU/year (blended across consumer avatars). Enterprise users tracked separately. Per-avatar monthly revenue varies by ~40× — from Skeptics (~$12/month) to Legacy Gatekeepers (~$470/month) — which is precisely why trust-based pricing matters: uniform pricing would either price out the low end or massively underprice the high end.
+- **ARPU model (the 2025 v1.8 model; being rebuilt in the 2026.12.14 Evryn Financial Model):** ~$8 net revenue per side for each match offered (~$16 for both sides), with non-payers and refunds already counted in. Revenue per member = introductions offered to that member a month × that figure. v1.8 assumed ~9 offered a month per member; today's growth model assumes ~0.65 (Marlowe, 12/15) 🔴. Per-avatar revenue still varies widely, which is why trust-based pricing matters. *Model under review (12/15): a 2025 figure, being re-derived in the `2026.12.14 Evryn Financial Model`; at today's design, Evryn's cost to make one introduction (~$15.60, Soren 12/15) is about what this earns.*
 - **Match types & value mapping:** Evryn models match value internally across categories — from gifts and light utility connections through emotional deep connections, capital/opportunity matches, and platform-level engagements. Because monetization is moment-based (not subscription-based), there's no simple "conversion rate." Instead, Evryn tracks a blended trust-weighted revenue curve — factoring avatar behavior, match fulfillment rates, refund rates, and match type economics.
 - **First-month suppression:** New users don't immediately generate their steady-state match volume. Each avatar type has a modeled first-month suppression based on behavioral psychology — Torchbearers show up at 95% of steady-state immediately (they believe they're building it), while Skeptics start at 40% (wait-and-see posture, need to see it work for someone else first). Suppression lifts as trust builds and users discover the breadth of what Evryn can do for them.
 - **Pent-up demand:** Conversely, some avatars generate a first-month spike from accumulated unmet need that can't be counted on in future months. The model accounts for both effects.
@@ -230,6 +224,8 @@ Evryn uses a trust-filtered market model:
 - **TSM (Trusted Serviceable Market)** — SAM after identity and behavior filters. ~60-70% trust-eligible, ~15-20% soft-limited to low-stakes, ~8-12% hard-excluded. Filters shrink TAM but strengthen LTV.
 - **SOM/yr** — annual paying penetration of TSM. Varies by maturity: 35-55% (igniting), 55-75% (maturing), 70-90% (dense/steady state).
 
+*Built on the retired ~$576 ARPU (the 2025 v1.8 model); under review, 12/15.*
+
 | Scenario | SAM | TSM | SOM/yr | Revenue @ $576 ARPU |
 |----------|-----|-----|--------|---------------------|
 | PNW Film + Creative (ignition) | 20-30K | 12-21K | 4-12K | $2.3-6.7M |
@@ -249,7 +245,7 @@ Evryn uses a trust-filtered market model:
 **Burn rate components** — ⚠️ **the dollar figures in this list are March 2026 estimates and are NOT current. Do not budget from them.** The three-way *decomposition* (base ops · team agents · Evryn product) is still the right way to think about burn; the numbers underneath it have all moved. **For live burn and cash position, read the current-state snapshot** (`evryn-team-workspace/shared/current-state/`) — it owns those figures, and a number restated here will always drift from it.
 
 - **Base operating costs** (infrastructure, services, subscriptions, advisor): modeled at ~$725/mo in March 2026. Current-state structures this differently (base ops plus the Megan advisory retainer as a separate line) — read it there. Itemized tool-by-tool breakdown in [BizOps spoke](bizops-and-tooling.md).
-- **AI agents** (the founding team): **a fixed plan line, not metered API spend.** The team runs on Justin's Claude plan — **~$109/mo today** on the 5× tier (Opus 5.5 cut token use ~40% and raised limits ~20%); **at full team capacity it may need the $200 tier; and if the team ever had to run on metered API instead, the modeled figure is ~$800/mo.** ⚠️ **One condition travels with "fixed":** Anthropic permits plan use for *"ordinary, individual usage"* and reserves enforcement without notice, so verify the consumer-plan terms before that plan becomes an autonomous fleet's cost basis. *(The 2026-05-30 runtime cost model's spend gates were written for metered team-agent spend and are obsolete in premise; whether their logic should govern the product and any worker tier is an open proposal.)*
+- **AI agents** (the founding team): **a fixed plan line, not metered API spend.** The team runs on Justin's Claude plan — **the Ultra tier, ~$200/mo plus tax, since 2026-11-03** (it stays on Ultra: Justin, 2026-11-06 and 2026-12-02); **if the team ever had to run on metered API instead, the modeled figure is ~$800/mo.** ⚠️ **One condition travels with "fixed":** Anthropic permits plan use for *"ordinary, individual usage"* and reserves enforcement without notice, so verify the consumer-plan terms before that plan becomes an autonomous fleet's cost basis. *(The 2026-05-30 runtime cost model's spend gates were written for metered team-agent spend and are obsolete in premise; whether their logic should govern the product and any worker tier is an open proposal.)*
 - **Evryn product** (Anthropic API costs): modeled at ~$1,450/mo "once live." **This was the most misleading number in this section — it understates the real modeled cost by roughly 1.4–4.5×.** The fitted cost model against live v0.2 runtime data puts servicing one gatekeeper at Mark's stated volume (~6,000 forwards/mo) at ~$2,000/mo with a warm prompt cache and ~$6,500/mo cold, post-hardening — and ~$11,000/mo unhardened. **Read** `evryn-team-workspace/shared/projects/product/research/2026.06.11 evryn-cost-analysis.md` — note it carries a 2026-07-28 correction banner (its per-item figures ran ~2× high after the prefix it was fitted against was halved), so read the banner before using any figure in it.
 
 > **[QUARANTINED — everything from here to the end of "The Seattle multiplier" is a March 2026 model. Superseded, never realized. Do not plan against it.]**
@@ -258,7 +254,7 @@ Evryn uses a trust-filtered market model:
 >
 > This material did not play out. It is preserved as clearly-labeled history, not current truth. Evryn has earned **zero revenue to date** — v0.3 "The Broker" (the first revenue-generating build) has not launched. The tables assume a late-April v0.3 launch, ~5% cast-off conversion, ~$19,200 of July revenue, and a positive August cash position through the Fenwick bill; none of that occurred. The Burn Profile's "Runway from $6,125" base is a March starting balance, not today's. **This document deliberately does not restate the bank balance** — a figure copied into a spoke drifts from the document that owns it, which is exactly how this section rotted.
 >
-> **Where the live truth lives:** the current-state snapshot (`evryn-team-workspace/shared/current-state/`) is the source of truth for cash position and burn. A rebuilt financial model — reconciling real burn, the changed infrastructure (see [BizOps spoke](bizops-and-tooling.md)), the revised Fenwick settlement (current-state), and actual cost-per-match data from the live v0.2 runtime — is Emma's work, starting with her QuickBooks takeover when Justin returns (2026-10-12). Until it lands, treat everything below as historical reference only.
+> **Where the live truth lives:** the current-state snapshot (`evryn-team-workspace/shared/current-state/`) is the source of truth for cash position and burn. A rebuilt financial model — reconciling real burn, the changed infrastructure (see [BizOps spoke](bizops-and-tooling.md)), the revised Fenwick settlement (current-state), and actual cost-per-match data from the live v0.2 runtime — is Emma's work: the books moved to a ledger in `evryn-team-workspace/shared/projects/ops/books/` when QuickBooks was canceled (2026-11-04), and the model is being built as the `2026.12.14 Evryn Financial Model` (task T-271). Until it lands, treat everything below as historical reference only.
 
 ### Burn Profile — SUPERSEDED (March 2026 model)
 

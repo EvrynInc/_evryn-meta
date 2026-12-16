@@ -123,7 +123,7 @@ If a user believes they've been misread, they may request clarity — but not de
 Evryn's architecture provides safety advantages out of the gate:
 - No open messaging — users can't see or contact each other unless Evryn initiates and both opt in
 - If someone tries to use Evryn to deliver a harassing message, she won't comply — she's a discerning mediator, not a dumb pipe
-- Even matched users are initially in contained, often supervised chats — Evryn can intervene or sever the connection
+- Even after a match, Evryn stays close: she checks in with each person afterward, and she must be able to end the connection or remove someone from future consideration. The conversation between them is private in v0.3; her observing it, only if both invite her, stays a deferred possible future (ADR-022; the Hub, Safety & Moderation)
 - No public spaces — no feeds, forums, or comment threads
 
 This is the "quiet architecture of trust" — users don't need to see the full machinery, but they feel that they're safe.
@@ -150,7 +150,7 @@ Beyond behavioral detection, Evryn will employ proactive AI detection — scanni
 
 **User-AI moderation:** Evryn filters for inappropriate content, abusive language, and attempts to access private information. Boundaries are set calmly; if a user persists, Evryn warns them they're damaging her opinion of them. Eventually: cease responding, flag for suspension. Trust drops, incidents logged.
 
-**User-to-user moderation:** Evryn doesn't vanish after making a match. She can quietly observe early exchanges. Can intervene, end chats, or remove users from future consideration. Users report by simply telling Evryn "I feel uncomfortable."
+**User-to-user moderation:** Evryn doesn't vanish after making a match. She checks in with each person afterward (in v0.3 the conversation between them is private; observing it, only if both invite her, is deferred, ADR-022). Can end the connection, or remove users from future consideration. Users report by simply telling Evryn "I feel uncomfortable."
 
 **AI self-moderation:** Evryn's own outputs are moderated. Concerning responses treated as bugs. Prompts, filters, or model behavior adapted.
 

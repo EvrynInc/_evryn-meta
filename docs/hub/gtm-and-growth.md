@@ -23,9 +23,9 @@ The Master Plan's GTM was written assuming a traditional startup with a human te
 **Bottom line:** The strategic direction below holds — film as ignition point, wave strategy, whisper cascade, quality over quantity — **and the film-first assumption has now been tested rather than carried forward** (see *Film Industry as Ignition Point*, below; ticket EVR-97 approved by Justin 2026-09-11, closed 2026-09-25). What's evolved is the *urgency and scale assumptions* and the *aperture*. Evryn can afford to grow more deliberately, prove the model at small scale, and let traction speak for itself. And critically: **film is where you point the hose; everything else is where you let the rain fall.** Evryn's cross-domain model means she should actively welcome and serve anyone who shows up, from any domain, from day one. The effort is concentrated (film, Seattle, gatekeepers); the aperture is wide open (anyone who arrives gets served). See "Concentrate Effort, Open Aperture" below and `evryn-team-workspace/shared/projects/growth/research/2026.03.17 seattle-launch-strategy-v1.md` for the full demand landscape.
 
 **Build phases and GTM alignment:**
-- **v0.2 "Gatekeeper's Inbox"** (deployed live — `v0.2.9` — and running dormant, waiting on a gatekeeper). The build is done; go-live is gated not on code or legal but on a gatekeeper actually forwarding their inbound. Pilot gatekeeper Mark has gone quiet since early June (not written off, not forwarding); Lacey Leavitt — an established Seattle producer reached through Megan Griffiths — is in a live warm conversation and could onboard first. GTM here is one gatekeeper proving the model. Once forwarding starts, triage runs and user records accumulate.
+- **v0.2 "Gatekeeper's Inbox"** (`v0.2.9`, built; its production service has been stopped since 2026-11-23, by Justin's hands, until the front door ships). **Justin ruled the front door for every gatekeeper on 2026-11-16:** a gatekeeper points people to Evryn rather than forwarding an inbox, and the inbox pipeline stays dormant, never deleted without his word, back only if a gatekeeper offers a backlog export. Where each gatekeeper stands lives in the team current-state snapshot.
 - **v0.3 "The Broker"** (not started) — Web app + matching + payments + cast-off outreach. GTM shifts: cast-offs become the acquisition channel (~200 new users/day from an active gatekeeper), first revenue flows, whisper cascade begins organically. **The live presence vector is NWFF's "Local Sightings" fall showcase** — Megan is pitching NWFF's education director on a panel or two (concepts: how filmmakers thrive in / take back power in the AI world, and finding the needle-in-the-haystack connections everyone needs). The panel format lets Justin show up as a *contributor*, not a promoter — the un-spammy way in. *(SIFF, mid-May to early June, passed without a v0.3 or a presence — the earlier plan to target it is superseded.)*
-- **v0.4 "Scale"** (after v0.3 stabilizes) — Second gatekeeper, begins to test the publisher module (replacing Justin's manual approval). GTM widens: wave strategy activates across multiple gatekeeper channels, proactive outreach.
+- **v0.4 "Scale"** (after v0.3 stabilizes) — Second gatekeeper. GTM widens: wave strategy activates across multiple gatekeeper channels, proactive outreach. *(The publisher module no longer waits for v0.4: it runs live from day one of the front door, and Justin does not approve ordinary messages before they send; the Hub, Current Strategy, carries the full ruling, Justin 2026-12-15.)*
 
 ---
 
@@ -141,13 +141,15 @@ Full research: `evryn-team-workspace/shared/projects/growth/research/2026.03.17 
 
 ## Two Parallel Growth Channels
 
+> ⚠️ **The front door, for every gatekeeper (Justin, 2026-11-16; flagged here 2026-12-15).** A gatekeeper now points the people who reach out to them to Evryn's front door, and they come to her themselves; the inbox pipeline (forwarding, triage, cast-off outreach) is dormant, back only if a gatekeeper offers a backlog export, and the first paid introduction runs through the front door. **Until Marlowe rewrites them, read this section's forwarding and cast-off lines, "Cast-Off Outreach as Acquisition Channel" below, and the Outreach Playbook's gatekeeper pitch and phase lines as the dormant v0.2 plan, not the current one.**
+
 ### Top-Down: Gatekeeper Partnerships
 
 High-volume connectors (like Mark, the pilot user) receive ~200 emails/day. They forward inbound to Evryn. Evryn identifies who's worth their time. The vast majority aren't the right *mutual* fit for that gatekeeper — but they're real people with real needs. They become full Evryn users. Full operational playbook: [detail/gatekeeper-approach.md](detail/gatekeeper-approach.md).
 
 **Gatekeeper framing:** The gatekeeper model is a *channel*, not an ownership structure. Evryn's obligation is to *each* user, not just to the gatekeeper. If Bob emails 20 gatekeepers who all use Evryn, each gatekeeper deserves the best match, but Bob deserves the best match regardless of which inbox surfaced him. The deal: "we will find you the *best mutual* matches" — not "you own your inbound." This framing naturally transitions to the future state where gatekeepers redirect inbound to Evryn directly.
 
-**Phase alignment.** **Gatekeeper #1 is likely Lacey Leavitt**, an established Seattle producer reached through Megan Griffiths — not a v0.4 item. **Mark remains in the plan:** Justin still intends to get Mark's inbound — most likely an export of his backlog — raising it in time, as a friend first and never pushed while Mark's situation is unknown. **It may well be both.** **v0.2** proves the model with whichever gatekeeper forwards first. **v0.3** adds cast-off outreach: that gatekeeper's cast-offs become Evryn's acquisition channel, entering through the web app. **v0.4** adds a *further* gatekeeper and begins to test the publisher module (replacing Justin's manual approval for routine communications). ⏸️ **All gatekeeper work has been paused since 2026-09-08**, while the founding team is made autonomous; sourcing a third gatekeeper is paused with it.
+**Phase alignment.** **Gatekeeper #1 is likely Lacey Leavitt**, an established Seattle producer reached through Megan Griffiths — not a v0.4 item. **Mark remains in the plan:** Justin still intends to get Mark's inbound — most likely an export of his backlog — raising it in time, as a friend first and never pushed while Mark's situation is unknown. **It may well be both.** **v0.2** proves the model with whichever gatekeeper forwards first. **v0.3** adds cast-off outreach: that gatekeeper's cast-offs become Evryn's acquisition channel, entering through the web app. **v0.4** adds a *further* gatekeeper. (The publisher module runs from day one of the front door: the Hub, Current Strategy.) ⏸️ **All gatekeeper work has been paused since 2026-09-08**, while the founding team is made autonomous; sourcing a third gatekeeper is paused with it.
 
 ### Bottom-Up: Whisper Cascade
 
@@ -180,6 +182,8 @@ Each wave is primed in advance: actors know casting directors are next; when cas
 ---
 
 ## Cast-Off Outreach as Acquisition Channel
+
+> ⚠️ **Dormant with the inbox pipeline** since Justin's front-door ruling (2026-11-16): see the flag under "Two Parallel Growth Channels."
 
 People who emailed a gatekeeper but weren't the right mutual fit didn't opt in to hearing from Evryn. However, they initiated contact with someone in Evryn's ecosystem. CAN-SPAM is navigable (requires opt-out, not prior opt-in for email). v0.2 outreach is structured as replies on the gatekeeper's behalf with their authorization. Consent framework for channels beyond email (SMS, etc.) will be worked out with legal team for v0.3.
 
@@ -282,12 +286,12 @@ Codified go/no-go criteria that must be met before each phase goes live. The pri
 - Cast-off outreach emails landing well (tone, framing, conversion to app)
 - First brokered connection completed with payment
 - Identity verification working
-- Justin comfortable relaxing approval gate for routine communications
+- The Publisher passing its adversarial testing before D (Mira's hard cases, run on staging against a pass bar set before the run), so Justin does not approve ordinary messages before they send (the Hub, Current Strategy)
 - Active user acquisition working (Evryn recruiting supply-side to satisfy demand — see Outreach Playbook)
 
 **v0.4 go/no-go** (directional):
 - Second gatekeeper onboarded and running
-- Publisher module replacing Justin for routine approvals with acceptable error rate
+- More of the high-stakes kinds of message Justin still approves released to the Publisher alone, each on its record of correct calls (the Hub, Current Strategy)
 - System handling multi-gatekeeper volume without degradation
 - Proactive outreach producing positive user response
 
@@ -377,6 +381,8 @@ If Evryn works, competitors may try to neutralize her. The architecture is desig
 
 ### Gatekeeper Outreach (v0.2 → v0.4)
 
+> ⚠️ **The forwarding steps below are the dormant v0.2 plan;** on the front door (Justin, 2026-11-16), a gatekeeper points people to Evryn instead. See the flag under "Two Parallel Growth Channels."
+
 The gatekeeper pitch is a gentle commitment ramp — no big ask up front. Four steps: meet Evryn (~15 min), set up forwarding (~5 min), validate together (no workflow change), hand it off (zero effort forever). The end state isn't forwarding — it's people reaching out to Evryn directly, with the gatekeeper's stamp of approval.
 
 Three gatekeeper types by inbox situation: dedicated inbox (auto-forward, zero daily effort), contact page (redirect to Evryn), mixed inbox (one-click forwarding tool). Each has a tailored setup path. Full operational detail: [detail/gatekeeper-approach.md](detail/gatekeeper-approach.md).
@@ -389,7 +395,7 @@ Three gatekeeper types by inbox situation: dedicated inbox (auto-forward, zero d
 **Phase alignment:**
 - **v0.2:** Mark proves the model. One gatekeeper, fully hands-on.
 - **v0.3:** Cast-off outreach activates. Mark's ~200 daily cast-offs become Evryn users via the web app. Justin begins warm outreach to the next gatekeeper. ⚠️ **(This line previously said "Target SIFF for presence" — superseded 2026-08-31; SIFF passed without a v0.3. The live presence vector is NWFF's Local Sightings.)** **And the sequencing above it is itself outdated: Lacey Leavitt is met, in, and likely gatekeeper #1 rather than #2 — see `evryn-team-workspace/shared/projects/growth/growth-campaigns.md`.**
-- **v0.4:** Second gatekeeper live. Publisher module begins testing. Gatekeeper onboarding becomes semi-automated (Evryn runs the onboarding conversation, Justin handles setup).
+- **v0.4:** Second gatekeeper live. Gatekeeper onboarding becomes semi-automated (Evryn runs the onboarding conversation, Justin handles setup).
 
 ### Active User Acquisition (v0.3+)
 
