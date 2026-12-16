@@ -245,7 +245,15 @@ When a user has a great experience, Evryn may ask: "Would you want to help other
 
 ### Investment as Growth Driver
 
-Users with skin in the game become champions. Pre-purchases and investment (via StartEngine, Reg CF) aren't just capital — they're growth mechanics. When belief is high, the invitation to invest feels like co-creation, not a sales pitch. Investment invitations are kept within the user community, especially early on — users who invest through Evryn's conversational channel understand the context; outside observers may not. See [bizops-and-tooling spoke](bizops-and-tooling.md) for StartEngine compliance framing.
+Users with skin in the game become champions. Pre-purchases and investment (via StartEngine, Reg CF) aren't just capital — they're growth mechanics. When belief is high, the invitation to invest feels like co-creation, not a sales pitch. **Evryn's own invitations to invest stay focused *inside* the user community, especially early on** — users who hear it in conversation with her understand the context; outside observers may not; and no user is ever pressured.
+
+**However, a crowdfunding campaign likely carries a paid ad budget, because advertising the campaign is advertising Evryn** *(Justin, 2026-12-16)*. Without one, we miss the momentum a campaign platform gives a raise that's visibly moving. The ads are a public notice, not an invitation from Evryn, so they follow four lines:
+- **Lead with Evryn.** Each ad funnel leads to her front door as well as to the campaign page, so the same dollar brings users and investors.
+- **Say only what the law allows.** Any ad that names the offering says only what Reg CF's advertising rules permit, and Nathan reads each one before it runs.
+- **Target where she can serve.** Aim the ads where Evryn can serve the people they bring (Washington, for now); the campaign platform's own audience reaches investors elsewhere.
+- **Spend in bursts, and cut on evidence.** Most of the budget goes around the campaign's launch and its close, and spend drops back when the cost per dollar raised, or per user arriving, runs past its cap.
+
+The budget's size and timing live in the financial model's Capital & Raises tab. See [bizops-and-tooling spoke](bizops-and-tooling.md) for StartEngine compliance framing.
 
 ---
 
@@ -447,7 +455,7 @@ Paid acquisition is secondary to organic growth — the hope is that warm outrea
 - **Paid partnerships** — sponsoring niche newsletters or YouTube videos. Not pure ads, but qualified traffic from trusted voices.
 - **Incremental scaling:** Start small, test CAC, scale only what works.
 
-Phase alignment: Paid channels activate primarily in v0.3+ when there's a web app to land on and revenue to measure against. Before that, every dollar goes to building.
+Phase alignment: Paid channels activate primarily in v0.3+ when there's a web app to land on and revenue to measure against. Before that, every dollar goes to building. **The one standing exception is a crowdfunding campaign's ads,** which run on the campaign's own budget and calendar (see *Investment as Growth Driver*).
 
 ---
 
