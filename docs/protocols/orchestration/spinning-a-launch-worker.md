@@ -11,7 +11,7 @@
 ## Who starts one, and who manages it
 
 - **The very first Launch Worker is started by the Launch Captain the seat roster names** (`evryn-team-workspace/shared/projects/helm/seat-roster.md`), on the VP's GO, during the side-by-side trial (`evryn-team-workspace/shared/projects/helm/2026/sessions/2026.12.15-launch-worker-definition-companion.md`, §E).
-- **From then on, each Launch Worker launches its own successor at its close** (its definition, §9) and verifies its load. **It has no handoff:** its successor starts from zero, plus its predecessor's record and that record's close entry.
+- **From then on, each Launch Worker launches its own successor at its close** (its definition, §9) and verifies its load (or, if it can't, the VP or the Launch Captain on the VP's word does both, by its definition's §9). **It has no handoff:** its successor starts from zero, plus its predecessor's record and that record's close entry.
 - **It reports to the VP the seat roster names,** which stops a closed Launch Worker's session.
 
 ## Asking for a launch (for Admirals and the VP)
@@ -42,7 +42,7 @@ cd <shared parent>/evryn-team-workspace && claude --bg --agent launch-worker --m
 >
 > Load your full cascade (team CLAUDE.md's Startup Context Cascade plus your definition's Context Loading), each file read whole to its canary, never a subset sized to how narrow the task sounds. Add what the work touches *on top* of that list. An agent who edits anything fundamental that agents run on (current-state's body, not its appendages; the Hub or a spoke; team CLAUDE.md; a protocol; an agent definition; etc.) must first read whole every spoke the edit touches, judged from the spoke index, and read any spoke it is unsure about. Cut a file only for a named, compelling reason, stated in the start line and in Report #0.
 >
-> Your startup cascade is your definition's §2, as team CLAUDE.md's Launch Worker line sets it. Deviations from it: <none | each, with its case under strict mode>. Your predecessor's record (§2 item 13): <shared/projects/helm/<year>/sessions/<file>, its close entry at commit <hash>, read whole | none: you are the first>.
+> Your startup cascade is your definition's §2, as team CLAUDE.md's Launch Worker line sets it. Deviations from it: <none | each, with its case under strict mode>. Your predecessor's record (§2 item 13): <shared/projects/helm/<year>/sessions/<file>, its close entry as it stands on disk, to the file's canary (last committed at <hash>) | none: you are the first>.
 >
 > Post your receipts in a proof file of your own, shared/projects/helm/<year>/sessions/<YYYY.MM.DD>-launch-worker-<MM.DD-N>-load-receipts.md, in the shape team CLAUDE.md's Context Discipline (Report #0) sets: follow that section fastidiously. Commit it by team CLAUDE.md's Commit discipline, "Who commits": follow it fastidiously; if a commit is refused, say so to your verifier and never route around it. Message your verifier (<seat>, which checks by script with shared/projects/product/2026/2026.12.02-privacy-floor-lane/load-checks/loadcheck-strict.mjs) one line with the receipts file and your session id, saying you are waiting for verification, not finished; then STOP until your load is verified. Your first act, once your load is verified, is your definition's §3.
 >
@@ -57,9 +57,9 @@ cd <shared parent>/evryn-team-workspace && claude --bg --agent launch-worker --m
 ## Verifying its load
 
 **By the orchestration protocol's part 6** (decide yourself what it needed; never rubber-stamp):
-1. **The expected list is the definition's §2 items 3–13,** each as read at verification time (team `CLAUDE.md` and the definition are left off: item 1 is a diff, and item 2 is proved by step 2 below). Run `loadcheck-strict.mjs` on its transcript against that list, and against decoys that must FAIL.
-2. **Its definition was injected, so prove it with the quote test:** from the main `evryn-team-workspace` folder, send it the question `node shared/projects/product/2026/2026.12.02-privacy-floor-lane/load-checks/quotecheck.mjs --ask .claude/agents/launch-worker.md` prints, then run `node shared/projects/product/2026/2026.12.02-privacy-floor-lane/load-checks/quotecheck.mjs <its transcript> .claude/agents/launch-worker.md`. Its transcript is `~/.claude/projects/<the folder slug for evryn-team-workspace>/<its full session id>.jsonl`.
-3. **Read every Bash command it ran,** and its measured room in its Report #0.
+1. **The expected list is the definition's §2 items 3 and 5–13,** each as read at verification time; items 10 and 13 are ranges, re-derived with `grep -n` then. Items 1, 2 and 4 are left off: item 1 (team `CLAUDE.md`) is a diff; item 2 (the definition) is proved by step 2 below; item 4 (the spoke index) is a command's output, which `loadcheck-strict.mjs` can't see, so check its call and full output by eye. Run `loadcheck-strict.mjs` on its transcript against that list, and against decoys that must FAIL.
+2. **Its definition was injected, so prove it with the quote test,** after checking by script that no call printed the definition's last lines (its §7): from the main `evryn-team-workspace` folder, send it the question `node shared/projects/product/2026/2026.12.02-privacy-floor-lane/load-checks/quotecheck.mjs --ask .claude/agents/launch-worker.md` prints, then run `node shared/projects/product/2026/2026.12.02-privacy-floor-lane/load-checks/quotecheck.mjs <its transcript> .claude/agents/launch-worker.md`. Its transcript is `~/.claude/projects/<the folder slug for evryn-team-workspace>/<its full session id>.jsonl`.
+3. **Read every non-Read call it ran, with its full output,** by the definition's §7 (extracted to a file and read whole), and its measured room in its Report #0.
 4. **Then** replace the roster's Launch Worker line, and send it its queue.
 
 ## Stopping one
