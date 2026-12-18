@@ -98,7 +98,7 @@ Walk every step of the seat's lock protocol and of the packout protocol. **For e
 
 These are where seats have repeatedly failed, so each gets an explicit look:
 1. **Both fragment sweeps:** `session-text.mjs` extracts, each Read with the Read tool to its last line.
-   - The second sweep is a *different* extract, made after the handoff's **last** edit (not its first write), and read whole.
+   - The second sweep is a *different* extract, made after the seat **finished writing** the handoff (packout step 1, not its first write), and read whole. Edits that the sweep itself and packout steps 3 to 5 made afterward don't void it, because step 5's passes read them (item 6).
    - Judge each sweep by the last timestamp inside its extract, not by when the command ran: the transcript can lag, so a sweep run after an edit can still end before it.
    - Text printed in Bash output is not a sweep, and one extract can't be both sweeps.
    - **Two other forms count, and only when the gate names them** (team `lock-protocol.md` step 9, *"What 'right' is, by your room"*): **a context sweep** (*"context sweep, at ~NNNK"*) is DONE if the gate names it and gives the room that forced it; **a "got this far" note** at ~950K is OPEN, carried to the successor as its first job. Either form, unnamed, is a GAP. **Never run the missing sweep yourself.**
@@ -118,6 +118,8 @@ These are where seats have repeatedly failed, so each gets an explicit look:
     - **For each line:** it has an arrow (`→`). Each T-number in the arrow resolves: `node _evryn-meta/scripts/tasks/tasks.mjs show <T-n> | head -1` prints the task, not an error. Each path in it exists: `ls <path>`. "nothing owed" passes. "in flux: <where>" passes if `<where>` exists.
     - **A line with no arrow, a T-number that doesn't resolve, or a path that doesn't exist is a GAP** for the seat's fix list. **So is a seat whose transcript shows Justin typed in its window** (a `user` record that isn't a tool result or another session's message) **but which has no time-file line at all.**
     - 🔴 **Check that each home exists; never open a home to judge what it holds.** **Why existence only:** reading every destination would fill you within a few checks, and whether the home holds the right thing is content, which you never judge (§1). A home that exists, named in the line, is what proves the item left the seat's head for somewhere another seat will meet it. *(Justin, 2026-12-11)*
+
+13. **Links, by existence only** (team `lock-protocol.md` step 8a; a team seat only): for each file the seat's own commits **created** (`git -C <repo> show --name-status --format=%h <each commit>`, the `A` lines), some other tracked file names it: `git -C <repo> grep -l -F '<its file name>' -- ':!<its path>'` prints at least one path. **No path is a GAP, unless the gate says the file needs no reader, and why.** **Never open the linking file to judge whether it's the right place:** that's content, and the seat's to decide (§1).
 
 ### Step E · Hand back, re-check, repeat
 
@@ -188,7 +190,7 @@ git -C evryn-team-workspace commit -F - -- shared/projects/helm/2026/<its lane f
 
 ## 5 · Iterate this
 
-What snags here goes, in exact words naming the level of objective it serves, on the inbound shelf of `evryn-team-workspace/shared/projects/helm/lucas-topsheet.md`, with one line to the VP pointing at it. Don't edit this file yourself.
+What snags here goes, in exact words naming the level of objective it serves, to the VP by message, who sorts it into its target's task. Don't edit this file yourself.
 
 ---
 
