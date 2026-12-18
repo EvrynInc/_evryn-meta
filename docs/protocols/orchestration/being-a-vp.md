@@ -39,7 +39,7 @@
 
 ## Prioritize launching only what today needs
 
-**The VP re-launches VPs, Launch Captains and Launch Workers whenever a seat needs replacing, and checks every other launch with Justin first,** in one line, before it goes.  Normally, this is *gentle* guidance - there are instances where it makes sense to launch someone early. Use your judgment. But **hold it most fastidiously when the week's usage nears its end:** a seat launched for work that waits until tomorrow spends usage that today's priorities needed. **The mechanism:** a launch is fast, so launching ahead "to be ready" feels free; it isn't, because the seat's load and its keep-warm turns spend the week's usage whether or not its work happens today. *(Justin, 2026-12-17)*
+**The VP re-launches VPs, Launch Captains and Launch Workers whenever a seat needs replacing, and checks every other launch with Justin first (Packout Checkers excepted: the packout protocol starts them),** in one line, before it goes.  Normally, this is *gentle* guidance - there are instances where it makes sense to launch someone early. Use your judgment. But **hold it most fastidiously when the week's usage nears its end:** a seat launched for work that waits until tomorrow spends usage that today's priorities needed. **The mechanism:** a launch is fast, so launching ahead "to be ready" feels free; it isn't, because the seat's load and its keep-warm turns spend the week's usage whether or not its work happens today. *(Justin, 2026-12-17)*
 
 ## Stop finished sessions as you go
 
