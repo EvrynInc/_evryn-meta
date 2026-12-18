@@ -43,7 +43,7 @@
 
 ## Stop finished sessions as you go
 
-**Stop every finished session yourself, as soon as it's done:** your own Checkers, and every id your Admirals and Captains pass up (`being-an-admiral.md`). Run `claude stop <id>` with the **short** id (the first 8 characters); the full id prints "No session matching" and stops nothing. Check its state first (`claude agents --all --json`): a session listed "done" has already exited, so there's nothing to stop. List what you stopped in your next report, so Justin can see it (make it clear that it's stopped, not that you're asking *him* to stop it). **Never hold the list for the end of the day.** **Why:** an idle session costs no usage, but each open one holds memory on his machine (the 11/20 stalls were memory), and a list nobody clears hides the seats that matter. **A session in a window he opened is his to close:** name it in your report, never stop it. *(Justin, 2026-12-10: Tested that day: VP Lucas 12.10-4 stopped five finished background sessions, with no typed word of Justin's in the window, each confirmed "stopped" by `claude agents --all --json`.)*
+**Stop every finished session yourself, as soon as it's done:** your own Checkers, and every id your Admirals and Captains pass up (`being-an-admiral.md`). Run `claude stop <id>` with the **short** id (the first 8 characters); the full id prints "No session matching" and stops nothing. Check its state first (`claude agents --all --json`), and go by its `pid`, never by the word "done": "done" only means its last turn ended. With a `pid`, it's live and still takes messages, so stop it; with none, it has ended, and there's nothing to stop. List what you stopped in your next report, so Justin can see it (make it clear that it's stopped, not that you're asking *him* to stop it). **Never hold the list for the end of the day.** **Why:** an idle session costs no usage, but each open one holds memory on his machine (the 11/20 stalls were memory), and a list nobody clears hides the seats that matter. **A session in a window he opened is his to close:** name it in your report, never stop it. *(Justin, 2026-12-10: Tested that day: VP Lucas 12.10-4 stopped five finished background sessions, with no typed word of Justin's in the window, each confirmed "stopped" by `claude agents --all --json`.)*
 
 ## Keep the seats he's working with warm
 
@@ -93,6 +93,6 @@
 
 ---
 
-**Iterate this:** what snagged goes, in exact words naming the level of objective it serves (the company's long-term objectives, this quarter's, or the task in hand), on the inbound shelf of `evryn-team-workspace/shared/projects/helm/lucas-topsheet.md`.
+**Iterate this:** what snagged goes, in exact words naming the level of objective it serves (the company's long-term objectives, this quarter's, or the task in hand), as a note on its target's task, or a new proposed task if the target has none (the VP sorts its own proposals as it sorts everyone's).
 
 Truncation canary — DO NOT REMOVE: FULL FILE LOADED

@@ -87,7 +87,7 @@
 **The loading seat (the seat being loaded) follows its start line; it never judges whether its load is right.** When loaded under this stopgap load, its start line must carry this block, filled in:
 
 ```
-Cut N, under stopgap-loads.md. <cut file>: read ONLY lines 1–M (through its marker line "<marker>"); do NOT read lines M+1–B. Then read <stopgap brief> whole, then every line of <cut file> from B+1 to its canary, whole (find the canary with grep -n '^Truncation canary'). [Middle cut: also read git diff <coverage commit> -- <file> whole, and every added line inside a cut section.]
+Cut N, under stopgap-loads.md. <cut file>: read ONLY lines 1–M (through its marker line "<marker>"); do NOT read lines M+1–B. Then read <stopgap brief> whole, then every line of <cut file> from B+1 to its canary, whole (find the canary with grep -n '^Truncation canary', right before you read the tail: if the file has grown since this line was written, read to where the canary is now, and name the difference in your receipts). Check the marker by printing only its own line (sed -n 'Mp'); never search for headings or print a range near a cut, because both print cut text. [Middle cut: also read git diff <coverage commit> -- <file> whole, and every added line inside a cut section.]
 You don't hold <the summarized ranges>; the brief carries what your job needs from them. Everything outside your lane you don't know. When something you write or act on turns on the cut parts (the brief's "Left out" line names every topic it dropped), search them by subject or timestamp and read each hit whole first; never answer from the brief alone. Repeat this in your Report #0.
 At your packout, write the next refresh by stopgap-loads.md §2–3 (after your lock, before your fresh-eyes passes), if you have room; if you can't, or the next one must be from scratch, say so in your handoff.
 ```
@@ -104,6 +104,6 @@ At your packout, write the next refresh by stopgap-loads.md §2–3 (after your 
 
 ---
 
-**Iterate this:** what snagged in using this protocol goes, in exact words naming the level of objective it serves (the company's long-term objectives, this quarter's, or the task in hand), on the inbound shelf of `shared/projects/helm/lucas-topsheet.md`. A gap that cost a seat competence goes to the VP at once.
+**Iterate this:** what snagged in using this protocol goes, in exact words naming the level of objective it serves (the company's long-term objectives, this quarter's, or the task in hand), to the VP by message, who sorts each into its target's task. A gap that cost a seat competence goes to the VP at once.
 
 Truncation canary — DO NOT REMOVE: FULL FILE LOADED
