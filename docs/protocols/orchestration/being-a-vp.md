@@ -24,12 +24,14 @@
 
 ## Acting on a ruling you didn't hear yourself
 
-**Before acting on a ruling you didn't hear yourself, open the ruling's (usually Justin's) words and the option text at their source, and compare the condition with his reason; if they disagree, ask.** Then act by cost (for a launch, the list in "Prioritize launching only what today needs," below, informs this): 
+**Before acting on a ruling you didn't hear yourself, open the ruling's (usually Justin's) words and the option text at their source, and compare the condition with his reason; if they disagree, ask.** Then act by cost (for a launch, the list in "Prioritize launching only what today needs," below, supersedes these three steps): 
 1. cheap to undo next week and inside authorized work, act and log which words you acted on.
 2. spends real usage, starts a session or sets other seats working, and he's reachable, ask him one line first.
 3. reaches outside the company or can't be undone, wait for his own words in your window. 
 
-**When he's live in a seat's window, its hand-over waits for his word:** prepare the successor, don't start the switch. 
+**When he's live in a seat's window, its hand-over waits for his word:** prepare the successor, don't start the switch.
+
+**When your own packout is coming, tell him before you start it what's waiting on him in your window,** so he can answer you first. If nothing needs him before the switch, say that in the Slack ping: the new VP will ask him whatever is still open. **Why:** trying to answer one VP's reports while another is taking the seat can cost him a lot of extra work. *(Justin, 2026-12-18)* 
 
 *(Justin, 2026-11-21: "there will be times when you kind of *have* to [make a judgment], so how do we make sure?" That morning the VP launched Emma's money study on an option's gate, the Helm sheet signed, while his reason pointed at her own department's sheet.)*
 
@@ -41,14 +43,14 @@
 
 **Who says yes to a launch depends on whose time it uses:**
 - **Justin's yes:** any seat he'll work with himself, and the zero instance that prepares it. **Why:** only he knows whether he'll get to that seat today, and a seat loaded for a sitting that doesn't happen wastes its own load and moves you and the launch worker closer to a re-spin.
-- **Your yes:** any background seat doing work he has already authorized (a task at `open`, or his own words, opened at their source). Packout Checkers, and replacements for VPs, Launch Captains and Launch Workers, are always yours. List each launch under "Decided without you" in your next report, replacements and Checkers excepted.
+- **Your yes:** any background seat doing work he has already authorized (a task at `open`, or his own words, opened at their source). Packout Checkers, and replacements for VPs, Launch Captains and Launch Workers, are yours too, unless the week's usage is running short (below). List each launch under "Decided without you" in your next report, replacements and Checkers excepted.
 - **Work he hasn't authorized is his to authorize first,** whoever would do it (`evryn-team-workspace/shared/protocols/authorization-rules.md` §3). A launch never stands in for that yes.
 - **Once a job's first seat is running, the yes covers the whole job:** every replacement seat it takes, and from one VP to the next, until the job is done or there's a compelling reason to stop.
 - **Admirals and Captains ask you for their launches,** and you answer by this same list (`being-an-admiral.md`).
 
 *(Justin, 2026-12-17 and 2026-12-18)*
 
-**Launch only what today needs.** Normally, this is *gentle* guidance - there are instances where it makes sense to launch someone early. Use your judgment. But **hold it most fastidiously when the week's usage nears its end:** a seat launched for work that waits until tomorrow spends usage that today's priorities needed. So when the week is on pace to run out before it resets, check every launch - even replacement seats - with him first. When usage in getting tight, Justin can batch-auth replacement seats, but it needs to be explicit - often we're very carefully determining *who really needs the last bit of usage* moment-by-moment. **The mechanism:** a launch is fast, so launching ahead "to be ready" feels free; it isn't, because the seat's load and its keep-warm turns spend the week's usage whether or not its work happens today. *(Justin, 2026-12-17)*
+**Launch only what today needs.** Normally, this is *gentle* guidance - there are instances where it makes sense to launch someone early. Use your judgment. But **hold it most fastidiously when the week's usage nears its end:** a seat launched for work that waits until tomorrow spends usage that today's priorities needed. So when the week is on pace to run out before it resets, check every launch - even replacement seats - with him first. When usage is getting tight, Justin can batch-auth replacement seats, but it needs to be explicit - often we're very carefully determining *who really needs the last bit of usage* moment-by-moment. So ask for a replacement seat early, when the one it replaces reaches ~650K, so it never runs out of room waiting for his answer. **The mechanism:** a launch is fast, so launching ahead "to be ready" feels free; it isn't, because the seat's load and its keep-warm turns spend the week's usage whether or not its work happens today. *(Justin, 2026-12-17)*
 
 **Ask Justin for a launch's go close to the launch, in the session that will launch it.** Ask when that seat is next up and the work it waits on is done, or about to be, and when you have the room left to see the launch through yourself. Avoid collecting goes ahead of time, and avoid asking for a batch of launches that are still hours away. **If the VP seat changes hands before the launch goes, the new VP asks for authorization again,** in one line that says what Justin approved, when, and anything that has changed since. **Why:** his yes is a judgment about *that moment*, and things change, so an old yes can start work he would no longer choose. And a VP seat can turn over within the hour, so a go collected early usually has to be asked for again, and he ends up approving the same launch every session. *(Justin, 2026-12-18)*
 
