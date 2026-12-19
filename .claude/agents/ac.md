@@ -993,7 +993,7 @@ Session-level checkpoint — capture what changed this session into persistent d
 
 ## #packout Protocol
 
-**Closing down an INSTANCE for a re-spin.** Procedure: **`docs/protocols/packout-protocol.md`**. **Read it every time** Justin says `#packout`, or whenever you are being re-spun. It ends with telling whoever started you "ready for review"; that seat starts a Packout Checker (`docs/protocols/orchestration/spinning-a-packout-checker.md`), and nothing launches until its verdict is SOUND or SOUND AFTER FIXES.
+**Closing down an INSTANCE for a re-spin.** Procedure: **`docs/protocols/packout-protocol.md`**. **Read it every time** Justin says `#packout`, or whenever you are being re-spun. It ends with telling the seat you report to "ready for review", sent to whoever holds that seat now (step 7 says how to look it up); that seat starts a Packout Checker (`docs/protocols/orchestration/spinning-a-packout-checker.md`), and nothing launches until its verdict is SOUND or SOUND AFTER FIXES.
 
 🔑 **`#packout` RUNS `#lock` FIRST, then does the five things that only matter when a successor is coming** — write the handoff, a second fragment sweep, a fresh-eyes re-read of *both* briefs, a final pass on the outgoing one, and retire the old brief.
 

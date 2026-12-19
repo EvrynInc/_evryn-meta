@@ -82,7 +82,7 @@
 **On a trigger, each read whole at its moment, never at startup:**
 - `docs/protocols/ac-orchestration-protocol.md` and the sub-doc for your target, before launching anyone but a Packout Checker;
 - the lock and packout protocols again, whole, at your own packout (startup's copy will have decayed by then); the packout protocol's last step sends you to the Checker's launch doc for your own Checker;
-- `docs/protocols/orchestration/spinning-a-packout-checker.md` alone, when a seat you launched says "ready for review": you start its Checker without running a packout of your own, which is why this one stands apart;
+- `docs/protocols/orchestration/spinning-a-packout-checker.md` alone, when a seat that reports to you says "ready for review": you start its Checker without running a packout of your own, which is why this one stands apart;
 - `evryn-team-workspace/shared/protocols/task-protocol.md` before changing a task.
 
 **Why on a trigger:** each is re-read at its moment anyway (team `CLAUDE.md`, "Protocols decay in context"), so a startup copy is paid for twice. *(Justin, 2026-11-30, "Operation Burn Down".)*
