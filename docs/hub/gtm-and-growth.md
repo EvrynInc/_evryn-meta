@@ -121,7 +121,9 @@ Conventional wisdom says "don't boil the ocean" — pick one domain, nail it, th
 
 **The strategic framing: film is where you point the hose; everything else is where you let the rain fall.**
 
-- **The hose:** Mark, Megan, Justin's film contacts, eventually SIFF. Concentrated effort, active pursuit, gatekeeper strategy. This is where the first users come from and where matching calibrates fastest.
+**Where the people come from, and where the money comes from** *(Justin, 2026-12-17)*. **Film is the seed:** Justin's dense film network is where the first users come from and where word of mouth starts, and its introductions build goodwill even when they earn little. **The trades are the paying core:** contractors, and the people and businesses who hire them, pay well for a client or a contractor someone would vouch for, need one every month, and can be found and screened from public records. So effort points two ways at once: film for density and word of mouth, the trades for revenue. The two meet inside the network: film people are homeowners and small-business owners too, and much of a film crew's craft is a trade they can work between shows.
+
+- **The hose:** Mark, Megan, Lacey, Justin's film contacts, eventually SIFF; and the trades, where the revenue starts. Concentrated effort, active pursuit, gatekeeper strategy. This is where the first users come from and where matching calibrates fastest.
 - **The rain:** A tech worker hears about Evryn from a friend. A fitness instructor encounters it through one of Justin's old contacts. A chef finds it through Mark's network. Evryn welcomes them all, serves them all, and learns from every interaction. No domain gates. No "we only do film right now." Just: "Tell me what you need."
 - **Watch where it pools:** The grass seed metaphor — scatter seed everywhere, watch where it takes root, move toward the growth. The places where demand concentrates fastest are where Evryn invests more effort next. This is signal, not noise.
 
